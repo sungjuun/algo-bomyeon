@@ -67,7 +67,7 @@
     sheet: '<svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><rect x="3.5" y="2.5" width="11" height="13.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 6.5h5M6.5 9.5h5M6.5 12.5h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
     search: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l4 4" stroke="currentColor" stroke-width="1.6"/></svg>',
     moon: '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M15 11A7 7 0 0 1 7 3a7 7 0 1 0 8 8z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
-    logo: '<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="6" width="17" height="17" rx="3" fill="#efe4c3" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="13" r="6.5" fill="var(--card)" stroke="currentColor" stroke-width="1.8"/><path d="M21.6 17.6l4 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M14.5 13h5M17 10.5v5" stroke="var(--acc)" stroke-width="1.6" stroke-linecap="round"/></svg>'
+    logo: '<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M5.5 4.5h17a2.5 2.5 0 0 1 2.5 2.5v10a2.5 2.5 0 0 1-2.5 2.5H13l-5.5 4.5v-4.5h-2A2.5 2.5 0 0 1 3 17V7a2.5 2.5 0 0 1 2.5-2.5z" fill="var(--acc)" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 8.3v5.2" stroke="var(--accI)" stroke-width="2.4" stroke-linecap="round"/><circle cx="14" cy="16.6" r="1.4" fill="var(--accI)"/></svg>'
   };
 
   let ctx = { page: 'home', id: null, filter: '' };
