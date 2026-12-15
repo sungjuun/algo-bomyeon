@@ -203,21 +203,8 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function info(k,s){const st=STAGES[s];return Object.assign({},C[k],(st.desc||{})[k]||{})}
 function nodeOf(k,s){const st=STAGES[s];return Object.assign({},N[k],{label:(st.labels||{})[k]||N[k].label,icon:(st.icons||{})[k]||N[k].icon,count:(st.count||{})[k]||0})}
 
-// 아이소메트릭 방향(±30°)으로 한 번 꺾어 잇는 선
-const V1=[0.866,0.5],V2=[0.866,-0.5];
-const PAD={crowd:80,db:54,server:72,store:72,redis:72};
-function route(A,B){
-  const dx=B.x-A.x,dy=B.y-A.y,a=(dx/0.866+dy/0.5)/2,b=(dx/0.866-dy/0.5)/2;
-  // 두 꺾임 후보 중 더 긴 쪽을 먼저 가는 경로
-  const P=Math.abs(a)>=Math.abs(b)?[A.x+V1[0]*a,A.y+V1[1]*a]:[A.x+V2[0]*b,A.y+V2[1]*b];
-  const pa=PAD[A.k]||60,pb=PAD[B.k]||60;
-  const seg=(p,q)=>{const L=Math.hypot(q[0]-p[0],q[1]-p[1]);return{L,u:L?[(q[0]-p[0])/L,(q[1]-p[1])/L]:[0,0]}};
-  let s1=seg([A.x,A.y],P),s2=seg(P,[B.x,B.y]);
-  if(s1.L<pa+18||s2.L<pb+18){const s=seg([A.x,A.y],[B.x,B.y]);return `M${A.x+s.u[0]*pa},${A.y+s.u[1]*pa}L${B.x-s.u[0]*pb},${B.y-s.u[1]*pb}`}
-  const st=[A.x+s1.u[0]*pa,A.y+s1.u[1]*pa],en=[B.x-s2.u[0]*pb,B.y-s2.u[1]*pb],r=16;
-  const c1=[P[0]-s1.u[0]*r,P[1]-s1.u[1]*r],c2=[P[0]+s2.u[0]*r,P[1]+s2.u[1]*r];
-  return `M${st[0].toFixed(1)},${st[1].toFixed(1)}L${c1[0].toFixed(1)},${c1[1].toFixed(1)}Q${P[0].toFixed(1)},${P[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)}L${en[0].toFixed(1)},${en[1].toFixed(1)}`;
-}
+// 연결선은 레슨과 같은 DR.route: ±30°로 한 번 꺾고 양 끝을 블록 외곽선에 붙여요
+const route=(A,B,obs)=>DR.route(A,B,false,obs);
 if(!document.getElementById('bp-arr')){const d=E('defs',{}),m=E('marker',{id:'bp-arr',viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:7,markerHeight:7,orient:'auto'},d);E('path',{d:'M1,1L9,5L1,9',fill:'none',stroke:'var(--ink)','stroke-width':1.9,'stroke-linecap':'round','stroke-linejoin':'round'},m);d.id='bp-arr-defs'}
 
 function draw(){
@@ -225,7 +212,7 @@ function draw(){
   linkL.textContent='';nodeL.textContent='';
   const NN={};st.nodes.forEach(k=>NN[k]=nodeOf(k,cur));
   links=st.links.map(([a,b,kind])=>{
-    const p=E('path',{d:route(NN[a],NN[b]),fill:'none',stroke:'var(--ink)','stroke-width':1.7,'stroke-linejoin':'round','marker-end':'url(#bp-arr)'},linkL);
+    const p=E('path',{d:route(NN[a],NN[b],Object.values(NN)),fill:'none',stroke:'var(--ink)','stroke-width':1.7,'stroke-linejoin':'round','marker-end':'url(#bp-arr)'},linkL);
     return{p,L:p.getTotalLength(),kind};
   });
   const prevNodes=prev>=0?STAGES[prev].nodes:st.nodes;

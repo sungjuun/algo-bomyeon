@@ -66,6 +66,8 @@ python3 tools/tests/check_lab.py           # 실험실 전체 (특정만: ... de
 - **모든 그림은 같은 스타일**(지금 것도, 앞으로 만들 것도):
   - 둥근 아이소메트릭 블록, 블록 윗면에 이름(굵게)과 부가 설명
   - ±30° 꺾인 연결선 + 한쪽 화살표, DB는 원통 + 옆 알약 이름표
+  - 연결선은 `DR.route` 하나로 그린다(설계도도 같은 함수): 양 끝을 블록 외곽선(`DR.outline`)에 붙이고, 두 꺾임 중 다른 블록을 덜 지나는 쪽을 고른다.
+    세로·가로에 가까운 연결만 곧은 선. 양방향 연결은 나란히 두 줄. 노드 모양을 바꾸면 `DR.outline`도 같이 고친다.
   - 노드 kind: crowd, person, laptop, server, store, redis, db, eve / tone: blue, orange, amber, kakao, lav, green, coral, cream, red
   - 아이콘: server, key, shield, chat, bolt, api, user, db, store, split, globe, image, queue, gear, chart, door
 - 가독성 원칙: 단계마다 필요한 노드만 보여주고(`show`) `DR.fit`이 자동 확대, 큰 글자, 진한 외곽선,

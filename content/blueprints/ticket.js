@@ -24,7 +24,7 @@ const C={
   hold:{d:'좌석을 고른 순간 그 좌석에 "성준이 10분간 잡음" 표시를 남겨요. <code>SET seat:A-12 user NX EX 600</code>처럼 없을 때만, 만료 시간과 함께 기록해서 두 사람이 동시에 잡을 수 없어요.',lesson:'redis-lua'},
   wait:{d:'오픈 순간 몰린 사람들에게 순번을 주고 차례로 들여보내요.',lesson:'seonchaksun'},
   queue:{d:'예매가 확정되면 티켓 발송, 알림 같은 뒷일을 줄 세워 둬요.'},
-  worker:{d:'티켓을 보내고, 결제하지 않고 시간이 지난 선점을 풀어 다른 사람이 살 수 있게 해요.'}
+  worker:{d:'티켓을 보내고, 결제하지 않은 채 10분이 지난 예매를 DB에서 정리해 그 좌석을 다시 팔 수 있게 해요. 선점 표시는 Redis 만료 시간이 알아서 지워요.'}
 };
 const STAGES=[
  {t:'좌석 하나에 예매 하나',chips:['1K','100','5,000석','1','보통'],
@@ -47,6 +47,6 @@ const STAGES=[
   p:['결제 대행사는 응답이 늦으면 같은 결제 완료 알림을 다시 보내요. 결제 ID로 이미 처리한 알림인지 확인해 예매가 두 번 확정되지 않게 해요.','티켓 발송, 알림, 만료된 선점 정리는 큐와 워커가 뒤에서 처리해요. 예매 서버는 "좌석 잡기와 확정"에만 집중해요.'],
   nodes:['users','lb','app','db','pay','cdn','cache','hold','wait','queue','worker'],count:{app:30},
   desc:{pay:{d:'같은 결제 완료 알림이 여러 번 올 수 있어요. 결제 ID를 멱등 키로 써서 한 번만 반영해요.',lesson:'dedupe'}},
-  links:[['users','cdn','req'],['users','wait','req'],['wait','lb','req'],['lb','app','req'],['app','cache','req'],['app','hold','req'],['app','db','write'],['app','pay','req'],['app','queue','job'],['queue','worker','job'],['worker','hold','write']]}
+  links:[['users','cdn','req'],['users','wait','req'],['wait','lb','req'],['lb','app','req'],['app','cache','req'],['app','hold','req'],['app','db','write'],['app','pay','req'],['app','queue','job'],['queue','worker','job'],['worker','db','write']]}
 ];
 const CHIPS=[['예매자','users'],['초당 요청','rps'],['좌석','data'],['앱 서버','srv'],['DB 부하','cost']];

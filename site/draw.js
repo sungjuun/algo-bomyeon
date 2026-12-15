@@ -84,18 +84,84 @@
       }
       return g;
     },
-    // 연결선: 아이소메트릭 방향(±30°)으로 한 번 꺾고, 도착 쪽에만 화살표. 공격자는 빨간 점선
-    pad(n) { return n.k === 'crowd' ? 80 : n.k === 'db' ? 54 : n.k === 'laptop' ? 58 : (n.k === 'person' || n.k === 'eve') ? 36 : n.face ? 72 : 52; },
-    route(A, B) {
-      const dx = B.x - A.x, dy = B.y - A.y, a = (dx / 0.866 + dy / 0.5) / 2, b = (dx / 0.866 - dy / 0.5) / 2;
-      const P = Math.abs(a) >= Math.abs(b) ? [A.x + 0.866 * a, A.y + 0.5 * a] : [A.x + 0.866 * b, A.y - 0.5 * b];
-      const pa = DR.pad(A), pb = DR.pad(B);
+    // 노드 외곽선(그림과 같은 모양의 다각형). 연결선은 여기에 딱 붙여요
+    outline(n) {
+      // 모든 그림이 큰 블록(face)을 쓰고, 연결선은 노드보다 먼저 그려져서 face 표시와 상관없이 큰 모양 기준
+      const x = n.x, y = n.y, k = n.k, P = pts => pts.map(([a, b]) => [x + a, y + b]);
+      if (k === 'server' || k === 'store' || k === 'redis') return P([[0, -56], [68, -22], [68, 20], [0, 54], [-68, 20], [-68, -22]]);
+      if (k === 'db') return P([[-42, -30], [-30, -42], [0, -45], [30, -42], [42, -30], [42, 18], [30, 29], [0, 33], [-30, 29], [-42, 18]]);
+      if (k === 'laptop') return P([[-48, -39], [-4, -61], [0, -15], [58, 14], [58, 23], [0, 52], [-58, 23], [-58, 14]]);
+      if (k === 'crowd') return P([[-30, -30], [30, -30], [92, 30], [92, 42], [0, 88], [-92, 42], [-92, 30]]);
+      return P([[-12, -22], [0, -25], [12, -22], [12, 19], [30, 30], [30, 38], [0, 53], [-30, 38], [-30, 30], [-12, 19]]);
+    },
+    // 바깥 점 o에서 노드 중심 쪽으로 가다 처음 만나는 외곽선 위의 점 (못 만나면 null = o가 안쪽)
+    hit(n, o) {
+      const c = [n.x, n.y], poly = DR.outline(n); let best = null, bt = Infinity;
+      for (let i = 0; i < poly.length; i++) {
+        const p = poly[i], q = poly[(i + 1) % poly.length];
+        const rx = c[0] - o[0], ry = c[1] - o[1], sx = q[0] - p[0], sy = q[1] - p[1], den = rx * sy - ry * sx;
+        if (Math.abs(den) < 1e-9) continue;
+        const t = ((p[0] - o[0]) * sy - (p[1] - o[1]) * sx) / den, u = ((p[0] - o[0]) * ry - (p[1] - o[1]) * rx) / den;
+        if (t >= 0 && t <= 1 && u >= 0 && u <= 1 && t < bt) { bt = t; best = [o[0] + rx * t, o[1] + ry * t]; }
+      }
+      return bt > 1e-6 ? best : null;
+    },
+    // 연결선: 아이소메트릭 방향(±30°)으로 한 번 꺾고, 양 끝은 블록 외곽선에 붙여요. 도착 쪽에만 화살표
+    // 점이 다각형 안에 있는지
+    inside(pt, poly) {
+      let c = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const [xi, yi] = poly[i], [xj, yj] = poly[j];
+        if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) c = !c;
+      }
+      return c;
+    },
+    // 연결선: 아이소메트릭 방향(±30°)으로 한 번 꺾고, 양 끝은 블록 외곽선에 붙여요. 도착 쪽에만 화살표
+    // obs: 피해야 할 다른 노드들. 곧은 선과 두 가지 꺾은 선 중 다른 블록을 덜 지나는 길을 골라요
+    route(A, B, rev, obs) {
+      if (rev) return DR.reverse(DR.route(B, A, false, obs));
+      const f = v => v.toFixed(1), GA = 5, GB = 4, R = 16, MIN = 44;
       const seg = (p, q) => { const L = Math.hypot(q[0] - p[0], q[1] - p[1]); return { L, u: L ? [(q[0] - p[0]) / L, (q[1] - p[1]) / L] : [0, 0] }; };
-      const s1 = seg([A.x, A.y], P), s2 = seg(P, [B.x, B.y]), f = v => v.toFixed(1);
-      if (s1.L < pa + 18 || s2.L < pb + 18) { const s = seg([A.x, A.y], [B.x, B.y]); return `M${f(A.x + s.u[0] * pa)},${f(A.y + s.u[1] * pa)}L${f(B.x - s.u[0] * pb)},${f(B.y - s.u[1] * pb)}`; }
-      const st = [A.x + s1.u[0] * pa, A.y + s1.u[1] * pa], en = [B.x - s2.u[0] * pb, B.y - s2.u[1] * pb], r = 16;
-      const c1 = [P[0] - s1.u[0] * r, P[1] - s1.u[1] * r], c2 = [P[0] + s2.u[0] * r, P[1] + s2.u[1] * r];
-      return `M${f(st[0])},${f(st[1])}L${f(c1[0])},${f(c1[1])}Q${f(P[0])},${f(P[1])} ${f(c2[0])},${f(c2[1])}L${f(en[0])},${f(en[1])}`;
+      const polys = (obs || []).filter(n => n && !(n.x === A.x && n.y === A.y) && !(n.x === B.x && n.y === B.y)).map(DR.outline);
+      const hits = pts => {
+        let h = 0;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const L = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]), n = Math.max(2, Math.ceil(L / 8));
+          for (let j = 0; j <= n; j++) { const t = j / n, q = [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t]; if (polys.some(pl => DR.inside(q, pl))) h++; }
+        }
+        return h;
+      };
+      const ends = P => {
+        const ha = DR.hit(A, P), hb = DR.hit(B, P); if (!ha || !hb) return null;
+        const s1 = seg(ha, P), s2 = seg(P, hb);
+        if (s1.L - GA < MIN || s2.L - GB < MIN) return null;
+        const st = [ha[0] + s1.u[0] * GA, ha[1] + s1.u[1] * GA], en = [hb[0] - s2.u[0] * GB, hb[1] - s2.u[1] * GB];
+        return { P, st, en, s1, s2, k: Math.min(s1.L, s2.L), h: hits([st, P, en]) };
+      };
+      const dx = B.x - A.x, dy = B.y - A.y, a = (dx / 0.866 + dy / 0.5) / 2, b = (dx / 0.866 - dy / 0.5) / 2;
+      // 곧은 선
+      const ha = DR.hit(A, [B.x, B.y]) || [A.x, A.y], hb = DR.hit(B, [A.x, A.y]) || [B.x, B.y], s = seg(ha, hb);
+      const sst = [ha[0] + s.u[0] * GA, ha[1] + s.u[1] * GA], sen = [hb[0] - s.u[0] * GB, hb[1] - s.u[1] * GB];
+      const straight = `M${f(sst[0])},${f(sst[1])}L${f(sen[0])},${f(sen[1])}`, sh = hits([sst, sen]);
+      // 세로·가로에 가까운 연결은 ±30°로 꺾으면 옆으로 크게 돌아가서, 다른 블록을 지나지 않으면 곧은 선
+      const steep = Math.abs(dy) > Math.abs(dx) * 1.1, flat = Math.abs(dy) < Math.abs(dx) * 0.2;
+      const all = [[A.x + 0.866 * a, A.y + 0.5 * a], [A.x + 0.866 * b, A.y - 0.5 * b]].map(ends), opts = all.filter(Boolean);
+      const pref = opts.length === 2 && Math.abs(a) < Math.abs(b) ? 1 : 0;
+      // 곧은 선은 세로·가로에 가까울 때만 후보 (비스듬한 곧은 선은 ±30° 스타일과 안 맞아서)
+      if (!opts.length) return straight;
+      let o;
+      if (opts.length === 2 && opts[0].h !== opts[1].h) o = opts[0].h < opts[1].h ? opts[0] : opts[1];
+      else if (opts.length === 2) o = Math.min(opts[0].k, opts[1].k) > 60 ? opts[pref] : opts[0].k >= opts[1].k ? opts[0] : opts[1];
+      else o = opts[0];
+      if ((steep || flat) && sh <= o.h) return straight;
+      const r = Math.min(R, o.s1.L / 2, o.s2.L / 2), c1 = [o.P[0] - o.s1.u[0] * r, o.P[1] - o.s1.u[1] * r], c2 = [o.P[0] + o.s2.u[0] * r, o.P[1] + o.s2.u[1] * r];
+      return `M${f(o.st[0])},${f(o.st[1])}L${f(c1[0])},${f(c1[1])}Q${f(o.P[0])},${f(o.P[1])} ${f(c2[0])},${f(c2[1])}L${f(o.en[0])},${f(o.en[1])}`;
+    },
+    // route가 만든 path(M L Q L 또는 M L)를 반대 방향으로
+    reverse(d) {
+      const n = d.match(/-?[\d.]+/g).map(Number), pt = i => n[i].toFixed(1) + ',' + n[i + 1].toFixed(1);
+      if (d.includes('Q')) return `M${pt(8)}L${pt(6)}Q${pt(4)} ${pt(2)}L${pt(0)}`;
+      return `M${pt(2)}L${pt(0)}`;
     },
     links(E, N, LINKS) {
       if (!document.getElementById('ab-arr')) {
@@ -104,12 +170,21 @@
         E('path', { d: 'M1,1L9,5L1,9', fill: 'none', stroke: INK, 'stroke-width': 1.9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, m);
       }
       const out = {};
+      const has = new Set(LINKS.map(([a, b]) => a + '>' + b)), seen = new Set(), obs = Object.values(N);
       for (const [a, b] of LINKS) {
-        const A = N[a], B = N[b], g = E('g', { opacity: 0 }); g.style.transition = 'opacity .4s';
+        let A = N[a], B = N[b], rev = false;
+        const g = E('g', { opacity: 0 }); g.style.transition = 'opacity .4s';
+        // 양방향 연결은 같은 길을 나란히 두 줄로 (먼저 나온 방향 기준으로 계산하고 뒤집기)
+        if (has.has(b + '>' + a)) {
+          const first = !seen.has(b + '>' + a), F = first ? [A, B] : [B, A], L = Math.hypot(F[1].x - F[0].x, F[1].y - F[0].y) || 1;
+          const o = first ? 4.5 : -4.5, ox = -(F[1].y - F[0].y) / L * o, oy = (F[1].x - F[0].x) / L * o, sh = n => Object.assign({}, n, { x: n.x + ox, y: n.y + oy });
+          A = sh(A); B = sh(B); rev = !first;  // rev면 route가 b→a 방향으로 계산한 뒤 뒤집어요
+        }
+        seen.add(a + '>' + b);
         const bad = A.k === 'eve' || B.k === 'eve';
         const p = E('path', bad
-          ? { d: DR.route(A, B), fill: 'none', stroke: 'var(--red)', 'stroke-width': 1.7, 'stroke-dasharray': '6 5', 'stroke-linejoin': 'round' }
-          : { d: DR.route(A, B), fill: 'none', stroke: INK, 'stroke-width': 2.1, 'stroke-linejoin': 'round', 'marker-end': 'url(#ab-arr)' }, g);
+          ? { d: DR.route(A, B, rev, obs), fill: 'none', stroke: 'var(--red)', 'stroke-width': 1.7, 'stroke-dasharray': '6 5', 'stroke-linejoin': 'round' }
+          : { d: DR.route(A, B, rev, obs), fill: 'none', stroke: INK, 'stroke-width': 2.1, 'stroke-linejoin': 'round', 'marker-end': 'url(#ab-arr)' }, g);
         g.path = p; g.len = p.getTotalLength(); out[a + b] = g;
       }
       return out;
