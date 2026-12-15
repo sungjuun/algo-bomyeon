@@ -248,11 +248,12 @@ function go(i){
   [...dots.children].forEach((b,j)=>{b.className=j===cur?'on':j<cur?'done':'';b.toggleAttribute('aria-current',j===cur)});
   [...$('learn').children].forEach((li,j)=>li.classList.toggle('ok',cur>=LEARN[j][1]));
   $('prev').disabled=cur===0;AB.save(LID,cur,S.length);
-  setT('nextLbl',cur<S.length-1?'다음: '+S[cur+1].cap:'레슨 완료 · 메인으로');
+  if(cur<S.length-1)setT('nextLbl','다음: '+S[cur+1].cap);
+  {const nx=$('next'),end=cur===S.length-1;if(end&&document.activeElement===nx)$('prev').focus();nx.style.display=end?'none':''}
   replay();
 }
 dots.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
-$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>{if(cur===S.length-1)location.href='index.html';else go(cur+1)};$('replay').onclick=replay;$('pause').onclick=pause;
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);$('replay').onclick=replay;$('pause').onclick=pause;
 const q=$('q');
 q.addEventListener('keydown',e=>{if(e.key==='Enter'){const v=q.value.trim().toLowerCase();const i=S.findIndex(s=>(s.t+s.b+s.cap+s.tag).toLowerCase().includes(v));if(v&&i>=0){go(i);q.blur()}}});
 document.addEventListener('keydown',e=>{
