@@ -16,7 +16,7 @@
       { id: 'dns', name: 'DNS와 도메인' },
       { id: 'https-tls', name: 'HTTPS와 TLS' } ] },
     { id: 'os', course: 'cs', name: '운영체제', color: '#7f8a55', desc: '프로그램이 실행되는 동안 운영체제가 CPU와 메모리를 나눠 주는 방법.', lessons: [
-      { id: 'process-thread', name: '프로세스와 스레드' },
+      { id: 'process-thread', name: '프로세스와 스레드', href: 'process-thread.html', steps: 8, min: 13, level: '입문' },
       { id: 'scheduling', name: '컨텍스트 스위칭과 스케줄링' },
       { id: 'sync', name: '동기화: 뮤텍스와 세마포어' },
       { id: 'memory', name: '메모리와 가상 메모리' } ] },
