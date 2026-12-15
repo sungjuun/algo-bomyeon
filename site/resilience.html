@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>장애 격리: 타임아웃과 서킷 브레이커 · 알고 보면</title>
+<meta name="claude:search" content="장애 격리를 한 단계씩 배우는 인터랙티브 강의. 외부 API 지연과 스레드 고갈로 인한 연쇄 장애, 연결·응답 타임아웃, 멱등한 요청만 재시도하기, 지수 백오프와 지터, 재시도 폭풍, 서킷 브레이커의 닫힘·열림·반열림, 대체 응답(fallback), 벌크헤드, Resilience4j를 결제 연동 예시 다이어그램으로 보여준다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef1ed;--card:#fafbf9;--ink:#2f3833;--mute:#6f7a74;--line:#d3dad4;--top:#ffffff;--l:#e3e9e4;--r:#d2dad4;--grid:#cdd5ce;--o:#f2e7c6;--oB:#2f3833;--g:#f2e7c6;--gB:#2f3833;--p:#e6edf2;--pB:#4f7290;--red:#c4654f;--redS:#f5e4de;--acc:#6f9c91;--accI:#fff;--soft:0 1px 2px rgba(40,50,45,.05),0 4px 14px rgba(40,50,45,.05)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#181d1b;--card:#1f2523;--ink:#dce3de;--mute:#93a09a;--line:#323b37;--top:#2a322e;--l:#252c29;--r:#1d2321;--grid:#303935;--o:#3d3826;--oB:#dce3de;--g:#3d3826;--gB:#dce3de;--p:#232d35;--pB:#9db8cf;--red:#d98a76;--redS:#3a2723;--acc:#7faea3;--accI:#141917;--soft:none}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.7 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+h1,h2,h3,p{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--pB);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header id="hdr" class="ab-hdr"></header>
+<div class="ab-layout"><aside id="side" class="ab-side" aria-label="전체 목차"></aside><div class="ab-body">
+
+<style>
+main{padding:18px 22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,390px);gap:18px;align-items:stretch;min-height:calc(100vh - 60px)}
+main>section{display:flex;flex-direction:column}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);min-height:0}svg#d{flex:none;height:clamp(340px,60vh,560px)}}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:8px;box-shadow:var(--soft)}
+.lesson{padding:16px 18px;flex:1;display:flex;flex-direction:column}
+.crumb{font-size:12px;color:var(--mute)}
+.thead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:4px}
+.thead h1{font-size:clamp(30px,3.6vw,40px);line-height:1.1;font-weight:600;letter-spacing:-.02em;flex:1 1 auto}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:12px;font-weight:600;padding:3px 9px;border-radius:4px;border:1.5px solid var(--line)}
+.p1{background:var(--o)}.p2{background:var(--p)}.p3{background:var(--l)}
+.sub{color:var(--mute);font-size:13px;margin-top:6px}
+.stage{flex:1;display:flex;flex-direction:column;margin-top:14px;border:1.5px solid var(--line);border-radius:6px;position:relative;overflow:hidden;background:var(--bg)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:10px 10px 0}
+.chip{background:var(--card);border:1.5px solid color-mix(in srgb,var(--ink) 35%,var(--line));border-radius:6px;padding:5px 12px;min-width:92px;transition:border-color .3s,background .3s}
+.chip small{display:block;font-size:12px;color:var(--mute)}
+.chip b{font-size:16px;font-weight:800;font-family:"JetBrains Mono",monospace}
+@media(max-width:600px){.chips{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px 8px 0}.chip{min-width:0}}
+.chip.warn{background:var(--redS);border-color:var(--red);box-shadow:inset 4px 0 0 var(--red)}
+.chip.good{background:var(--p);border-color:var(--pB);box-shadow:inset 4px 0 0 var(--pB)}
+svg#d{display:block;width:100%;flex:1 1 0;height:0;min-height:340px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);padding:8px 12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ink);vertical-align:-2px;margin-right:5px}
+.ctl{position:absolute;right:10px;bottom:8px;display:flex;gap:6px}
+.ctl button{width:38px;height:38px;border:1.5px solid var(--line);border-radius:5px;background:var(--card)}
+.track{margin-top:16px;padding:12px 16px}
+.trhead{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+.trhead span{color:var(--mute);font-weight:400}
+.dots{display:flex;align-items:flex-start;margin-top:12px;position:relative}
+.dots::before{content:"";position:absolute;left:3%;right:3%;top:16px;height:2px;background:var(--line)}
+.dots button{position:relative;flex:1 1 0;min-width:0;background:none;border:0;padding:0 2px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;cursor:pointer}
+.dots i{width:32px;height:32px;border-radius:50%;border:2px solid color-mix(in srgb,var(--ink) 30%,var(--line));background:var(--card);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;font-family:"JetBrains Mono",monospace;transition:background .2s}
+.dots .done i{border-color:var(--acc);color:var(--acc)}
+.dots .on i{background:var(--acc);color:var(--accI);border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 22%,transparent)}
+.dots small{font-size:12.5px;line-height:1.3;color:var(--mute);text-align:center;word-break:keep-all}
+.dots .on small{color:var(--ink);font-weight:700}
+</style>
+<main>
+<section>
+  <div class="panel lesson">
+    <div class="crumb">알고 보면</div>
+    <div class="thead">
+      <h1>장애 격리: 타임아웃과 서킷 브레이커</h1>
+      <div class="pills"><span class="pill p1">◷ 13분</span><span class="pill p2">▮ 중급~심화</span><span class="pill p3">≡ 8단계</span></div>
+    </div>
+    <p class="sub">결제사 API 하나가 느려졌을 뿐인데 상품 조회까지 멈췄어요. 남의 장애가 번지지 않게 가두는 타임아웃, 재시도, 서킷 브레이커, 벌크헤드를 따라가 봅니다.</p>
+    <div class="stage">
+      <div class="chips">
+        <div class="chip" id="c0"><small>결제 API</small><b>–</b></div>
+        <div class="chip" id="c1"><small>보호 장치</small><b>–</b></div>
+        <div class="chip" id="c2"><small>서킷 상태</small><b>–</b></div>
+        <div class="chip" id="c3"><small>결과</small><b>–</b></div>
+      </div>
+      <svg id="d" viewBox="0 0 800 480" role="img" aria-label="쇼핑 앱, 주문 API, 서킷 브레이커, 결제사 API, 요청 스레드 풀 사이를 오가는 다이어그램"></svg>
+      <div class="legend">
+        <span><i style="background:var(--pB)"></i>요청·질의</span>
+        <span><i style="background:var(--acc)"></i>성공·응답</span>
+        <span><i style="background:var(--red)"></i>실패·위험</span>
+      </div>
+      <div class="ctl"><button id="replay" aria-label="다시 보기">↻</button><button id="pause" aria-label="일시정지">❚❚</button></div>
+    </div>
+  </div>
+  <div class="panel track">
+    <div class="trhead">이번 강의<span id="trc"></span></div>
+    <div class="dots" id="dots"></div>
+  </div>
+</section>
+
+<style>
+main>aside{display:flex;flex-direction:column;gap:18px}
+.step{padding:18px;display:flex;flex-direction:column;min-height:420px}
+.shead{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600}
+.tag{font-size:11px;font-weight:600;padding:2px 9px;border-radius:4px;border:1.5px solid var(--line);background:var(--p)}
+.step h2{font-size:24px;line-height:1.35;margin:12px 0 10px;font-weight:600;letter-spacing:-.02em}
+.step p,.sb{font-size:15px;color:var(--ink)}
+.step pre{background:var(--l);border-radius:6px;padding:10px 12px;margin:10px 0;font:12.5px/1.6 "JetBrains Mono",monospace;white-space:pre;overflow-x:auto}
+.step pre code{background:none;padding:0}
+.step code{background:var(--l);border-radius:3px;padding:1px 5px;font-size:12.5px;font-family:"JetBrains Mono",monospace;color:inherit}
+.ins{margin-top:16px;padding:14px;border-radius:8px;background:var(--p);border:0;display:flex;gap:10px;font-size:13px}
+.ins b{display:block;font-size:11px;color:var(--pB)}
+.ins svg{flex:none}
+.grow{flex:1}
+.nav{display:flex;gap:8px;margin-top:18px}
+.nav button{min-height:48px;border-radius:6px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;font-weight:600;font-size:14px}
+.nav #next{flex:1;background:var(--acc);color:var(--accI);display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px;border-color:var(--acc)}
+.nav #next:hover{filter:brightness(1.05)}
+.nav button:disabled{opacity:.4;cursor:default;box-shadow:none}
+.keys{margin-top:10px;font-size:11px;color:var(--mute)}
+kbd{border:1px solid var(--line);border-radius:4px;padding:0 4px;font:inherit}
+.learn{padding:16px 18px;flex:1}
+.learn h3{font-size:14px;margin-bottom:8px}
+.learn ul{list-style:none;margin:0;padding:0}
+.learn li{display:flex;gap:10px;padding:6px 0;font-size:13px}
+.learn li::before{content:"";flex:none;width:16px;height:16px;border:1.5px solid var(--line);border-radius:3px;margin-top:3px;background:var(--card)}
+.learn li.ok::before{background:var(--o) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6l3 3 5-6' fill='none' stroke='%232e2924' stroke-width='2'/%3E%3C/svg%3E") center/10px no-repeat}
+</style>
+<aside>
+  <div class="panel step" aria-live="polite">
+    <div class="shead"><span id="sNo"></span><span class="tag" id="sTag"></span></div>
+    <h2 id="sTitle"></h2>
+    <div id="sBody" class="sb"></div>
+    <div class="ins"><svg width="28" height="28" viewBox="0 0 28 28"><rect x="1" y="1" width="26" height="26" rx="7" fill="var(--card)" stroke="currentColor" stroke-width="1.5"/><path d="M14 6v4M14 18v4M6 14h4M18 14h4M9 9l2 2M17 17l2 2M19 9l-2 2M11 17l-2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><div><b>핵심</b><span id="sIns"></span></div></div>
+    <div class="grow"></div>
+    <div class="nav"><button id="prev">← 이전</button><button id="next"><span id="nextLbl"></span><span>→</span></button></div>
+    <div class="keys"><kbd>←</kbd> <kbd>→</kbd> 단계 · <kbd>R</kbd> 다시 보기 · <kbd>Space</kbd> 일시정지</div>
+  </div>
+  <div class="panel learn"><h3>배울 내용</h3><ul id="learn"></ul></div>
+</aside>
+</main>
+
+</div></div>
+
+<script src="draw.js"></script>
+<script src="curriculum.js"></script>
+<script>
+{
+const LID='resilience';
+AB.mount({page:'lesson',id:LID});
+const N={
+  web:{x:60,y:300,label:'쇼핑 앱',k:'laptop'},
+  api:{x:255,y:190,label:'주문 API',sub:'상품·주문·결제',k:'server',tone:'blue',icon:'api'},
+  cb:{x:450,y:80,label:'서킷 브레이커',sub:'결제 호출 감시',k:'store',tone:'amber',icon:'shield'},
+  pay:{x:645,y:190,label:'결제사 API',sub:'외부 서비스',k:'server',tone:'coral',icon:'globe'},
+  pay0:{x:645,y:190,label:'결제사 API',sub:'외부 서비스',k:'server',tone:'coral',icon:'globe'},
+  pool:{x:450,y:300,label:'요청 스레드',sub:'최대 200개',k:'store',tone:'lav',icon:'queue'}
+};
+const LINKS=[['web','api'],['api','cb'],['cb','pay'],['api','pool'],['api','pay0']];
+const S=[
+ {note:['pool','200 / 200 결제 대기'],t:'결제사가 느려지자 전부 멈췄어요',tag:'문제',cap:'연쇄 장애',b:'결제사 API 응답이 30초로 늘었어요. 결제를 부른 요청 스레드들이 하나둘 <b>응답을 기다리며 붙잡혀</b> 결국 200개가 모두 묶였어요. 결제와 상관없는 <b>상품 조회까지</b> 받을 스레드가 없어 멈춰요.',i:'남의 장애가 내 서비스 전체로 번지는 <b>연쇄 장애</b>예요. 외부 호출은 언제든 느려지거나 실패할 수 있다고 가정해야 해요.',show:['web','api','pay0','pool'],
+  flow:[['web','api','q','결제'],['api','pay0','wait','30초…'],['api','pool','bad','스레드 고갈'],['api','web','bad','상품 조회도 실패']],c:['30초 응답','없음','–','전체 장애'],w:3},
+ {note:['api','연결 1초 · 응답 3초'],t:'첫 번째 장치: 타임아웃',tag:'타임아웃',cap:'타임아웃',b:'"3초 안에 답이 없으면 포기"를 정해 둬요. 연결 맺기(connect)와 응답 기다리기(read)에 각각 걸어요. HTTP 클라이언트의 기본값이 <b>무한대</b>이거나 아주 긴 경우가 많아서 꼭 직접 정해야 해요.<pre>connectTimeout = 1s\nreadTimeout    = 3s</pre>',i:'타임아웃이 있으면 스레드는 최대 3초만 묶이고 풀려나요. 값은 상대 서비스의 평소 응답 시간(p99)보다 조금 넉넉하게 잡아요.',show:['web','api','pay0','pool'],
+  flow:[['api','pay0','wait','3초까지만'],['pay0','api','bad','타임아웃'],['api','web','ok','결제 지연 안내']],c:['30초 응답','타임아웃','–','3초면 풀림'],good:1},
+ {note:['api','최대 2번 · 간격 늘리며'],t:'재시도는 조심해서',tag:'재시도',cap:'재시도',b:'순간적인 네트워크 오류는 다시 하면 성공하기도 해요. 단, <b>멱등한 요청</b>만, <b>횟수 제한</b>을 두고, 간격을 점점 늘리며(<b>지수 백오프</b>) 약간의 무작위(<b>지터</b>)를 섞어요.',i:'모두가 즉시, 여러 번 재시도하면 이미 아픈 서비스에 요청이 몇 배로 몰려요(<b>재시도 폭풍</b>). 결제처럼 중복이 위험한 요청은 멱등키 없이 재시도하면 안 돼요.',show:['web','api','pay0'],
+  flow:[['api','pay0','bad','1차 실패'],['api','pay0','wait','0.2초 뒤 2차'],['pay0','api','ok','성공']],c:['가끔 실패','타임아웃 + 재시도','–','일시 오류 회복'],good:3},
+ {note:['cb','닫힘 · 실패율 기록 중'],t:'서킷 브레이커: 평소엔 닫혀 있어요',tag:'서킷 브레이커',cap:'닫힘',b:'<b>서킷 브레이커</b>는 결제 호출 앞에서 최근 호출의 성공과 실패를 세요. 평소에는 <b>닫힘</b>(CLOSED) 상태로 호출을 그대로 통과시켜요.',i:'집의 누전 차단기와 같아요. 문제가 계속되면 <b>스스로 끊어서</b> 더 큰 피해를 막아요.',show:['web','api','cb','pay'],
+  flow:[['api','cb','q','결제'],['cb','pay','q','통과'],['pay','cb','ok','성공'],['cb','api','ok','']],c:['정상','타임아웃 + 서킷','CLOSED','통과'],good:2},
+ {note:['cb','열림 · 바로 실패'],t:'실패가 많으면 열려요',tag:'서킷 브레이커',cap:'열림',b:'최근 호출의 실패율이 기준(예: 50%)을 넘으면 서킷이 <b>열림</b>(OPEN)으로 바뀌어요. 이제 결제사를 부르지도 않고 <b>즉시 실패</b>를 돌려줘요. 대신 "결제가 잠시 지연되고 있어요" 같은 <b>대체 응답</b>(fallback)을 줘요.',i:'기다리지 않으니 스레드가 묶이지 않고, 아픈 결제사도 요청 폭탄을 피해 <b>회복할 시간</b>을 얻어요.',show:['web','api','cb','pay'],
+  flow:[['api','cb','q','결제'],['cb','api','bad','즉시 실패'],['api','web','ok','잠시 후 다시 시도 안내']],c:['장애 중','타임아웃 + 서킷','OPEN','빠른 실패'],good:3},
+ {note:['cb','반열림 · 시험 호출'],t:'조금 뒤 몇 개만 시험해 봐요',tag:'서킷 브레이커',cap:'반열림',b:'정해진 시간(예: 30초)이 지나면 <b>반열림</b>(HALF-OPEN)이 돼서 몇 개의 호출만 통과시켜 봐요. 성공하면 다시 닫히고, 실패하면 다시 열려요.',i:'사람이 손대지 않아도 상대가 회복되면 <b>자동으로</b> 정상 흐름으로 돌아와요.',show:['web','api','cb','pay'],
+  flow:[['api','cb','q','결제'],['cb','pay','q','시험 1건'],['pay','cb','ok','성공 → 닫힘']],c:['회복 중','타임아웃 + 서킷','HALF-OPEN → CLOSED','자동 복구'],good:2},
+ {note:['pool','결제 전용 20개 따로'],t:'칸막이로 나눠요: 벌크헤드',tag:'벌크헤드',cap:'벌크헤드',b:'배의 칸막이처럼 결제 호출에 쓸 수 있는 동시 개수를 <b>따로 제한</b>해요(예: 20개). 결제가 막혀도 나머지 180개 스레드는 상품 조회를 계속 처리해요.<pre>@CircuitBreaker(name = "pay",\n    fallbackMethod = "payLater")\n@Bulkhead(name = "pay")\n@TimeLimiter(name = "pay")</pre>',i:'Resilience4j 같은 라이브러리가 타임아웃, 재시도, 서킷 브레이커, 벌크헤드를 함께 제공해요. 세마포어 레슨의 "N개까지"와 같은 원리예요.',show:['web','api','cb','pay','pool'],
+  flow:[['api','cb','q','결제 (최대 20)'],['api','pool','ok','상품 조회는 정상']],c:['장애 중','+ 벌크헤드','OPEN','부분 장애로 제한'],good:3},
+ {note:['api','실패를 작게, 빨리'],t:'정리',tag:'정리',cap:'정리',b:'<pre>타임아웃     기다림에 상한\n재시도       멱등한 것만, 백오프·지터\n서킷 브레이커 계속 실패하면 빠르게 실패\n대체 응답    사용자에게 다음 행동 안내\n벌크헤드     자원을 나눠 번짐 차단</pre>',i:'목표는 장애를 없애는 게 아니라 <b>작게 가두는 것</b>이에요. 외부 호출 하나 = 타임아웃 하나, 를 습관으로 만드세요.',show:['web','api','cb','pay','pool'],
+  flow:[['api','cb','q',''],['cb','pay','q',''],['api','pool','ok','']],c:['언제든 실패 가능','겹겹이','상태 감시','작게 가두기'],good:3}
+];
+const LEARN=[['연쇄 장애가 번지는 과정',0],['타임아웃',1],['안전한 재시도',2],['서킷 브레이커 세 상태',5],['대체 응답',4],['벌크헤드',6]];
+const svg=document.getElementById('d'),NS='http://www.w3.org/2000/svg';
+const E=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
+const ST={stroke:'var(--ink)','stroke-width':1.4,'stroke-linejoin':'round'};
+const T=(g,x,y,s,o)=>{const t=E('text',Object.assign({x,y,'text-anchor':'middle','font-size':12,fill:'var(--ink)','font-family':'Pretendard Variable, Pretendard, system-ui, sans-serif'},o||{}),g);t.textContent=s;return t};
+
+DR.grid(E,svg);
+const linkEl=DR.links(E,N,LINKS);
+const G={},hot={};
+for(const k of Object.keys(N).sort((a,b)=>N[a].y-N[b].y)){N[k].face=1;const g=E('g',{opacity:0});g.style.transition='opacity .45s';G[k]=g;hot[k]=DR.node(E,T,N[k],g)}
+// persistent props: note (노드 아래 메모), hold (브라우저가 들고 있는 것)
+const noteG=E('g',{opacity:0});noteG.style.transition='opacity .4s';
+const noteR=E('rect',Object.assign({x:0,y:0,width:10,height:30,rx:8,fill:'var(--card)'},ST,{'stroke-width':2}),noteG);
+const noteT=T(noteG,0,0,'',{'font-size':13,'font-weight':700,'font-family':'JetBrains Mono, Pretendard Variable, monospace'});
+function setNote(nt){noteG.setAttribute('opacity',nt?1:0);if(!nt)return;const n=N[nt[0]],w=[...nt[1]].reduce((s,c)=>s+(c.charCodeAt(0)>255?14:8),0)+20,ly=(n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.y+58)+16,cx=n.x+(n.k==='laptop'?Math.max(0,w/2-60):0);noteR.setAttribute('x',cx-w/2);noteR.setAttribute('y',ly);noteR.setAttribute('width',w);noteT.setAttribute('x',cx);noteT.setAttribute('y',ly+16);noteT.textContent=nt[1]}
+const holdG=E('g',{opacity:0});holdG.style.transition='opacity .4s';
+const holdR=E('rect',Object.assign({x:0,y:N.web.y-42,width:10,height:22,rx:5,fill:'#efd9a8'},ST),holdG);
+const holdT=T(holdG,0,N.web.y-27,'',{'font-size':11,'font-weight':700,'font-family':'JetBrains Mono, monospace'});
+function setHold(h){holdG.setAttribute('opacity',h?1:0);if(!h)return;const w=h.length*7+18;holdR.setAttribute('x',N.web.x+22);holdR.setAttribute('width',w);holdT.setAttribute('x',N.web.x+22+w/2);holdT.textContent=h}
+const pk=E('g',{}),bub=E('g',{});
+
+const COL={cred:'#f6efe2',cookie:'#c4955f',q:'var(--pB)',bad:'var(--red)',ok:'var(--acc)',wait:'#e3c37a',jwt:'#efd9a8',code:'#d9cdea',token:'#efd9a8'};
+function token(x,y,kind){
+  if(kind==='cred'){E('rect',Object.assign({x:x-11,y:y-8,width:22,height:16,rx:2,fill:COL.cred},ST),pk);E('path',{d:`M${x-11},${y-8} l11,8 l11,-8`,fill:'none',stroke:'var(--ink)','stroke-width':1.3},pk);return}
+  if(kind==='jwt'||kind==='token'||kind==='code'){const lb=kind==='jwt'?'JWT':kind==='token'?'TOKEN':'CODE',w=lb.length*7+12;E('rect',Object.assign({x:x-w/2,y:y-9,width:w,height:18,rx:4,fill:COL[kind]},ST),pk);T(pk,x,y+4,lb,{'font-size':10,'font-weight':700,'font-family':'JetBrains Mono, monospace'});return}
+  E('circle',Object.assign({cx:x,cy:y,r:9,fill:COL[kind]},ST),pk);
+  if(kind==='cookie')[[-3,-2],[3,2],[-1,4]].forEach(([a,b])=>E('circle',{cx:x+a,cy:y+b,r:1.4,fill:'#5a3a1f'},pk));
+}
+function bubble(k,txt,kind,j){
+  if(!txt)return;const n=N[k];j=j||0;
+  const w=[...txt].reduce((s,c)=>s+(c.charCodeAt(0)>255?14.5:8.2),0)+24;
+  const y=n.y-(n.k==='server'||n.k==='store'?92:n.k==='db'?66:n.k==='laptop'?78:56)-j*28;
+  const g=E('g',{},bub);
+  E('rect',Object.assign({x:n.x-w/2,y:y-18,width:w,height:27,rx:13,fill:kind==='bad'?'var(--redS)':'var(--card)'},ST,{'stroke-width':1.8,stroke:kind==='bad'?'var(--red)':'var(--ink)'}),g);
+  E('path',{d:`M${n.x-5},${y+8} l5,6 l5,-6`,fill:kind==='bad'?'var(--redS)':'var(--card)',stroke:kind==='bad'?'var(--red)':'var(--ink)','stroke-width':1.8},g);
+  T(g,n.x,y+1,txt,{'font-weight':700,'font-size':13.5});
+}
+
+let cur=0,raf=0,t0=0,paused=false,pAt=0;const LEG=900,HOLD=1300;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(now){
+  const f=S[cur].flow,tot=f.length*LEG+HOLD,el=Math.max(0,now-t0)%tot,leg=Math.floor(el/LEG);
+  pk.textContent='';bub.textContent='';
+  {const m=Math.min(leg,f.length),sh=f.slice(Math.max(0,m-(leg>=f.length?3:2)),m).filter(x=>x[3]),cnt={};sh.reverse().forEach(x=>{const j=cnt[x[1]]=(cnt[x[1]]??-1)+1;bubble(x[1],x[3],x[2],j)})}
+  if(leg<f.length){
+    const [a,b,k]=f[leg],p=(el-leg*LEG)/LEG,e=p<.5?2*p*p:1-((-2*p+2)**2)/2,A=N[a],B=N[b];
+    const q=DR.along(linkEl,a,b,e);let x=q?q[0]:A.x+(B.x-A.x)*e,y=q?q[1]:A.y-10+(B.y-A.y)*e-Math.sin(p*Math.PI)*30;
+    if(a===b){x=A.x+Math.cos(p*6.28)*26;y=A.y-(A.k==='laptop'?62:A.k==='person'?40:74)+Math.sin(p*6.28)*8}
+    token(x,y,k);
+  }
+  raf=requestAnimationFrame(frame);
+}
+function replay(){
+  cancelAnimationFrame(raf);pk.textContent='';bub.textContent='';paused=false;setT('pause','❚❚');t0=performance.now();
+  if(reduce){S[cur].flow.slice(-2).forEach(f=>bubble(f[1],f[3],f[2]));return}
+  raf=requestAnimationFrame(frame);
+}
+function pause(){
+  if(reduce)return;
+  if(paused){t0+=performance.now()-pAt;paused=false;setT('pause','❚❚');raf=requestAnimationFrame(frame)}
+  else{pAt=performance.now();paused=true;cancelAnimationFrame(raf);setT('pause','▶')}
+}
+const $=id=>document.getElementById(id),setT=(id,v)=>$(id).textContent=v;
+const dots=$('dots');
+dots.innerHTML=S.map((s,i)=>`<button data-i="${i}" aria-label="${i+1}단계: ${s.cap}"><i>${i+1}</i><small>${s.cap}</small></button>`).join('');
+$('learn').innerHTML=LEARN.map(l=>`<li>${l[0]}</li>`).join('');
+
+function go(i){
+  cur=Math.max(0,Math.min(S.length-1,i));const s=S[cur];
+  setT('sNo',`단계 ${cur+1} / ${S.length}`);setT('sTag',s.tag);setT('sTitle',s.t);$('sBody').innerHTML=s.b;$('sIns').innerHTML=s.i;
+  setT('trc',`${S.length}단계 중 ${cur+1}단계`);
+  s.c.forEach((v,j)=>{const c=$('c'+j);c.querySelector('b').textContent=v;c.classList.toggle('warn',s.w===j);c.classList.toggle('good',s.good===j)});
+  for(const k in N)G[k].setAttribute('opacity',s.show.includes(k)?1:0);
+  for(const [a,b] of LINKS)linkEl[a+b].setAttribute('opacity',s.show.includes(a)&&s.show.includes(b)&&!(a==='eve'&&!s.flow.some(f=>f.includes('eve')))?1:0);
+  setNote(s.note);setHold(s.hold);
+  const rb=el=>{const x=+el.getAttribute('x'),y=+el.getAttribute('y');return[x,y,x+ +el.getAttribute('width'),y+ +el.getAttribute('height')]};
+  DR.fit(svg,s.show.map(k=>DR.box(N[k])).concat(s.note?[rb(noteR)]:[],s.hold?[rb(holdR)]:[]),s.zoom===false?{minW:800}:{});
+  [...dots.children].forEach((b,j)=>{b.className=j===cur?'on':j<cur?'done':'';b.toggleAttribute('aria-current',j===cur)});
+  [...$('learn').children].forEach((li,j)=>li.classList.toggle('ok',cur>=LEARN[j][1]));
+  $('prev').disabled=cur===0;AB.save(LID,cur,S.length);
+  if(cur<S.length-1)setT('nextLbl','다음: '+S[cur+1].cap);
+  {const nx=$('next'),end=cur===S.length-1;if(end&&document.activeElement===nx)$('prev').focus();nx.style.display=end?'none':''}
+  replay();
+}
+dots.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);$('replay').onclick=replay;$('pause').onclick=pause;
+const q=$('q');
+q.addEventListener('keydown',e=>{if(e.key==='Enter'){const v=q.value.trim().toLowerCase();const i=S.findIndex(s=>(s.t+s.b+s.cap+s.tag).toLowerCase().includes(v));if(v&&i>=0){go(i);q.blur()}}});
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();q.focus();return}
+  if(e.target.closest('input'))return;
+  if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1);
+  else if(e.key==='r'||e.key==='R')replay();else if(e.key===' '){e.preventDefault();pause()}
+});
+// 설명 패널 높이를 가장 긴 단계에 맞춰 고정: 단계를 넘겨도 이전·다음 버튼 위치가 바뀌지 않게
+function fitStep(){
+  const st=document.querySelector('.step'),c=st.cloneNode(true),q=s=>c.querySelector(s);let mx=0;
+  c.removeAttribute('aria-live');c.setAttribute('aria-hidden','true');c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+  c.style.cssText=`position:absolute;visibility:hidden;left:-9999px;top:0;width:${st.offsetWidth}px;min-height:0`;
+  st.parentNode.appendChild(c);
+  const tag=c.querySelector('.tag'),h=c.querySelector('h2'),b=c.querySelector('.sb'),ins=c.querySelector('.ins span'),nb=c.querySelector('.nav button:last-child');
+  if(nb)nb.style.display='';
+  S.forEach(s=>{tag.textContent=s.tag;h.textContent=s.t;b.innerHTML=s.b;ins.innerHTML=s.i;mx=Math.max(mx,c.offsetHeight)});
+  c.remove();st.style.minHeight=Math.max(420,Math.ceil(mx))+'px';
+}
+fitStep();if(document.fonts)document.fonts.ready.then(fitStep);
+let fitT;addEventListener('resize',()=>{clearTimeout(fitT);fitT=setTimeout(fitStep,120)});
+go(AB.status(LID)==='done'?0:Math.min(AB.savedStep(LID),S.length-1));
+}
+</script>
+</body>
+</html>

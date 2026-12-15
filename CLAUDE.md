@@ -17,7 +17,7 @@ site/                    배포되는 정적 사이트 (이 폴더만 올리면 
   index.html             메인 (질문 카드, 이어서 보기, 섹션 카드)
   curriculum.js          window.AB: 코스(COURSES)·섹션(CURR)·레슨 데이터, 진행률, 헤더·사이드바 마운트, 레슨 경로 표시(crumb) 자동 갱신
   draw.js                window.DR: 아이소메트릭 블록·연결선·자동 확대 그리기
-  <lesson>.html          레슨 26개 (대부분 생성됨 — 직접 고치지 말 것, 아래 참고)
+  <lesson>.html          레슨 50개 (대부분 생성됨 — 직접 고치지 말 것, 아래 참고)
   jwt.html, session-cookie.html, oauth.html   손으로 만든 레슨 (생성기 대상 아님)
   blueprints.html        설계도 목록
   bp-shop.html           설계도 원본(쇼핑몰) — 다른 설계도의 템플릿 역할
@@ -42,6 +42,7 @@ tools/tests/             Playwright 검사 (shots/ 폴더에 이미지, check_la
 - 레슨 id `index`의 출력 파일은 `index-lesson.html` (meta의 `file`). 메인 `index.html`을 덮어쓰지 않게 주의.
 - 새 레슨을 추가하면 `site/curriculum.js`의 해당 섹션에 `href, steps, min, level`을 넣어야 사이드바에서 열린다.
   `href`가 없는 레슨은 "준비 중"으로 보인다(로드맵 역할). 열린 레슨은 준비 중 레슨보다 앞에 둔다.
+  (현재 커리큘럼의 레슨 50개는 모두 열려 있다. 새 주제를 로드맵으로 보이려면 `href` 없이 추가.)
 - 섹션은 `id`(net, os, db, ds, web, auth, conc, data, perf, ops, arch, algo)로 참조한다. 번호(`no`)는 순서대로 자동.
   치트시트 `SH`와 실험실 `lab-data.js`의 `sec`도 섹션 id를 쓴다. 치트시트는 `SH`에 데이터가 있는 섹션만 보여 준다.
 - 레슨 상단 경로(crumb)는 `AB.mount`가 커리큘럼 기준으로 덮어쓴다. meta.json의 `crumb`은 스크립트 실행 전 기본값일 뿐.
@@ -98,3 +99,4 @@ const LEARN=[['배울 내용', 체크되는 단계 idx]];
 2. ~~실험실 탭~~ (완료: 장애 해결 10개 `site/lab-data.js`에 항목만 넣으면 추가됨, 선착순 직접 해 보기 `site/lab-rush.html`)
 3. ~~설계도에도 단계별 자동 확대(DR.fit) 적용~~ (완료: `bp-shop.html`의 `fit()`이 실제 svg 가로세로 비율로 계산, 창 크기 바뀌면 다시 맞춤)
 4. ~~배포~~ (완료: Vercel)
+5. ~~"준비 중" 레슨 24개~~ (완료: 모든 섹션 레슨과 치트시트 반영)

@@ -12,37 +12,37 @@
     { id: 'net', course: 'cs', name: '네트워크', color: '#6f9c91', desc: '요청 하나가 브라우저를 떠나 화면이 되어 돌아오기까지.', lessons: [
       { id: 'http-flow', name: '요청의 흐름 (HTTP)', href: 'http-flow.html', steps: 8, min: 12, level: '입문' },
       { id: 'browser-render', name: '브라우저가 화면을 그리기까지', href: 'browser-render.html', steps: 8, min: 12, level: '입문' },
-      { id: 'tcp-udp', name: 'TCP와 UDP' },
-      { id: 'dns', name: 'DNS와 도메인' },
-      { id: 'https-tls', name: 'HTTPS와 TLS' } ] },
+      { id: 'tcp-udp', name: 'TCP와 UDP', href: 'tcp-udp.html', steps: 8, min: 12, level: '입문' },
+      { id: 'dns', name: 'DNS와 도메인', href: 'dns.html', steps: 8, min: 11, level: '입문' },
+      { id: 'https-tls', name: 'HTTPS와 TLS', href: 'https-tls.html', steps: 8, min: 13, level: '입문~중급' } ] },
     { id: 'os', course: 'cs', name: '운영체제', color: '#7f8a55', desc: '프로그램이 실행되는 동안 운영체제가 CPU와 메모리를 나눠 주는 방법.', lessons: [
       { id: 'process-thread', name: '프로세스와 스레드', href: 'process-thread.html', steps: 8, min: 13, level: '입문' },
-      { id: 'scheduling', name: '컨텍스트 스위칭과 스케줄링' },
-      { id: 'sync', name: '동기화: 뮤텍스와 세마포어' },
-      { id: 'memory', name: '메모리와 가상 메모리' } ] },
+      { id: 'scheduling', name: '컨텍스트 스위칭과 스케줄링', href: 'scheduling.html', steps: 8, min: 12, level: '입문~중급' },
+      { id: 'sync', name: '동기화: 뮤텍스와 세마포어', href: 'sync.html', steps: 8, min: 13, level: '중급' },
+      { id: 'memory', name: '메모리와 가상 메모리', href: 'memory.html', steps: 8, min: 12, level: '중급' } ] },
     { id: 'db', course: 'cs', name: '데이터베이스', color: '#b38f45', desc: '빠르게 찾고 안전하게 바꾸는 DB의 기본 동작.', lessons: [
       { id: 'index', name: '인덱스', href: 'index-lesson.html', steps: 8, min: 13, level: '입문~중급' },
       { id: 'isolation', name: '트랜잭션과 격리 수준', href: 'isolation.html', steps: 8, min: 14, level: '중급' },
-      { id: 'normalize', name: '정규화와 테이블 설계' },
-      { id: 'join-plan', name: 'JOIN과 실행 계획' } ] },
+      { id: 'normalize', name: '정규화와 테이블 설계', href: 'normalize.html', steps: 8, min: 12, level: '입문' },
+      { id: 'join-plan', name: 'JOIN과 실행 계획', href: 'join-plan.html', steps: 8, min: 13, level: '중급' } ] },
     { id: 'ds', course: 'cs', name: '자료구조', color: '#9a7a5c', desc: '데이터를 어떤 모양으로 담느냐에 따라 달라지는 속도.', lessons: [
-      { id: 'array-list', name: '배열과 연결 리스트' },
-      { id: 'stack-queue', name: '스택과 큐' },
-      { id: 'hash-table', name: '해시 테이블' },
-      { id: 'tree-heap', name: '트리와 힙' } ] },
+      { id: 'array-list', name: '배열과 연결 리스트', href: 'array-list.html', steps: 8, min: 11, level: '입문' },
+      { id: 'stack-queue', name: '스택과 큐', href: 'stack-queue.html', steps: 8, min: 10, level: '입문' },
+      { id: 'hash-table', name: '해시 테이블', href: 'hash-table.html', steps: 8, min: 11, level: '입문~중급' },
+      { id: 'tree-heap', name: '트리와 힙', href: 'tree-heap.html', steps: 8, min: 13, level: '중급' } ] },
     { id: 'web', course: 'be', name: '웹 API', color: '#5f9a78', desc: 'URL과 메서드로 약속하고, Spring이 그 약속을 응답으로 만드는 방법.', lessons: [
       { id: 'rest-status', name: 'REST API와 상태 코드', href: 'rest-status.html', steps: 8, min: 12, level: '입문' },
       { id: 'controller', name: '@Controller와 @RestController', href: 'controller.html', steps: 8, min: 12, level: '입문' },
-      { id: 'error-response', name: '예외 처리와 에러 응답' },
-      { id: 'validation', name: '입력값 검증' } ] },
+      { id: 'error-response', name: '예외 처리와 에러 응답', href: 'error-response.html', steps: 8, min: 12, level: '입문~중급' },
+      { id: 'validation', name: '입력값 검증', href: 'validation.html', steps: 8, min: 12, level: '입문~중급' } ] },
     { id: 'auth', course: 'be', name: '인증과 보안', color: '#5f7fa6', desc: '로그인 버튼 뒤에서 서버가 나를 기억하고 지키는 방법.', lessons: [
       { id: 'session-cookie', name: '세션과 쿠키', href: 'session-cookie.html', steps: 10, min: 12, level: '입문' },
       { id: 'jwt', name: 'JWT', href: 'jwt.html', steps: 10, min: 12, level: '입문' },
       { id: 'oauth', name: 'OAuth 소셜 로그인', href: 'oauth.html', steps: 10, min: 13, level: '입문~중급' },
       { id: 'password-hash', name: '비밀번호 저장 (Hash·Salt)', href: 'password-hash.html', steps: 8, min: 12, level: '입문' },
       { id: 'cors', name: 'CORS', href: 'cors.html', steps: 8, min: 11, level: '입문' },
-      { id: 'xss-csrf', name: 'XSS와 CSRF' },
-      { id: 'sql-injection', name: 'SQL 인젝션' } ] },
+      { id: 'xss-csrf', name: 'XSS와 CSRF', href: 'xss-csrf.html', steps: 8, min: 14, level: '중급' },
+      { id: 'sql-injection', name: 'SQL 인젝션', href: 'sql-injection.html', steps: 8, min: 11, level: '입문~중급' } ] },
     { id: 'conc', course: 'be', name: '동시성', color: '#c4785f', desc: '요청이 한꺼번에 몰려도 숫자가 틀리지 않게 지키는 법.', lessons: [
       { id: 'seonchaksun', name: '선착순과 Lost Update', href: 'seonchaksun.html', steps: 8, min: 12, level: '입문' },
       { id: 'atomic-mvcc', name: 'Atomic Update와 MVCC', href: 'atomic-mvcc.html', steps: 8, min: 13, level: '입문~중급' },
@@ -62,15 +62,15 @@
       { id: 'cicd', name: 'CI/CD', href: 'cicd.html', steps: 8, min: 12, level: '입문' },
       { id: 'zero-downtime', name: '무중단 배포', href: 'zero-downtime.html', steps: 8, min: 13, level: '중급' } ] },
     { id: 'arch', course: 'sys', name: '시스템 설계', color: '#7a7fa6', desc: '사용자가 늘어날 때 서버, DB, 메시지를 나누고 묶는 방법.', lessons: [
-      { id: 'scale-out', name: '수평 확장과 로드 밸런서' },
-      { id: 'mq', name: '메시지 큐와 비동기 처리' },
-      { id: 'replication', name: 'DB 복제와 샤딩' },
-      { id: 'resilience', name: '장애 격리: 타임아웃과 서킷 브레이커' } ] },
+      { id: 'scale-out', name: '수평 확장과 로드 밸런서', href: 'scale-out.html', steps: 8, min: 12, level: '중급' },
+      { id: 'mq', name: '메시지 큐와 비동기 처리', href: 'mq.html', steps: 8, min: 13, level: '중급' },
+      { id: 'replication', name: 'DB 복제와 샤딩', href: 'replication.html', steps: 8, min: 13, level: '중급~심화' },
+      { id: 'resilience', name: '장애 격리: 타임아웃과 서킷 브레이커', href: 'resilience.html', steps: 8, min: 13, level: '중급~심화' } ] },
     { id: 'algo', course: 'algo', name: '알고리즘 기초', color: '#a6687f', desc: '같은 답을 더 적은 연산으로 찾는 방법과 그 비용을 재는 법.', lessons: [
-      { id: 'big-o', name: 'Big-O 시간 복잡도' },
-      { id: 'sorting', name: '정렬' },
-      { id: 'binary-search', name: '이분 탐색' },
-      { id: 'bfs-dfs', name: 'BFS와 DFS' } ] }
+      { id: 'big-o', name: 'Big-O 시간 복잡도', href: 'big-o.html', steps: 8, min: 11, level: '입문' },
+      { id: 'sorting', name: '정렬', href: 'sorting.html', steps: 8, min: 12, level: '입문~중급' },
+      { id: 'binary-search', name: '이분 탐색', href: 'binary-search.html', steps: 8, min: 10, level: '입문~중급' },
+      { id: 'bfs-dfs', name: 'BFS와 DFS', href: 'bfs-dfs.html', steps: 8, min: 12, level: '중급' } ] }
   ];
   CURR.forEach((s, i) => { s.no = String(i + 1).padStart(2, '0'); });
 
