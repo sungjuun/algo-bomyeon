@@ -120,7 +120,7 @@ svg#d{display:block;width:100%;flex:1 1 0;height:0;min-height:320px;margin-top:6
   <div class="how"><span><b>1</b>단서 모으기</span><em>→</em><span><b>2</b>원인 고르기</span><em>→</em><span><b>3</b>해결책 고르기</span><em>→</em><span><b>4</b>정리</span></div>
   <h2 class="gh">직접 해 보기</h2>
   <div class="grid">
-    <a class="panel cd" href="lab-rush.html"><div class="t"><i style="background:#c4785f"></i>03. 동시성</div><b>선착순 100명에 200건 보내 보기</b><p>락 없음, Atomic, 비관적 락, 낙관적 락, Redis 중 하나를 골라 동시 요청을 보내고, 정확히 100명만 성공하는지 확인해요.</p><div class="f"><span>입문~중급 · 약 5분</span><span>해 보기 →</span></div></a>
+    <a class="panel cd" href="lab-rush.html"><div class="t" data-sec="conc"></div><b>선착순 100명에 200건 보내 보기</b><p>락 없음, Atomic, 비관적 락, 낙관적 락, Redis 중 하나를 골라 동시 요청을 보내고, 정확히 100명만 성공하는지 확인해요.</p><div class="f"><span>입문~중급 · 약 5분</span><span>해 보기 →</span></div></a>
   </div>
   <h2 class="gh">장애 해결</h2>
   <div class="grid" id="grid"></div>
@@ -160,15 +160,16 @@ const $=id=>document.getElementById(id);
 const SAVE='ab.lab';
 const store=()=>{try{return JSON.parse(localStorage.getItem(SAVE))||{}}catch(e){return{}}};
 const keep=(id,v)=>{const s=store();s[id]=v;try{localStorage.setItem(SAVE,JSON.stringify(s))}catch(e){}};
-const secOf=no=>AB.CURR.find(s=>s.no===no)||{name:'',color:'var(--acc)'};
+const secOf=id=>AB.sec(id)||{no:'',name:'',color:'var(--acc)'};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------- 목록 ---------- */
+document.querySelectorAll('[data-sec]').forEach(e=>{const s=secOf(e.dataset.sec);e.innerHTML=`<i style="background:${s.color}"></i>${s.no}. ${s.name}`});
 function list(){
   $('list').hidden=false;$('play').hidden=true;document.title='실험실 · 알고 보면';
   const S=store();
   $('grid').innerHTML=LAB.map(x=>{const s=secOf(x.sec),d=S[x.id];
-    return `<a class="panel cd" href="#${x.id}"><div class="t"><i style="background:${s.color}"></i>${x.sec}. ${s.name}${d&&d.done?'<em>해결함</em>':''}</div><b>${x.title}</b><p>${x.card}</p><div class="f"><span>${x.level} · 약 ${x.min}분</span><span>${d&&d.done?'다시 풀기':'풀어 보기'} →</span></div></a>`}).join('');
+    return `<a class="panel cd" href="#${x.id}"><div class="t"><i style="background:${s.color}"></i>${s.no}. ${s.name}${d&&d.done?'<em>해결함</em>':''}</div><b>${x.title}</b><p>${x.card}</p><div class="f"><span>${x.level} · 약 ${x.min}분</span><span>${d&&d.done?'다시 풀기':'풀어 보기'} →</span></div></a>`}).join('');
 }
 
 /* ---------- 그림 ---------- */
@@ -207,7 +208,7 @@ function start(id){
   X=LAB.find(x=>x.id===id);if(!X)return list();
   $('list').hidden=true;$('play').hidden=false;document.title=X.title+' · 실험실 · 알고 보면';scrollTo(0,0);
   const s=secOf(X.sec);
-  $('pSec').textContent=`${X.sec}. ${s.name}`;$('pTitle').textContent=X.title;$('pWhen').textContent=X.when;$('pMsg').textContent=X.alert;$('pAlert').className='alert';
+  $('pSec').textContent=`${s.no}. ${s.name}`;$('pTitle').textContent=X.title;$('pWhen').textContent=X.when;$('pMsg').textContent=X.alert;$('pAlert').className='alert';
   st={step:0,reach:0,seen:new Set(),cause:new Set(),fix:new Set(),causeOk:false,fixOk:false};
   svg._vbInit=0;chips(false);draw(false);render();
 }

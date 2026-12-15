@@ -1,19 +1,21 @@
 # 알고 보면 — 프로젝트 안내 (Claude Code용)
 
-입문자와 현업 1~3년 차 개발자를 위한 **단계형 인터랙티브 개발 강의 사이트**.
+대학생, 취준생, 1~3년 차 개발자가 **CS와 백엔드를 처음부터 끝까지 따라가며 쉽게 공부하는** 단계형 인터랙티브 강의 사이트.
+분야별로 사이트를 나누지 않고 한 사이트 안에서 코스(1단계 CS 기초 → 2단계 백엔드 실전 → 3단계 설계와 운영, 따로 알고리즘)로 나눈다.
 빌드 도구 없이 정적 HTML/JS로 동작한다. 로그인 없음, 진행률은 브라우저 `localStorage`에 저장.
 
 - 배포처: Vercel (https://algo-bomyeon.vercel.app), Root Directory = `site`, `main`에 push하면 자동 배포
 - 소스: https://github.com/sungjuun/algo-bomyeon
 - 예전 배포처: claude.ai 아티팩트 (https://claude.ai/artifact/TTt1xcRYyCt2ZEe5cEf31Y, 지금은 갱신 안 함)
-- 참고한 사이트(디자인·내용 복제 금지, "틀"만 참고): designed-to-scale.vercel.app, well-kept-secrets.vercel.app
+- 참고한 사이트(디자인·내용 복제 금지, "틀"과 다루는 주제만 참고): designed-to-scale.vercel.app, well-kept-secrets.vercel.app,
+  protocol-explorer-alpha.vercel.app, byte-sized-algorithms.vercel.app
 
 ## 폴더 구조
 
 ```
 site/                    배포되는 정적 사이트 (이 폴더만 올리면 됨)
   index.html             메인 (질문 카드, 이어서 보기, 섹션 카드)
-  curriculum.js          window.AB: 커리큘럼 데이터, 진행률, 헤더·사이드바 마운트
+  curriculum.js          window.AB: 코스(COURSES)·섹션(CURR)·레슨 데이터, 진행률, 헤더·사이드바 마운트, 레슨 경로 표시(crumb) 자동 갱신
   draw.js                window.DR: 아이소메트릭 블록·연결선·자동 확대 그리기
   <lesson>.html          레슨 25개 (대부분 생성됨 — 직접 고치지 말 것, 아래 참고)
   jwt.html, session-cookie.html, oauth.html   손으로 만든 레슨 (생성기 대상 아님)
@@ -38,7 +40,11 @@ tools/tests/             Playwright 검사 (shots/ 폴더에 이미지, check_la
   - 레슨 엔진·스타일 → `tools/templates/tpl_*.html` (jwt/session-cookie/oauth는 별도로 같은 수정을 반영)
   - 설계도 → `content/blueprints/<key>.js`, 공통 틀 → `site/bp-shop.html`
 - 레슨 id `index`의 출력 파일은 `index-lesson.html` (meta의 `file`). 메인 `index.html`을 덮어쓰지 않게 주의.
-- 새 레슨을 추가하면 `site/curriculum.js`에 `href, steps, min, level`을 넣어야 사이드바에서 열린다.
+- 새 레슨을 추가하면 `site/curriculum.js`의 해당 섹션에 `href, steps, min, level`을 넣어야 사이드바에서 열린다.
+  `href`가 없는 레슨은 "준비 중"으로 보인다(로드맵 역할). 열린 레슨은 준비 중 레슨보다 앞에 둔다.
+- 섹션은 `id`(net, os, db, ds, web, auth, conc, data, perf, ops, arch, algo)로 참조한다. 번호(`no`)는 순서대로 자동.
+  치트시트 `SH`와 실험실 `lab-data.js`의 `sec`도 섹션 id를 쓴다. 치트시트는 `SH`에 데이터가 있는 섹션만 보여 준다.
+- 레슨 상단 경로(crumb)는 `AB.mount`가 커리큘럼 기준으로 덮어쓴다. meta.json의 `crumb`은 스크립트 실행 전 기본값일 뿐.
 - 빌드 후 메인이 멀쩡한지: `grep -c "궁금했던" site/index.html` → 1
 
 ```bash

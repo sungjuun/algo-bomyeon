@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>알고 보면</title>
-<meta name="claude:search" content="매일 쓰는 개발 기술의 속을 한 단계씩 들여다보는 인터랙티브 강의 사이트의 메인 페이지. 왼쪽에 섹션별 폴더와 레슨 목록이 있는 목차 트리, 이어서 보기 카드, 진행 막대, 섹션 카드가 있다. 인증, 동시성, 데이터베이스, 캐시, 배포를 다루는 차분한 회녹색 톤의 강의 허브.">
+<meta name="claude:search" content="매일 쓰는 개발 기술의 속을 한 단계씩 들여다보는 인터랙티브 강의 사이트의 메인 페이지. 왼쪽에 섹션별 폴더와 레슨 목록이 있는 목차 트리, 이어서 보기 카드, 진행 막대, 섹션 카드가 있다. 대학생, 취준생, 저년차 개발자를 위해 CS 기초(네트워크, 운영체제, 데이터베이스, 자료구조), 백엔드 실전(웹 API, 인증, 동시성, 캐시, 배포), 설계와 운영, 알고리즘을 단계별 코스로 묶은 차분한 회녹색 톤의 강의 허브.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -87,10 +87,14 @@ a.sc:hover{border-color:var(--acc)}
 .sc p{font-size:13.5px;color:var(--mute);line-height:1.55;flex:1}
 .sc .pr{font-size:12px;color:var(--mute)}
 .sc .ready{font-size:12px;color:var(--accD);font-weight:600}
+.cr+.cr{margin-top:26px}
+.ch{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.ch small{font:700 12px "JetBrains Mono",monospace;color:var(--accD);background:var(--l);border-radius:999px;padding:1px 10px}
+.ch h3{margin:0;font-size:18px;font-weight:800}.ch p{font-size:13.5px;color:var(--mute);flex-basis:100%}
 </style>
 <section id="courses">
   <div class="sh"><h2>코스 둘러보기</h2><span id="secInfo"></span></div>
-  <div class="grid" id="grid"></div>
+  <div id="grid"></div>
 </section>
 
 <footer style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--mute);padding-top:10px;border-top:1px solid var(--line)">
@@ -140,15 +144,16 @@ if(firstReady)$('startBtn').href=firstReady.href;
 if(AB.hasProgress()){const r=$('reset');r.hidden=false;r.onclick=()=>{if(confirm('이 브라우저에 남은 레슨 기록을 모두 지울까요?')){AB.reset();location.replace('index.html')}}}
 if(location.hash==='#reset'&&AB.hasProgress())$('reset').focus();
 
-// 섹션 카드
-$('secInfo').textContent=`섹션 ${AB.CURR.length}개 · 지금 볼 수 있는 레슨 ${ready.length}개`;
-$('grid').innerHTML=AB.CURR.map(s=>{
-  const r=s.lessons.find(l=>l.href),d=AB.secDone(s),n=s.lessons.length;
-  const inner=`<div class="t"><svg width="26" height="21" viewBox="0 0 20 16" aria-hidden="true"><path d="M1 3a2 2 0 0 1 2-2h4.5l2 2H17a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2z" fill="${s.color}"/></svg><span class="mono">${s.no}</span><span></span><span>레슨 ${n}개</span></div>
+// 코스별 섹션 카드
+$('secInfo').textContent=`코스 ${AB.COURSES.length}개 · 지금 볼 수 있는 레슨 ${ready.length}개`;
+const card=s=>{
+  const r=s.lessons.find(l=>l.href),d=AB.secDone(s),n=s.lessons.filter(l=>l.href).length,soon=s.lessons.length-n;
+  const inner=`<div class="t"><svg width="26" height="21" viewBox="0 0 20 16" aria-hidden="true"><path d="M1 3a2 2 0 0 1 2-2h4.5l2 2H17a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2z" fill="${s.color}"/></svg><span class="mono">${s.no}</span><span></span><span>${n?`레슨 ${n}개`:''}${n&&soon?' · ':''}${soon?`준비 중 ${soon}`:''}</span></div>
   <b>${s.name}</b><p>${s.desc}</p>${r?`<span class="ready">지금 볼 수 있어요 · ${r.name} →</span>`:'<span class="ready" style="color:var(--mute)">준비 중</span>'}
   ${d?`<span class="pr">✓ ${d}개 봤어요</span>`:''}`;
   return r?`<a class="card sc" href="${r.href}">${inner}</a>`:`<div class="card sc">${inner}</div>`;
-}).join('');
+};
+$('grid').innerHTML=AB.COURSES.map(c=>`<div class="cr"><div class="ch"><small>${c.step}</small><h3>${c.name}</h3><p>${c.desc}</p></div><div class="grid">${AB.CURR.filter(s=>s.course===c.id).map(card).join('')}</div></div>`).join('');
 
 }
 </script>

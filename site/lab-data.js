@@ -1,6 +1,6 @@
 /* 알고 보면 · 실험실 장애 해결 시나리오 데이터
    형식
-   id, title, sec(섹션 번호), level, min(분), card(목록 설명), alert(알림 문구), when(시각)
+   id, title, sec(섹션 id, curriculum.js), level, min(분), card(목록 설명), alert(알림 문구), when(시각)
    metrics: [[이름, 장애 중 값, 해결 후 값]]
    N, LINKS: 그림 (draw.js 노드 형식), bad: 문제 노드, noteBad/noteOk: {노드: 꼬리표}
    checks: [{q: 확인할 곳, a: 찾은 것(HTML), key: 핵심 단서 여부}]
@@ -9,7 +9,7 @@
    수치는 모두 학습용 예시예요. */
 window.LAB = [
 {
-  id: 'deploy-502', title: '배포 직후 502', sec: '06', level: '입문', min: 6,
+  id: 'deploy-502', title: '배포 직후 502', sec: 'ops', level: '입문', min: 6,
   card: '배포 버튼을 누르고 1분 동안 사용자 화면에 502가 쏟아져요. 서버도 DB도 멀쩡한데 왜일까요?',
   when: '수요일 14:02', alert: '[알림] shop-web 5xx 비율 18% (기준 1%) · 14:02 배포 직후부터',
   metrics: [['5xx 비율', '18%', '0%'], ['배포 중 실패 요청', '1,240건', '0건'], ['배포 시간', '40초', '1분 10초']],
@@ -45,7 +45,7 @@ window.LAB = [
   lessons: ['zero-downtime', 'cicd', 'monitoring']
 },
 {
-  id: 'pool-exhaust', title: 'DB는 멀쩡한데 API가 전부 500', sec: '04', level: '중급', min: 7,
+  id: 'pool-exhaust', title: 'DB는 멀쩡한데 API가 전부 500', sec: 'data', level: '중급', min: 7,
   card: 'DB CPU는 12%로 한가한데 주문 API가 30초씩 멈췄다가 500을 내요. 범인은 DB가 아니라 다른 곳에 있어요.',
   when: '금요일 19:40', alert: '[알림] order-api 오류율 92% · 응답 시간 p95 30.0초',
   metrics: [['API 오류율', '92%', '0.1%'], ['사용 중 연결', '10/10', '3/10'], ['연결 대기 요청', '87', '0'], ['DB CPU', '12%', '14%']],
@@ -81,7 +81,7 @@ window.LAB = [
   lessons: ['conn-pool', 'isolation', 'monitoring']
 },
 {
-  id: 'oversell', title: '타임딜 재고 초과 판매', sec: '03', level: '입문~중급', min: 6,
+  id: 'oversell', title: '타임딜 재고 초과 판매', sec: 'conc', level: '입문~중급', min: 6,
   card: '재고 100개 타임딜이 끝났는데 주문은 113건. 에러 로그는 한 줄도 없어요. 13개는 어디서 왔을까요?',
   when: '월요일 12:00', alert: '[CS 문의] "주문 완료됐는데 품절이라고 취소됐어요" 13건',
   metrics: [['준비한 재고', '100개', '100개'], ['완료된 주문', '113건', '100건'], ['초과 판매', '13건', '0건']],
@@ -115,7 +115,7 @@ window.LAB = [
   lessons: ['seonchaksun', 'atomic-mvcc', 'redis-lua', 'k6']
 },
 {
-  id: 'stampede', title: '정각마다 DB CPU 100%', sec: '05', level: '중급', min: 6,
+  id: 'stampede', title: '정각마다 DB CPU 100%', sec: 'perf', level: '중급', min: 6,
   card: '매시 정각이 되면 1~2초 동안 DB CPU가 100%로 치솟고 메인 페이지가 멈춰요. 그 외 시간엔 아주 평화로워요.',
   when: '매시 00분', alert: '[알림] main-db CPU 100% · 메인 페이지 p95 4.8초 (매시 정각 반복)',
   metrics: [['정각 DB CPU', '100%', '32%'], ['정각 메인 p95', '4.8초', '120ms'], ['정각 같은 쿼리 수', '340건/초', '1건']],
@@ -150,7 +150,7 @@ window.LAB = [
   lessons: ['cache-aside', 'redis', 'monitoring']
 },
 {
-  id: 'n-plus-one', title: '주문 목록만 유독 느려요', sec: '04', level: '입문~중급', min: 5,
+  id: 'n-plus-one', title: '주문 목록만 유독 느려요', sec: 'data', level: '입문~중급', min: 5,
   card: '다른 화면은 다 빠른데 주문 목록만 2.4초. 느린 쿼리는 하나도 없어요. 그런데 왜 느릴까요?',
   when: '화요일 10:15', alert: '[문의] "주문 내역 들어갈 때마다 한참 걸려요" · GET /orders p95 2.4초',
   metrics: [['응답 시간', '2.4초', '180ms'], ['실행된 SQL', '101개', '2개'], ['가장 느린 쿼리', '5ms', '9ms']],
@@ -184,7 +184,7 @@ window.LAB = [
   lessons: ['n-plus-one', 'index', 'conn-pool']
 },
 {
-  id: 'cors-preflight', title: '브라우저에서만 API가 막혀요', sec: '02', level: '입문', min: 5,
+  id: 'cors-preflight', title: '브라우저에서만 API가 막혀요', sec: 'auth', level: '입문', min: 5,
   card: 'curl로는 200이 오는데 화면에서 장바구니 담기만 누르면 실패해요. 어제까지는 잘 됐어요.',
   when: '목요일 16:30', alert: '[QA] 장바구니 담기 실패 · 콘솔에 빨간 CORS 오류 (어제 배포 이후)',
   metrics: [['화면에서 담기', '실패', '성공'], ['OPTIONS 응답', '403', '204'], ['curl 호출', '200', '200']],
@@ -219,7 +219,7 @@ window.LAB = [
   lessons: ['cors', 'jwt', 'session-cookie']
 },
 {
-  id: 'session-lost', title: '서버를 늘렸더니 로그인이 풀려요', sec: '02', level: '입문', min: 5,
+  id: 'session-lost', title: '서버를 늘렸더니 로그인이 풀려요', sec: 'auth', level: '입문', min: 5,
   card: '트래픽이 늘어 서버를 2대로 늘린 날부터, 로그인하고 몇 번 클릭하면 갑자기 로그인 화면으로 튕겨요.',
   when: '토요일 11:20', alert: '[문의] "장바구니에 담으면 자꾸 로그아웃돼요" 42건 · 서버 2대 증설 직후',
   metrics: [['로그인 풀림 문의', '42건', '0건'], ['401 응답 비율', '48%', '0.2%'], ['서버 수', '2대', '2대']],
@@ -255,7 +255,7 @@ window.LAB = [
   lessons: ['session-cookie', 'redis', 'jwt']
 },
 {
-  id: 'index-unused', title: '인덱스를 만들었는데도 느려요', sec: '04', level: '입문~중급', min: 5,
+  id: 'index-unused', title: '인덱스를 만들었는데도 느려요', sec: 'db', level: '입문~중급', min: 5,
   card: '관리자 "날짜별 주문" 화면이 3초. created_at에 인덱스를 분명히 만들었는데 전혀 빨라지지 않았어요.',
   when: '월요일 09:10', alert: '[문의] 관리자 날짜별 주문 조회 p95 3.1초 · 인덱스 추가 후에도 변화 없음',
   metrics: [['조회 시간', '3.1초', '12ms'], ['읽은 행 수', '480만', '1,920'], ['EXPLAIN type', 'ALL', 'range']],
@@ -289,7 +289,7 @@ window.LAB = [
   lessons: ['index', 'n-plus-one', 'monitoring']
 },
 {
-  id: 'disk-full', title: '새벽 3시, 서버가 응답이 없어요', sec: '06', level: '입문~중급', min: 5,
+  id: 'disk-full', title: '새벽 3시, 서버가 응답이 없어요', sec: 'ops', level: '입문~중급', min: 5,
   card: '새벽에 갑자기 모든 요청이 실패해요. CPU도 메모리도 한가한데 서버는 아무 일도 못 하고 있어요.',
   when: '일요일 03:12', alert: '[알림] shop-api 헬스 체크 실패 · 5xx 100% · 03:12부터',
   metrics: [['5xx 비율', '100%', '0%'], ['디스크 사용률', '100%', '41%'], ['하루 로그 양', '38GB', '1.2GB']],
@@ -324,7 +324,7 @@ window.LAB = [
   lessons: ['monitoring', 'docker', 'cicd']
 },
 {
-  id: 'deadlock', title: '주문 몇 건이 Deadlock으로 실패해요', sec: '03', level: '중급', min: 6,
+  id: 'deadlock', title: '주문 몇 건이 Deadlock으로 실패해요', sec: 'conc', level: '중급', min: 6,
   card: '장바구니 주문이 하루 수십 건씩 "Deadlock found"로 실패해요. 같은 장바구니를 다시 주문하면 또 잘 돼요.',
   when: '수요일 20:05', alert: '[알림] order-api 500 · Deadlock found when trying to get lock (하루 37건)',
   metrics: [['데드락 실패', '37건/일', '0건'], ['주문 성공률', '99.2%', '100%'], ['평균 락 대기', '840ms', '35ms']],

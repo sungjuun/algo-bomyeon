@@ -39,6 +39,7 @@ h3{font-size:14px;font-weight:800;margin:0 0 10px;display:flex;align-items:cente
 h3 i{width:8px;height:8px;border-radius:2px;background:var(--acc)}
 dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);border-top:1px solid var(--l)}
 dt{font-weight:700;font-size:14px;padding:9px 16px 9px 0;border-bottom:1px solid var(--l);white-space:nowrap}
+@media(max-width:600px){.idx{grid-template-columns:repeat(2,minmax(0,1fr))}dl{grid-template-columns:minmax(0,1fr)}dt{white-space:normal;border-bottom:0;padding:10px 0 0}}
 dd{margin:0;font-size:14px;color:var(--mute);padding:9px 0;border-bottom:1px solid var(--l)}
 dt.grp{grid-column:1/-1;font:700 12px "JetBrains Mono",monospace;color:var(--accD);padding:16px 0 6px;white-space:normal}
 dl dt.grp:first-child{padding-top:8px}
@@ -75,13 +76,23 @@ details p{font-size:13.5px;color:var(--mute);margin-top:6px;padding-left:18px}
 {
 AB.mount({page:'cheatsheet'});
 const SH={
-'01':{sum:'주소를 입력한 뒤 화면이 뜨기까지: 이름 찾기 → 연결 → 요청과 응답 → 화면 그리기. 그리고 요청을 주고받는 약속인 REST와 상태 코드, Spring이 그 응답을 만드는 방법.',
+'net':{sum:'주소를 입력한 뒤 화면이 뜨기까지: 이름 찾기 → 연결 → 요청과 응답 → 화면 그리기.',
  terms:[['#','요청의 흐름 (HTTP)'],
   ['DNS','도메인 이름을 IP 주소로 바꿔 주는 인터넷의 전화번호부. 답은 TTL 동안 캐시돼서 두 번째 방문부터는 거의 생략돼요.'],
   ['TCP','순서와 도착을 보장하는 연결. 3-way handshake로 시작하고, 왕복이 드는 만큼 서버가 멀수록 오래 걸려요.'],
   ['TLS','HTTPS의 암호화 계층. 인증서로 상대가 진짜인지 확인한 뒤 키를 정해요. 인증서가 만료되거나 이름이 다르면 경고 화면이 떠요.'],
   ['연결 재사용','keep-alive로 TCP·TLS 연결을 다시 써서 처음 한 번의 준비 비용을 아껴요.'],
-  ['#','REST API와 상태 코드'],
+  ['#','브라우저가 화면을 그리기까지'],
+  ['DOM · CSSOM','HTML은 DOM(무엇이 있는지), CSS는 CSSOM(어떻게 보이는지)으로. CSS가 늦으면 하얀 화면이 길어져요.'],
+  ['defer · async','일반 <code>&lt;script&gt;</code>는 HTML 해석을 멈춰요. <code>defer</code>는 해석이 끝난 뒤 순서대로, <code>async</code>는 받는 즉시 실행.'],
+  ['레이아웃 · 페인트 · 합성','위치와 크기 계산 → 픽셀 칠하기 → 레이어 합치기. <code>transform</code>·<code>opacity</code>는 합성만 다시 해서 부드러워요.'],
+  ['리플로우','크기·위치가 바뀌면 레이아웃부터 다시 계산해요. DOM 읽기는 모아서, 쓰기는 모아서.']],
+ flow:[['요청',['주소 입력','DNS로 IP 찾기','TCP 연결','TLS 핸드셰이크','HTTP 요청','서버 처리','응답']],
+  ['렌더링',['HTML 받기','DOM','CSSOM','렌더 트리','레이아웃','페인트','합성']]],
+ mis:['인증서 만료일을 지켜보지 않다가 어느 날 모든 사용자에게 경고 화면','<code>&lt;head&gt;</code>에 큰 스크립트를 defer 없이 넣기','반복문 안에서 크기 읽기와 스타일 쓰기를 번갈아 해서 리플로우 반복'],
+ qa:[['HTTPS면 주소창의 URL도 숨겨질까?','도메인 이름은 연결 과정에서 드러날 수 있지만, 경로와 쿼리, 본문은 암호화돼요.'],['느린 페이지는 어디부터 볼까?','대부분 서버 처리, 특히 DB 조회예요. 단계별 시간을 나눠 재 보면 어디인지 보여요.'],['transform 애니메이션이 left·top보다 부드러운 이유는?','레이아웃과 페인트를 건너뛰고 합성 단계만 다시 하기 때문이에요.']]},
+'web':{sum:'요청을 주고받는 약속인 REST와 상태 코드, 그리고 Spring이 그 약속을 응답으로 만드는 방법.',
+ terms:[['#','REST API와 상태 코드'],
   ['자원과 URL','URL은 동사가 아니라 자원의 이름. <code>/getOrder?id=7</code>보다 <code>GET /orders/7</code>.'],
   ['HTTP 메서드','<code>GET</code> 조회, <code>POST</code> 생성, <code>PUT</code> 전체 교체, <code>PATCH</code> 일부 수정, <code>DELETE</code> 삭제.'],
   ['멱등성','여러 번 보내도 서버 상태가 같은 성질(응답이 같다는 뜻은 아님). GET·PUT·DELETE는 멱등, POST는 아니에요.'],
@@ -91,18 +102,11 @@ const SH={
   ['@Controller','반환한 문자열을 뷰 이름으로 봐요. 데이터는 <code>Model</code>에 담고, ViewResolver가 템플릿을 찾아 HTML을 그려요.'],
   ['@ResponseBody','반환값을 뷰로 해석하지 않고 응답 본문에 그대로 써요. 객체는 HttpMessageConverter(Jackson)가 JSON으로 바꿔요.'],
   ['@RestController','<code>@Controller</code> + <code>@ResponseBody</code>. 클래스의 모든 메서드가 데이터를 돌려줘요.'],
-  ['ResponseEntity','상태 코드·헤더·본문을 함께 정할 때. <code>ResponseEntity.created(uri).body(dto)</code>는 201 + Location.'],
-  ['#','브라우저가 화면을 그리기까지'],
-  ['DOM · CSSOM','HTML은 DOM(무엇이 있는지), CSS는 CSSOM(어떻게 보이는지)으로. CSS가 늦으면 하얀 화면이 길어져요.'],
-  ['defer · async','일반 <code>&lt;script&gt;</code>는 HTML 해석을 멈춰요. <code>defer</code>는 해석이 끝난 뒤 순서대로, <code>async</code>는 받는 즉시 실행.'],
-  ['레이아웃 · 페인트 · 합성','위치와 크기 계산 → 픽셀 칠하기 → 레이어 합치기. <code>transform</code>·<code>opacity</code>는 합성만 다시 해서 부드러워요.'],
-  ['리플로우','크기·위치가 바뀌면 레이아웃부터 다시 계산해요. DOM 읽기는 모아서, 쓰기는 모아서.']],
- flow:[['요청',['주소 입력','DNS로 IP 찾기','TCP 연결','TLS 핸드셰이크','HTTP 요청','서버 처리','응답']],
-  ['렌더링',['HTML 받기','DOM','CSSOM','렌더 트리','레이아웃','페인트','합성']],
-  ['Spring 응답',['DispatcherServlet','컨트롤러 호출','뷰 이름 → ViewResolver → HTML','또는 @ResponseBody → Jackson → JSON']]],
- mis:['@RestController에서 뷰 이름을 return해서 화면 대신 글자가 응답됨','401과 403을 섞어 쓰기 (401은 누구인지 모름, 403은 알지만 권한 없음)','실패한 POST를 그냥 재시도해서 주문이 두 번 생김','상태를 바꾸는 일에 GET 쓰기 (캐시·미리 가져오기로 실행될 수 있어요)','모든 오류를 200으로 감싸서 보내기','<code>&lt;head&gt;</code>에 큰 스크립트를 defer 없이 넣기','반복문 안에서 크기 읽기와 스타일 쓰기를 번갈아 해서 리플로우 반복'],
- qa:[['HTTPS면 주소창의 URL도 숨겨질까?','도메인 이름은 연결 과정에서 드러날 수 있지만, 경로와 쿼리, 본문은 암호화돼요.'],['DELETE는 멱등인데 두 번째 요청은 왜 404일까?','멱등성은 응답이 아니라 서버 상태가 같다는 뜻이에요. 두 번 지워도 "없는 상태"는 같아요.'],['느린 페이지는 어디부터 볼까?','대부분 서버 처리, 특히 DB 조회예요. 단계별 시간을 나눠 재 보면 어디인지 보여요.'],['transform 애니메이션이 left·top보다 부드러운 이유는?','레이아웃과 페인트를 건너뛰고 합성 단계만 다시 하기 때문이에요.']]},
-'02':{sum:'누구인지 확인(인증)하고, 무엇을 할 수 있는지 판단(인가)하고, 비밀번호를 털려도 지키고, 브라우저가 다른 출처 요청을 어떻게 검사하는지까지.',
+  ['ResponseEntity','상태 코드·헤더·본문을 함께 정할 때. <code>ResponseEntity.created(uri).body(dto)</code>는 201 + Location.']],
+ flow:[['Spring 응답',['DispatcherServlet','컨트롤러 호출','뷰 이름 → ViewResolver → HTML','또는 @ResponseBody → Jackson → JSON']]],
+ mis:['@RestController에서 뷰 이름을 return해서 화면 대신 글자가 응답됨','401과 403을 섞어 쓰기 (401은 누구인지 모름, 403은 알지만 권한 없음)','실패한 POST를 그냥 재시도해서 주문이 두 번 생김','상태를 바꾸는 일에 GET 쓰기 (캐시·미리 가져오기로 실행될 수 있어요)','모든 오류를 200으로 감싸서 보내기'],
+ qa:[['DELETE는 멱등인데 두 번째 요청은 왜 404일까?','멱등성은 응답이 아니라 서버 상태가 같다는 뜻이에요. 두 번 지워도 "없는 상태"는 같아요.'],['@Controller 클래스에서도 JSON을 돌려줄 수 있을까?','메서드에 @ResponseBody를 붙이면 그 메서드만 본문으로 써요. 화면과 API가 섞인 컨트롤러에서 써요.']]},
+'auth':{sum:'누구인지 확인(인증)하고, 무엇을 할 수 있는지 판단(인가)하고, 비밀번호를 털려도 지키고, 브라우저가 다른 출처 요청을 어떻게 검사하는지까지.',
  terms:[['#','세션 · JWT · OAuth'],
   ['인증과 인가','인증은 "누구냐", 인가는 "이걸 해도 되냐". 인증이 먼저, 인가는 그다음이에요.'],
   ['세션','서버가 로그인 상태를 기억하고, 브라우저는 세션 ID가 든 쿠키만 들고 다녀요.'],
@@ -126,17 +130,22 @@ const SH={
   ['CORS',['다른 출처로 요청','(필요하면) OPTIONS','서버의 허락 헤더','브라우저가 검사','스크립트에 응답 전달']]],
  mis:['JWT payload에 민감 정보 넣기 (누구나 디코딩해서 읽을 수 있어요)','디코딩만 하고 서명·만료·대상 검증을 건너뛰기','이메일이 같다고 소셜 계정을 자동으로 합치기','비밀번호를 복호화 가능한 암호화나 SHA-256 한 번으로 저장','CORS 오류를 없애려고 모든 출처(<code>*</code>)에 허락','CORS가 서버를 지켜 준다고 믿기 (curl·Postman은 그냥 통과해요)'],
  qa:[['세션과 JWT 중 무엇을 고를까?','서버가 적고 즉시 로그아웃이 중요하면 세션, 여러 서비스가 로그인을 나눠 쓰면 JWT가 잘 맞아요. 둘을 섞어 쓰기도 해요.'],['OAuth에서 state는 왜 필요할까?','돌아온 콜백이 내가 시작한 요청의 응답인지 확인해서, 남이 끼워 넣은 요청(CSRF)을 막아요.'],['솔트는 숨겨야 할까?','아니요. 목적은 미리 계산한 표를 무력화하는 것이라 해시 옆에 그대로 저장해도 돼요.'],['CORS 오류인데 서버 로그엔 요청이 찍혀 있다면?','정상이에요. 서버는 응답했고, 브라우저가 허락 헤더가 없어서 스크립트에 넘기지 않은 거예요.']]},
-'03':{sum:'여러 요청이 같은 데이터를 동시에 바꿀 때, 숫자가 틀어지지 않게 지키는 방법.',
+'conc':{sum:'여러 요청이 같은 데이터를 동시에 바꿀 때, 숫자가 틀어지지 않게 지키는 방법.',
  terms:[['#','선착순과 Lost Update'],['Lost Update','둘이 같은 값을 읽고 각자 저장해서 한쪽 변경이 사라지는 현상.'],['#','Atomic Update와 MVCC'],['Atomic Update','조건과 변경을 SQL 한 문장으로. <code>UPDATE … WHERE count &lt; cap</code>'],['MVCC','트랜잭션마다 스냅샷을 보여 주는 방식. 일반 SELECT는 옛 값을 볼 수 있어요.'],['#','비관적 락 대 낙관적 락'],['비관적 락','<code>SELECT … FOR UPDATE</code>로 먼저 잠그고 한 명씩 처리해요.'],['낙관적 락','<code>version</code> 열로 충돌을 감지하고, 겹치면 다시 시도해요.'],['#','Redis Lua와 보상 처리'],['Redis Lua','확인과 변경을 스크립트 하나로 한 번에. 실행 중엔 다른 명령이 끼어들지 않아요.'],['#','중복 요청 막기'],['UNIQUE 제약','중복 요청의 마지막 방어선. 애플리케이션 검사가 뚫려도 DB가 막아요.']],
  flow:['충돌이 드물다 → 낙관적 락','한 행에 몰린다 → Atomic 또는 비관적 락','트래픽이 매우 크다 → Redis 원자 연산 + 보상 처리'],
  mis:['애플리케이션에서 읽고 계산해서 저장하기','낙관적 락에 재시도 횟수 제한 없음','락을 잡은 채로 외부 API 호출','exists 확인만으로 중복을 막았다고 믿기'],
  qa:[['UPDATE가 0행이면 다시 SELECT해서 이유를 확인해도 될까?','REPEATABLE READ에서는 스냅샷 때문에 옛 값이 보일 수 있어요. 최신 값이 필요하면 Locking Read로 읽어요.'],['데드락은 어떻게 줄일까?','여러 행을 잠글 땐 항상 같은 순서로 잠그고, 트랜잭션을 짧게 유지해요.']]},
-'04':{sum:'빠르게 찾고(인덱스), 안전하게 바꾸는(트랜잭션) DB의 기본기.',
- terms:[['#','인덱스'],['B-Tree 인덱스','정렬된 트리로 찾을 범위를 빠르게 좁혀요. 대부분의 DB 기본 인덱스.'],['복합 인덱스','왼쪽 열부터 순서대로 쓰여요. 선두 열이 조건에 없으면 잘 못 써요.'],['커버링 인덱스','쿼리에 필요한 열이 모두 인덱스에 있어 테이블을 읽지 않아도 돼요.'],['#','트랜잭션과 격리 수준'],['ACID','원자성·일관성·격리성·지속성. 트랜잭션이 지켜 주는 네 가지 약속.'],['격리 수준','READ COMMITTED → REPEATABLE READ → SERIALIZABLE. 높을수록 이상 현상은 줄고 동시성은 낮아져요.'],['#','N+1 문제'],['N+1 문제','목록 1번 + 항목마다 1번씩 조회. 조인이나 묶음 조회로 해결해요.'],['#','커넥션 풀'],['커넥션 풀','DB 연결을 미리 만들어 두고 재사용해요. 크다고 무조건 좋지 않아요.']],
+'db':{sum:'빠르게 찾고(인덱스), 안전하게 바꾸는(트랜잭션) DB의 기본기.',
+ terms:[['#','인덱스'],['B-Tree 인덱스','정렬된 트리로 찾을 범위를 빠르게 좁혀요. 대부분의 DB 기본 인덱스.'],['복합 인덱스','왼쪽 열부터 순서대로 쓰여요. 선두 열이 조건에 없으면 잘 못 써요.'],['커버링 인덱스','쿼리에 필요한 열이 모두 인덱스에 있어 테이블을 읽지 않아도 돼요.'],['#','트랜잭션과 격리 수준'],['ACID','원자성·일관성·격리성·지속성. 트랜잭션이 지켜 주는 네 가지 약속.'],['격리 수준','READ COMMITTED → REPEATABLE READ → SERIALIZABLE. 높을수록 이상 현상은 줄고 동시성은 낮아져요.']],
  flow:['EXPLAIN으로 실행 계획 보기','풀 스캔인지 확인','조건·정렬 순서에 맞는 인덱스','다시 측정'],
- mis:['열마다 인덱스를 따로 만들기','인덱스 열에 함수 씌우기 (<code>WHERE DATE(created_at)=…</code>)','쓰기가 많은 테이블에 인덱스 남발','커넥션 풀을 무작정 크게 잡기'],
+ mis:['열마다 인덱스를 따로 만들기','인덱스 열에 함수 씌우기 (<code>WHERE DATE(created_at)=…</code>)','쓰기가 많은 테이블에 인덱스 남발'],
  qa:[['(a, b) 인덱스로 WHERE b = ? 를 빠르게 찾을 수 있을까?','대부분 어려워요. 선두 열 a가 조건에 없으면 인덱스의 정렬 순서를 활용하지 못해요.'],['격리 수준을 무조건 높이면 안전하지 않을까?','이상 현상은 줄지만 락과 대기가 늘어 처리량이 떨어져요. 필요한 곳에만 높여요.']]},
-'05':{sum:'같은 일을 두 번 하지 않고(캐시·Redis), 얼마나 버티는지 숫자로 재고(k6), 운영 중에 계속 지켜보는(모니터링) 방법.',
+'data':{sum:'코드에서는 보이지 않는 쿼리와, DB 연결을 빌리고 돌려주는 방식에서 생기는 성능 문제.',
+ terms:[['#','N+1 문제'],['N+1 문제','목록 1번 + 항목마다 1번씩 조회. 조인이나 묶음 조회로 해결해요.'],['지연 로딩 (LAZY)','연관 객체를 실제로 쓸 때 조회해요. 목록을 돌며 접근하면 N+1이 돼요.'],['fetch join · 묶음 조회','한 번에 함께 가져오거나(join), IN 절로 묶어 가져와요(<code>default_batch_fetch_size</code>).'],['#','커넥션 풀'],['커넥션 풀','DB 연결을 미리 만들어 두고 재사용해요. 크다고 무조건 좋지 않아요.'],['풀 고갈','연결을 오래 쥐는 코드(트랜잭션 안의 외부 호출)가 있으면 DB가 한가해도 연결이 바닥나요.'],['connectionTimeout','연결을 빌리려고 기다리는 최대 시간. 늘려도 실패가 늦어질 뿐이에요.']],
+ flow:['SQL 로그로 쿼리 개수 보기','반복되는 쿼리 찾기','fetch join 또는 묶음 조회','쿼리 수 다시 확인'],
+ mis:['커넥션 풀을 무작정 크게 잡기','EAGER로 바꾸면 N+1이 해결된다고 믿기','트랜잭션 안에서 외부 API 호출'],
+ qa:[['컬렉션 fetch join에 페이징을 함께 쓰면?','DB가 아니라 메모리에서 페이징돼서 위험해요. 묶음 조회(IN)가 더 안전해요.'],['커넥션 풀 크기는 어떻게 정할까?','DB가 동시에 감당할 수 있는 연결 수와 서버 대수를 함께 보고, 부하 테스트로 맞춰요.']]},
+'perf':{sum:'같은 일을 두 번 하지 않고(캐시·Redis), 얼마나 버티는지 숫자로 재고(k6), 운영 중에 계속 지켜보는(모니터링) 방법.',
  terms:[['#','Cache-aside 캐시'],
   ['Cache-aside','캐시를 먼저 보고, 없으면(미스) DB에서 읽어 캐시에 넣어요. 적중률 90%면 DB 요청은 10분의 1.'],
   ['TTL','캐시의 유통기한. 길면 빠르지만 오래된 값을 보여줄 위험이 커져요.'],
@@ -160,7 +169,7 @@ const SH={
   ['모니터링',['지표 노출','Prometheus 스크랩','PromQL','Grafana 대시보드','알림']]],
  mis:['측정 없이 캐시부터 붙이기','TTL 없이 영원히 캐시','값이 바뀔 때 캐시를 직접 고쳐 쓰기','운영 Redis에서 <code>KEYS *</code> 실행 (명령 하나가 모두를 멈춰요)','분산 락에 만료 시간 없음','정답 확인 없이 속도만 비교하기','평균 응답 시간만 보기'],
  qa:[['캐시와 DB 값이 잠깐 다르면 어떻게 할까?','조금 늦어도 되는 데이터인지 먼저 정해요. 재고나 잔액처럼 안 되는 값은 캐시로 판단하지 않아요.'],['Redis에 맡기면 안 되는 데이터는?','잃으면 안 되는 데이터(주문, 결제)예요. 원본은 DB에 두고, Redis는 빠르고 잃어도 되는 일을 맡겨요.'],['p99가 튀는 이유는?','락 대기, GC, 재시도처럼 일부 요청만 겪는 지연 때문인 경우가 많아요.'],['Prometheus는 왜 pull 방식일까?','수집 대상과 주기를 한곳에서 관리하고, 가져오지 못하면 그 자체로 서버가 죽었다는 신호가 돼요.']]},
-'06':{sum:'실행 환경을 이미지로 묶고(Docker), push 한 번으로 검증과 배포를 자동화하고(CI/CD), 사용자가 모르게 새 버전으로 바꾸는(무중단 배포) 방법.',
+'ops':{sum:'실행 환경을 이미지로 묶고(Docker), push 한 번으로 검증과 배포를 자동화하고(CI/CD), 사용자가 모르게 새 버전으로 바꾸는(무중단 배포) 방법.',
  terms:[['#','Docker'],
   ['Dockerfile','실행 환경을 코드로 적은 설계도. 환경이 문서가 아니라 코드가 되면 누구나 똑같이 재현해요.'],
   ['이미지 · 컨테이너','이미지는 설치가 끝난 상태의 스냅샷, 컨테이너는 그 이미지로 실행 중인 프로세스.'],
@@ -185,13 +194,14 @@ const SH={
  qa:[['배포 직후 Nginx 502가 나면 어디부터 볼까?','새 앱이 포트를 열었는지, 헬스 체크를 통과했는지, upstream 주소가 맞는지부터 확인해요.'],['롤링과 블루-그린은 언제 쓸까?','자원이 빠듯하면 롤링, 두 버전이 섞이면 안 되거나 즉시 되돌려야 하면 블루-그린이에요.'],['컨테이너면 VM이 필요 없을까?','용도가 달라요. 강한 격리가 필요하면 VM, 가볍고 빠른 배포 단위가 필요하면 컨테이너. 보통 VM 위에서 컨테이너를 돌려요.'],['열 이름을 바꾸는데 왜 세 번에 나눠 배포할까?','롤링 중엔 옛 코드와 새 코드가 함께 돌아요. 두 버전 모두 동작하는 상태를 거쳐야 502나 오류 없이 넘어가요.']]}
 };
 const folder=c=>`<svg width="18" height="14" viewBox="0 0 20 16" aria-hidden="true"><path d="M1 3a2 2 0 0 1 2-2h4.5l2 2H17a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2z" fill="${c}"/></svg>`;
-document.getElementById('idx').innerHTML=AB.CURR.map(s=>`<a href="#sheet-${s.no}"><small>${folder(s.color)}${s.no}</small><b>${s.name}</b></a>`).join('');
-document.getElementById('sheets').innerHTML=AB.CURR.map(s=>{
-  const d=SH[s.no];
+const SECS=AB.CURR.filter(s=>SH[s.id]);
+document.getElementById('idx').innerHTML=SECS.map(s=>`<a href="#sheet-${s.id}"><small>${folder(s.color)}${s.no}</small><b>${s.name}</b></a>`).join('');
+document.getElementById('sheets').innerHTML=SECS.map(s=>{
+  const d=SH[s.id];
   const one=a=>`<div class="flow">${a.map((x,i)=>`<span><b>${i+1}</b>${x}</span>`).join('<em>→</em>')}</div>`;
   const fl=Array.isArray(d.flow[0])?d.flow.map(([n,a])=>`<p class="fn">${n}</p>${one(a)}`).join(''):one(d.flow);
   const lk=s.lessons.map(l=>l.href?`<a href="${l.href}">▶ ${l.name}</a>`:`<span>${l.name} · 준비 중</span>`).join('');
-  return `<section class="sheet" id="sheet-${s.no}"><div class="sh">${folder(s.color).replace('18','26').replace('14','21')}<h2>${s.no}. ${s.name}</h2><p>${d.sum}</p></div>
+  return `<section class="sheet" id="sheet-${s.id}"><div class="sh">${folder(s.color).replace('18','26').replace('14','21')}<h2>${s.no}. ${s.name}</h2><p>${d.sum}</p></div>
   <div class="cols"><div><h3><i></i>핵심 개념</h3><dl>${d.terms.map(([t,v])=>t==='#'?`<dt class="grp">${v}</dt>`:`<dt>${t}</dt><dd>${v}</dd>`).join('')}</dl></div>
   <div><h3><i></i>흐름 한눈에</h3>${fl}<h3><i style="background:var(--red)"></i>자주 하는 실수</h3><ul class="mis">${d.mis.map(m=>`<li>${m}</li>`).join('')}</ul>
   <h3><i style="background:var(--pB)"></i>꼬리질문</h3>${d.qa.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}
