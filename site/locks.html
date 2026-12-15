@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>비관적 락 대 낙관적 락 · 알고 보면</title>
+<meta name="claude:search" content="비관적 락(SELECT FOR UPDATE)과 낙관적 락(version 열)을 비교하는 인터랙티브 백엔드 강의. 락 대기와 타임아웃, 재시도와 꼬리 지연, 좌석 예약 예시, 데드락이 생기는 이유와 줄이는 방법을 다이어그램으로 보여준다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef1ed;--card:#fafbf9;--ink:#2f3833;--mute:#6f7a74;--line:#d3dad4;--top:#ffffff;--l:#e3e9e4;--r:#d2dad4;--grid:#cdd5ce;--o:#f2e7c6;--oB:#2f3833;--g:#f2e7c6;--gB:#2f3833;--p:#e6edf2;--pB:#4f7290;--red:#c4654f;--redS:#f5e4de;--acc:#6f9c91;--accI:#fff;--soft:0 1px 2px rgba(40,50,45,.05),0 4px 14px rgba(40,50,45,.05)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#181d1b;--card:#1f2523;--ink:#dce3de;--mute:#93a09a;--line:#323b37;--top:#2a322e;--l:#252c29;--r:#1d2321;--grid:#303935;--o:#3d3826;--oB:#dce3de;--g:#3d3826;--gB:#dce3de;--p:#232d35;--pB:#9db8cf;--red:#d98a76;--redS:#3a2723;--acc:#7faea3;--accI:#141917;--soft:none}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.7 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+h1,h2,h3,p{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--pB);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header id="hdr" class="ab-hdr"></header>
+<div class="ab-layout"><aside id="side" class="ab-side" aria-label="전체 목차"></aside><div class="ab-body">
+
+<style>
+main{padding:18px 22px 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,390px);gap:18px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:8px;box-shadow:var(--soft)}
+.lesson{padding:16px 18px}
+.crumb{font-size:12px;color:var(--mute)}
+.thead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:4px}
+.thead h1{font-size:clamp(30px,3.6vw,40px);line-height:1.1;font-weight:600;letter-spacing:-.02em;flex:1 1 auto}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:12px;font-weight:600;padding:3px 9px;border-radius:4px;border:1.5px solid var(--line)}
+.p1{background:var(--o)}.p2{background:var(--p)}.p3{background:var(--l)}
+.sub{color:var(--mute);font-size:13px;margin-top:6px}
+.stage{margin-top:14px;border:1.5px solid var(--line);border-radius:6px;position:relative;overflow:hidden;background:var(--bg)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:10px 10px 0}
+.chip{background:var(--card);border:1.5px solid color-mix(in srgb,var(--ink) 35%,var(--line));border-radius:6px;padding:5px 12px;min-width:92px;transition:border-color .3s,background .3s}
+.chip small{display:block;font-size:12px;color:var(--mute)}
+.chip b{font-size:16px;font-weight:800;font-family:"JetBrains Mono",monospace}
+@media(max-width:600px){.chips{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px 8px 0}.chip{min-width:0}}
+.chip.warn{background:var(--redS);border-color:var(--red);box-shadow:inset 4px 0 0 var(--red)}
+.chip.good{background:var(--p);border-color:var(--pB);box-shadow:inset 4px 0 0 var(--pB)}
+svg#d{display:block;width:100%;height:clamp(340px,calc(100vh - 460px),640px)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);padding:8px 12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ink);vertical-align:-2px;margin-right:5px}
+.ctl{position:absolute;right:10px;bottom:8px;display:flex;gap:6px}
+.ctl button{width:38px;height:38px;border:1.5px solid var(--line);border-radius:5px;background:var(--card)}
+.track{margin-top:16px;padding:12px 16px}
+.trhead{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+.trhead span{color:var(--mute);font-weight:400}
+.dots{display:flex;align-items:flex-start;margin-top:12px;position:relative}
+.dots::before{content:"";position:absolute;left:3%;right:3%;top:16px;height:2px;background:var(--line)}
+.dots button{position:relative;flex:1 1 0;min-width:0;background:none;border:0;padding:0 2px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;cursor:pointer}
+.dots i{width:32px;height:32px;border-radius:50%;border:2px solid color-mix(in srgb,var(--ink) 30%,var(--line));background:var(--card);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;font-family:"JetBrains Mono",monospace;transition:background .2s}
+.dots .done i{border-color:var(--acc);color:var(--acc)}
+.dots .on i{background:var(--acc);color:var(--accI);border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 22%,transparent)}
+.dots small{font-size:12.5px;line-height:1.3;color:var(--mute);text-align:center;word-break:keep-all}
+.dots .on small{color:var(--ink);font-weight:700}
+</style>
+<main>
+<section>
+  <div class="panel lesson">
+    <div class="crumb">03. 동시성 / 레슨 3/5</div>
+    <div class="thead">
+      <h1>비관적 락 대 낙관적 락</h1>
+      <div class="pills"><span class="pill p1">◷ 14분</span><span class="pill p2">▮ 중급</span><span class="pill p3">≡ 8단계</span></div>
+    </div>
+    <p class="sub">먼저 잠그고 시작할까, 일단 하고 겹치면 다시 할까? 두 방식의 대기 비용과 재시도 비용, 그리고 데드락까지 비교합니다.</p>
+    <div class="stage">
+      <div class="chips">
+        <div class="chip" id="c0"><small>정원</small><b>–</b></div>
+        <div class="chip" id="c1"><small>성공</small><b>–</b></div>
+        <div class="chip" id="c2"><small>정상 거절</small><b>–</b></div>
+        <div class="chip" id="c3"><small>예상 못한 실패</small><b>–</b></div>
+        <div class="chip" id="c4"><small>정합성</small><b>–</b></div>
+      </div>
+      <svg id="d" viewBox="0 0 800 480" role="img" aria-label="사용자 요청이 API 서버, MySQL, Redis 사이를 오가는 선착순 처리 다이어그램"></svg>
+      <div class="legend">
+        <span><i style="background:var(--pB)"></i>요청·조회</span>
+        <span><i style="background:var(--acc)"></i>성공</span>
+        <span><i style="background:var(--red)"></i>실패·충돌</span>
+        <span><i style="background:#e3c37a"></i>락·대기</span>
+      </div>
+      <div class="ctl"><button id="replay" aria-label="다시 보기">↻</button><button id="pause" aria-label="일시정지">❚❚</button></div>
+    </div>
+  </div>
+  <div class="panel track">
+    <div class="trhead">이번 강의<span id="trc"></span></div>
+    <div class="dots" id="dots"></div>
+  </div>
+</section>
+
+<style>
+main>aside{display:flex;flex-direction:column;gap:18px}
+.step{padding:18px;display:flex;flex-direction:column;min-height:420px}
+.shead{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600}
+.tag{font-size:11px;font-weight:600;padding:2px 9px;border-radius:4px;border:1.5px solid var(--line);background:var(--p)}
+.step h2{font-size:24px;line-height:1.35;margin:12px 0 10px;font-weight:600;letter-spacing:-.02em}
+.step p,.sb{font-size:15px;color:var(--ink)}
+.step pre{background:var(--l);border-radius:6px;padding:10px 12px;margin:10px 0;font:12.5px/1.6 "JetBrains Mono",monospace;white-space:pre;overflow-x:auto}
+.step pre code{background:none;padding:0}
+.step code{background:var(--l);border-radius:3px;padding:1px 5px;font-size:12.5px;font-family:"JetBrains Mono",monospace;color:inherit}
+.ins{margin-top:16px;padding:14px;border-radius:8px;background:var(--p);border:0;display:flex;gap:10px;font-size:13px}
+.ins b{display:block;font-size:11px;color:var(--pB)}
+.ins svg{flex:none}
+.grow{flex:1}
+.nav{display:flex;gap:8px;margin-top:18px}
+.nav button{min-height:48px;border-radius:6px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;font-weight:600;font-size:14px}
+.nav #next{flex:1;background:var(--acc);color:var(--accI);display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px;border-color:var(--acc)}
+.nav #next:hover{filter:brightness(1.05)}
+.nav button:disabled{opacity:.4;cursor:default;box-shadow:none}
+.keys{margin-top:10px;font-size:11px;color:var(--mute)}
+kbd{border:1px solid var(--line);border-radius:4px;padding:0 4px;font:inherit}
+.learn{padding:16px 18px}
+.learn h3{font-size:14px;margin-bottom:8px}
+.learn ul{list-style:none;margin:0;padding:0}
+.learn li{display:flex;gap:10px;padding:6px 0;font-size:13px}
+.learn li::before{content:"";flex:none;width:16px;height:16px;border:1.5px solid var(--line);border-radius:3px;margin-top:3px;background:var(--card)}
+.learn li.ok::before{background:var(--o) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6l3 3 5-6' fill='none' stroke='%232e2924' stroke-width='2'/%3E%3C/svg%3E") center/10px no-repeat}
+</style>
+<aside>
+  <div class="panel step" aria-live="polite">
+    <div class="shead"><span id="sNo"></span><span class="tag" id="sTag"></span></div>
+    <h2 id="sTitle"></h2>
+    <div id="sBody" class="sb"></div>
+    <div class="ins"><svg width="28" height="28" viewBox="0 0 28 28"><rect x="1" y="1" width="26" height="26" rx="7" fill="var(--card)" stroke="currentColor" stroke-width="1.5"/><path d="M14 6v4M14 18v4M6 14h4M18 14h4M9 9l2 2M17 17l2 2M19 9l-2 2M11 17l-2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><div><b>핵심</b><span id="sIns"></span></div></div>
+    <div class="grow"></div>
+    <div class="nav"><button id="prev">← 이전</button><button id="next"><span id="nextLbl"></span><span>→</span></button></div>
+    <div class="keys"><kbd>←</kbd> <kbd>→</kbd> 단계 · <kbd>R</kbd> 다시 보기 · <kbd>Space</kbd> 일시정지</div>
+  </div>
+  <div class="panel learn"><h3>배울 내용</h3><ul id="learn"></ul></div>
+</aside>
+</main>
+
+<style>
+footer{text-align:center;font-size:12px;color:var(--mute);padding:0 16px 28px}
+footer a{color:inherit}
+</style>
+<footer>벤치마크 수치는 선착순 프로젝트의 측정 결과(k6 32 VUs · 요청 200 · 5회 평균)입니다 · Inspired by <a href="https://designed-to-scale.vercel.app/">Designed to Scale</a> &amp; <a href="https://well-kept-secrets.vercel.app/">Well-Kept Secrets</a></footer>
+</div></div>
+
+<script src="draw.js"></script>
+<script src="curriculum.js"></script>
+<script>
+{
+const LID='locks';
+AB.mount({page:'lesson',id:LID});
+const N={
+  users:{x:100,y:280,label:'사용자 200명',k:'crowd'},
+  api:{x:330,y:235,label:'API 서버',sub:'Spring Boot',k:'server',icon:'api'},
+  redis:{x:585,y:135,label:'Redis',sub:'재고 카운터',k:'redis'},
+  db:{x:585,y:335,label:'MySQL',sub:'이벤트·신청 내역',k:'db',icon:'db'}
+};
+const LINKS=[['users','api'],['api','db'],['api','redis']];
+const BENCH=[['Atomic',82.40,128.95,370.47],['Pessimistic',79.07,138.40,385.32],['Optimistic',106.13,367.16,295.46],['Redis',20.29,30.36,1390.39]];
+// beat = 동시에 움직이는 요청들. leg = [from,to,kind,bubble,tokenText]  kind: req | ok | fail | wait | lock
+const S=[
+ {cap:'줄 세우기',tag:'전략 2',t:'Pessimistic Lock: 먼저 잠그고 시작',b:'충돌이 날 거라고 보고 이벤트 행을 먼저 잠급니다. <code>SELECT … FOR UPDATE</code>로 A가 락을 잡으면 B와 C는 A가 커밋할 때까지 기다려요. 한 이벤트의 신청이 사실상 한 줄로 처리됩니다.',i:'재시도 로직이 필요 없고 이해하기 쉬워요. "잠그고 → 읽고 → 판단하고 → 쓰고 → 커밋"이 한 덩어리가 돼요.',show:['users','api','db'],
+  flow:[[['api','db','lock','A 락 획득','A'],['api','db','wait','','B'],['api','db','wait','B·C 대기','C']],[['db','api','ok','A 커밋','A']],[['api','db','lock','B 락 획득','B']],[['db','api','ok','B 커밋','B']]],c:['100','100','100','0','✓'],good:4,lock:1,row:['events #1  [LOCK]','SELECT … FOR UPDATE','한 번에 한 트랜잭션']},
+ {cap:'대기 비용',tag:'주의',t:'잠근 시간만큼 모두가 기다려요',b:'락을 쥔 트랜잭션이 길어지면 뒤의 요청이 줄줄이 밀려요. 기다리다 <code>innodb_lock_wait_timeout</code>(기본 50초)을 넘기면 오류가 납니다. 락 안에서 결제 API 같은 외부 호출을 하면 특히 위험해요.',i:'비관적 락의 규칙은 하나예요. 잠근 구간을 최대한 짧게. 외부 호출은 락 밖으로 빼세요.',show:['users','api','db'],
+  flow:[[['api','db','lock','A 락 + 외부 호출…','A'],['api','db','wait','','B'],['api','db','wait','계속 대기','C']],[['db','api','fail','B·C 타임아웃','B']]],c:['100','–','–','늘어남','주의'],w:3,lock:1,row:['락 보유 시간 = 대기 시간','외부 API 호출 금지','wait timeout 50s']},
+ {cap:'버전 확인',tag:'전략 3',t:'Optimistic Lock: 일단 하고, 겹치면 다시',b:'잠그지 않고 <code>version</code> 열로 충돌을 감지해요. A와 B가 모두 version 5를 읽고, A가 먼저 6으로 바꾸면 B의 <code>UPDATE … WHERE version = 5</code>는 0행이 됩니다. B는 충돌을 알아채고 다시 시도해요.',i:'읽는 동안 아무도 막지 않아서, 충돌이 드문 곳에선 가장 가벼운 방법이에요.',show:['users','api','db'],
+  flow:[[['db','api','req','둘 다 v5','A'],['db','api','req','','B']],[['api','db','ok','A: v5 → v6 ✓','A'],['api','db','fail','','B']],[['db','api','fail','B: 0 rows (충돌)','B']]],c:['100','1','–','0','✓'],good:4,row:['events #1','version = 5 → 6','B의 WHERE version=5 실패']},
+ {cap:'재시도 비용',tag:'측정',t:'몰리는 곳에선 재시도가 쌓여요',b:'B는 1~5ms 쉬었다가 새 트랜잭션으로 다시 읽고 시도해요(최대 100회). 선착순처럼 모두가 한 행에 몰리면 같은 요청이 여러 번 충돌해요. 측정에서 평균은 괜찮았지만 <b>p95 367ms, p99 547ms</b>로 꼬리 지연이 컸어요.',i:'재시도는 반드시 횟수 제한과 간격(backoff)을 두세요. 무한 재시도는 부하를 더 키워요.',show:['users','api','db'],
+  flow:[[['db','api','fail','B 충돌','B']],[['api','api','wait','1~5ms 대기','B']],[['api','db','fail','다시 충돌','B']],[['api','api','wait','대기','B']],[['api','db','ok','B: v7 → v8 ✓','B']]],c:['100','100','100','0','✓'],good:4,row:['재시도 최대 100회','p95 ≈ 367ms','p99 ≈ 547ms']},
+ {cap:'좌석 예약',tag:'예시',t:'잠금이 풀렸다고 자리가 빈 건 아니에요',b:'좌석 예약에서 A가 잠금을 쥔 채 좌석을 확정하고 커밋하면, 기다리던 B는 그제야 행을 읽어요. 이때 B는 반드시 "아직 예약 가능한지"를 다시 확인해야 해요. 낙관적 방식이라면 B는 0행 결과를 받고 최신 상태를 다시 읽어요.',i:'두 방식 모두 "다시 확인하는 비용"이 있어요. 비관적은 기다리는 비용, 낙관적은 다시 시도하는 비용이에요.',show:['users','api','db'],
+  flow:[[['api','db','lock','A: 좌석 잠금','A'],['api','db','wait','B 대기','B']],[['db','api','ok','A: 예약 확정','A']],[['api','db','req','B: 다시 확인','B']],[['db','api','fail','이미 예약됨 → 다른 좌석','B']]],c:['–','1','1','0','✓'],good:4,lock:1,row:['seat #12','A 확정 후 B 재확인','다른 좌석 안내']},
+ {cap:'데드락',tag:'위험',t:'서로를 기다리면 영원히 멈춰요',b:'A는 행 1을 잠그고 행 2를 기다리고, B는 행 2를 잠그고 행 1을 기다려요. 둘 다 상대가 놓기를 기다리니 끝나지 않아요. 이게 <b>데드락</b>이에요. InnoDB는 이를 감지해 한쪽 트랜잭션을 롤백시켜요.',i:'여러 행을 잠그는 순간 데드락 가능성이 생겨요. 롤백된 쪽은 재시도해야 하니 애플리케이션도 대비해야 해요.',show:['users','api','db'],
+  flow:[[['api','db','lock','A: 행1 잠금','A'],['api','db','lock','B: 행2 잠금','B']],[['api','db','wait','A → 행2 대기','A'],['api','db','wait','B → 행1 대기','B']],[['db','api','fail','데드락 감지 · B 롤백','B']]],c:['–','–','–','1','✗'],w:4,lock:1,row:['A: 행1 보유, 행2 대기','B: 행2 보유, 행1 대기','순환 대기'],rowBad:1},
+ {cap:'데드락 줄이기',tag:'해결',t:'데드락을 줄이는 습관',b:'① 여러 행을 잠글 땐 <b>항상 같은 순서</b>(예: id 오름차순)로 잠가요. ② 트랜잭션을 짧게 유지해요. ③ 필요한 인덱스를 둬서 잠그는 범위를 줄여요. ④ 데드락으로 롤백되면 재시도하도록 만들어요.',i:'순서만 맞춰도 A와 B가 같은 행을 먼저 잡으려 경쟁하게 되어, 순환 대기가 생기지 않아요.',show:['users','api','db'],
+  flow:[[['api','db','lock','A: 행1 → 행2','A'],['api','db','wait','B: 행1부터 대기','B']],[['db','api','ok','A 커밋','A']],[['api','db','lock','B: 행1 → 행2','B']],[['db','api','ok','B 커밋','B']]],c:['–','2','–','0','✓'],good:4,lock:1,row:['잠금 순서: id 오름차순','트랜잭션 짧게','롤백 시 재시도']},
+ {cap:'선택',tag:'정리',t:'언제 무엇을 쓸까',b:'<b>비관적 락</b>: 충돌이 잦고 한 행에 몰릴 때, 재시도 없이 단순하게. <b>낙관적 락</b>: 충돌이 드물고 읽기가 많을 때, 대기 없이 가볍게. 측정에서 선착순은 비관적(p95 138ms)이 낙관적(p95 367ms)보다 안정적이었어요.',i:'"충돌이 얼마나 자주 나는가"가 선택의 핵심 질문이에요.',show:['users','api','db'],
+  flow:[[['api','db','lock','비관적','A'],['api','db','ok','낙관적','B']],[['db','api','ok','둘 다 정답 지킴','A']]],c:['100','100','100','0','✓'],good:4,row:['충돌 잦음 → 비관적','충돌 드묾 → 낙관적','선착순: 비관적이 안정적']}
+];
+const LEARN=[['비관적 락과 FOR UPDATE',0],['락 대기와 타임아웃',1],['낙관적 락과 version',2],['재시도 비용과 꼬리 지연',3],['데드락이 생기는 이유',5],['데드락을 줄이는 습관',6]];
+const svg=document.getElementById('d'),NS='http://www.w3.org/2000/svg';
+const E=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
+const ST={stroke:'var(--ink)','stroke-width':1.4,'stroke-linejoin':'round'};
+const T=(g,x,y,s,o)=>{const t=E('text',Object.assign({x,y,'text-anchor':'middle','font-size':12,fill:'var(--ink)','font-family':'Pretendard Variable, Pretendard, system-ui, sans-serif'},o||{}),g);t.textContent=s;return t};
+
+DR.grid(E,svg);
+const linkEl=DR.links(E,N,LINKS);
+const G={},hot={};
+for(const k of Object.keys(N).sort((a,b)=>N[a].y-N[b].y)){N[k].face=1;const g=E('g',{opacity:0});g.style.transition='opacity .45s';G[k]=g;hot[k]=DR.node(E,T,N[k],g)}
+// 상태 카드 (DB 행, Redis 카운터)
+function card(x,y,w){const g=E('g',{opacity:0});g.style.transition='opacity .4s';const r=E('rect',Object.assign({x,y,width:w,height:62,rx:6,fill:'var(--card)'},ST,{'stroke-width':1.2}),g);const ts=[0,1,2].map(i=>T(g,x+12,y+19+i*17,'',{'text-anchor':'start','font-size':12.5,'font-family':'JetBrains Mono, monospace'}));return{g,r,ts}}
+const rowC=card(470,392,210),redC=card(662,190,132);
+rowC.ts[0].setAttribute('font-weight',600);redC.ts[0].setAttribute('font-weight',600);
+const lockG=E('g',{opacity:0});lockG.style.transition='opacity .3s';
+E('rect',Object.assign({x:N.db.x+36,y:N.db.y-62,width:20,height:16,rx:3,fill:'#e3c37a'},ST),lockG);
+E('path',{d:`M${N.db.x+40},${N.db.y-62} v-5 a6 6 0 0 1 12 0 v5`,fill:'none',stroke:'var(--ink)','stroke-width':1.6},lockG);
+// 벤치 차트
+const benchG=E('g',{opacity:0});benchG.style.transition='opacity .4s';
+{
+  const x0=150,w=560,max=400;
+  T(benchG,40,128,'p95 응답 시간 · 낮을수록 좋음',{'text-anchor':'start','font-weight':600,'font-size':14});
+  T(benchG,760,128,'처리량',{'text-anchor':'end','font-weight':600,'font-size':14,fill:'var(--mute)'});
+  BENCH.forEach(([name,avg,p95,rps],i)=>{
+    const y=160+i*68,bw=Math.max(6,p95/max*(w-90));
+    T(benchG,x0-14,y+20,name,{'text-anchor':'end','font-weight':600,'font-size':14});
+    E('rect',{x:x0,y:y+2,width:w-90,height:28,rx:4,fill:'var(--l)'},benchG);
+    E('rect',{x:x0,y:y+2,width:bw,height:28,rx:4,fill:name==='Redis'?'var(--acc)':name==='Optimistic'?'var(--red)':'var(--mute)',opacity:name==='Redis'?1:.75},benchG);
+    T(benchG,x0+bw+8,y+21,p95.toFixed(1)+'ms',{'text-anchor':'start','font-weight':600,'font-size':13,'font-family':'JetBrains Mono, monospace'});
+    T(benchG,760,y+21,Math.round(rps).toLocaleString()+' req/s',{'text-anchor':'end','font-size':13,'font-family':'JetBrains Mono, monospace',fill:name==='Redis'?'var(--acc)':'var(--ink)','font-weight':name==='Redis'?700:400});
+    T(benchG,x0,y+46,'평균 '+avg.toFixed(1)+'ms',{'text-anchor':'start','font-size':11,fill:'var(--mute)'});
+  });
+  T(benchG,40,448,'조건: 정원 100 · 요청 200 · k6 32 VUs · 워밍업 1회 제외, 5회 평균',{'text-anchor':'start','font-size':11,fill:'var(--mute)'});
+}
+const pk=E('g',{}),bub=E('g',{});
+
+const COL={req:'var(--pB)',ok:'var(--acc)',fail:'var(--red)',wait:'#e3c37a',lock:'#e3c37a'};
+function token(x,y,kind,txt){
+  E('circle',Object.assign({cx:x,cy:y,r:txt&&txt.length>2?15:10,fill:COL[kind]},ST),pk);
+  if(txt)T(pk,x,y+4,txt,{'font-size':txt.length>2?9:11,'font-weight':700,fill:'#fff'});
+}
+function bubble(k,txt,kind,j){
+  if(!txt)return;const n=N[k];
+  const w=[...txt].reduce((s,c)=>s+(c.charCodeAt(0)>255?14.5:8.2),0)+24;
+  const y=n.y-(n.k==='server'||n.k==='redis'?92:n.k==='db'?66:n.k==='crowd'?70:56)-j*28;
+  const bad=kind==='fail',g=E('g',{},bub);
+  E('rect',Object.assign({x:n.x-w/2,y:y-18,width:w,height:27,rx:13,fill:bad?'var(--redS)':'var(--card)'},ST,{'stroke-width':1.8,stroke:bad?'var(--red)':'var(--ink)'}),g);
+  T(g,n.x,y+1,txt,{'font-weight':700,'font-size':13.5});
+}
+// 같은 목적지로 가는 토큰은 살짝 퍼뜨림
+const SPREAD=[[0,0],[-18,16],[18,-16],[-30,-6]];
+
+let cur=0,raf=0,t0=0,paused=false,pAt=0;const LEG=1000,HOLD=1500;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function bubblesOf(beat){const seen={};beat.forEach(l=>{if(l[3]){const j=seen[l[1]]=(seen[l[1]]??-1)+1;bubble(l[1],l[3],l[2],j)}})}
+function frame(now){
+  const f=S[cur].flow,tot=f.length*LEG+HOLD,el=Math.max(0,now-t0)%tot,bi=Math.floor(el/LEG);
+  pk.textContent='';bub.textContent='';
+  if(bi>0)bubblesOf(f[Math.min(bi,f.length)-1]);
+  if(bi<f.length){
+    const p=(el-bi*LEG)/LEG,e=p<.5?2*p*p:1-((-2*p+2)**2)/2;
+    f[bi].forEach((l,j)=>{
+      const [a,b,k,,tx]=l,A=N[a],B=N[b],o=SPREAD[j%SPREAD.length];
+      const q=DR.along(linkEl,a,b,e);let x=q?q[0]+o[0]*.5:A.x+o[0]+(B.x-A.x)*e,y=q?q[1]+o[1]*.5:A.y-10+o[1]+(B.y-A.y)*e-Math.sin(p*Math.PI)*28;
+      if(k==='wait'&&a!==b){const e2=Math.min(e,.6),q2=DR.along(linkEl,a,b,e2);x=q2?q2[0]+o[0]*.5:A.x+o[0]+(B.x-A.x)*e2;y=q2?q2[1]+o[1]*.5:A.y-10+o[1]+(B.y-A.y)*e2}
+      if(a===b){x=A.x+Math.cos(p*6.28)*26;y=A.y-74+Math.sin(p*6.28)*8}
+      token(x,y,k,tx);
+    });
+  }
+  raf=requestAnimationFrame(frame);
+}
+function replay(){
+  cancelAnimationFrame(raf);pk.textContent='';bub.textContent='';paused=false;setT('pause','❚❚');t0=performance.now();
+  if(!S[cur].flow.length)return;
+  if(reduce){bubblesOf(S[cur].flow.at(-1));return}
+  raf=requestAnimationFrame(frame);
+}
+function pause(){
+  if(reduce||!S[cur].flow.length)return;
+  if(paused){t0+=performance.now()-pAt;paused=false;setT('pause','❚❚');raf=requestAnimationFrame(frame)}
+  else{pAt=performance.now();paused=true;cancelAnimationFrame(raf);setT('pause','▶')}
+}
+const $=id=>document.getElementById(id),setT=(id,v)=>$(id).textContent=v;
+const dots=$('dots');
+dots.innerHTML=S.map((s,i)=>`<button data-i="${i}" aria-label="${i+1}단계: ${s.cap}"><i>${i+1}</i><small>${s.cap}</small></button>`).join('');
+$('learn').innerHTML=LEARN.map(l=>`<li>${l[0]}</li>`).join('');
+function setCard(c,lines,bad){c.g.setAttribute('opacity',lines?1:0);if(lines){c.ts.forEach((t,i)=>t.textContent=lines[i]||'');c.r.setAttribute('stroke',bad?'var(--red)':'var(--ink)');c.r.setAttribute('fill',bad?'var(--redS)':'var(--card)')}}
+
+function go(i){
+  cur=Math.max(0,Math.min(S.length-1,i));const s=S[cur];
+  setT('sNo',`단계 ${cur+1} / ${S.length}`);setT('sTag',s.tag);setT('sTitle',s.t);$('sBody').innerHTML=s.b;$('sIns').innerHTML=s.i;
+  setT('trc',`${S.length}단계 중 ${cur+1}단계`);
+  s.c.forEach((v,j)=>{const c=$('c'+j);c.querySelector('b').textContent=v;c.classList.toggle('warn',s.w===j);c.classList.toggle('good',s.good===j)});
+  for(const k in N)G[k].setAttribute('opacity',s.show.includes(k)?1:0);
+  for(const [a,b] of LINKS)linkEl[a+b].setAttribute('opacity',s.show.includes(a)&&s.show.includes(b)?1:0);
+  setCard(rowC,s.row,s.rowBad);setCard(redC,s.rc);
+  lockG.setAttribute('opacity',s.lock?1:0);benchG.setAttribute('opacity',s.bench?1:0);
+  DR.fit(svg,s.bench?[[0,0,800,480]]:s.show.map(k=>DR.box(N[k])).concat(s.row?[[470,392,680,454]]:[],s.rc?[[662,190,794,252]]:[]));
+  [...dots.children].forEach((b,j)=>{b.className=j===cur?'on':j<cur?'done':'';b.toggleAttribute('aria-current',j===cur)});
+  [...$('learn').children].forEach((li,j)=>li.classList.toggle('ok',cur>=LEARN[j][1]));
+  $('prev').disabled=cur===0;AB.save(LID,cur,S.length);
+  setT('nextLbl',cur<S.length-1?'다음: '+S[cur+1].cap:'레슨 완료 · 메인으로');
+  replay();
+}
+dots.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>{if(cur===S.length-1)location.href='index.html';else go(cur+1)};$('replay').onclick=replay;$('pause').onclick=pause;
+const q=$('q');
+q.addEventListener('keydown',e=>{if(e.key==='Enter'){const v=q.value.trim().toLowerCase();const i=S.findIndex(s=>(s.t+s.b+s.cap+s.tag).toLowerCase().includes(v));if(v&&i>=0){go(i);q.blur()}}});
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();q.focus();return}
+  if(e.target.closest('input'))return;
+  if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1);
+  else if(e.key==='r'||e.key==='R')replay();else if(e.key===' '){e.preventDefault();pause()}
+});
+go(AB.status(LID)==='done'?0:Math.min(AB.savedStep(LID),S.length-1));
+}
+</script>
+</body>
+</html>

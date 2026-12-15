@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>선착순 이벤트 · 설계도 · 알고 보면</title>
+<meta name="claude:search" content="선착순 이벤트의 시스템 구조가 동시 접속 1,000명에서 100만 명까지 어떻게 자라는지 보여주는 인터랙티브 설계도. 슬라이더로 규모를 바꾸며 단계마다 추가되는 부품과 이유를 다이어그램으로 본다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef1ed;--card:#fafbf9;--ink:#2f3833;--mute:#6f7a74;--line:#d3dad4;--l:#e3e9e4;--p:#e6edf2;--pB:#4f7290;--acc:#6f9c91;--accD:#4f7a70;--accI:#fff;--grid:#cdd5ce;--red:#c4654f;--redS:#f5e4de;--soft:0 1px 2px rgba(40,50,45,.05),0 4px 14px rgba(40,50,45,.05)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#181d1b;--card:#1f2523;--ink:#dce3de;--mute:#93a09a;--line:#323b37;--l:#252c29;--p:#232d35;--pB:#9db8cf;--acc:#7faea3;--accD:#9fc9be;--accI:#141917;--grid:#303935;--red:#d98a76;--redS:#3a2723;--soft:none}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.7 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;overflow-x:clip}
+h1,h2,h3,p{margin:0}a{color:inherit}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--pB);outline-offset:2px}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:8px;box-shadow:var(--soft)}
+.mono{font-family:"JetBrains Mono",monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header id="hdr" class="ab-hdr"></header>
+
+<style>
+.bp{padding:16px 22px 24px;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(360px,1fr);gap:18px;max-width:1720px;margin:0 auto}
+.top{grid-column:1/-1;display:flex;align-items:flex-end;gap:16px 24px;flex-wrap:wrap}
+.back{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--mute);text-decoration:none}
+.back:hover{color:var(--ink)}
+.tt{display:flex;align-items:center;gap:12px;margin-top:6px}
+.tt i{width:42px;height:42px;border-radius:9px;border:1.5px solid var(--ink);background:#f7eab8;display:grid;place-items:center}
+.tt h1{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.top p{color:var(--mute);font-size:14.5px;max-width:420px;flex:1 1 260px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.tags span{font-size:12.5px;font-weight:600;padding:5px 12px;border-radius:999px;border:1.5px solid var(--ink);background:var(--card);box-shadow:1.5px 1.5px 0 var(--ink)}
+</style>
+<main class="bp">
+<div class="top">
+  <div>
+    <a class="back" href="blueprints.html">← 설계도</a>
+    <div class="tt"><i><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M12 2L5 12h6l-1 8 7-10h-6z" fill="none" stroke="#2f3833" stroke-width="1.8" stroke-linejoin="round"/></svg></i><h1>선착순 이벤트</h1></div>
+  </div>
+  <p>정각에 수십만 명이 같은 버튼을 눌러요. 재고를 넘기지 않으면서 서버도 쓰러지지 않게 버티는 구조가 어떻게 자라는지 봅니다.</p>
+  <div class="tags"><span>순간 트래픽이 평소의 수백 배</span><span>재고는 절대 넘치면 안 돼요</span><span>같은 사람이 여러 번 눌러요</span></div>
+</div>
+
+<style>
+.left{display:flex;flex-direction:column;gap:14px}
+.stage{position:relative;overflow:hidden;padding:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--card);border:1.5px solid var(--line);border-radius:6px;padding:5px 12px;min-width:96px;transition:border-color .3s,background .3s}
+.chip small{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--mute)}
+.chip b{font:700 15px "JetBrains Mono",monospace}
+.chip.up{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+svg#d{display:block;width:100%;height:clamp(360px,calc(100vh - 380px),660px);margin-top:4px}
+svg#d g.nd{cursor:pointer}
+svg#d g.nd:focus{outline:none}
+svg#d g.nd:focus-visible .sel,svg#d g.nd:hover .sel{opacity:.6}
+.lg{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;border:1.5px solid var(--ink);vertical-align:-1px;margin-right:5px}
+.legend em{font-style:normal}
+.ctl{display:flex;gap:6px}
+.ctl button{width:38px;height:38px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer}
+.note{font-size:11.5px;color:var(--mute)}
+.scale{display:flex;align-items:center;gap:16px;padding:14px 18px}
+.scale label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;white-space:nowrap}
+.rng{flex:1;position:relative;padding-bottom:22px}
+.rng input{width:100%;accent-color:var(--acc);height:28px;cursor:pointer}
+.ticks{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;font:600 12px "JetBrains Mono",monospace;color:var(--mute);padding:0 2px}
+.ticks span.on{color:var(--ink)}
+.arr{display:flex;gap:6px}
+.arr button{width:44px;height:44px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);font-size:17px;cursor:pointer}
+.arr button:disabled{opacity:.35;cursor:default}
+</style>
+<section class="left">
+  <div class="panel stage">
+    <div class="chips" id="chips"></div>
+    <svg id="d" viewBox="0 0 1040 600" role="img" aria-label="선착순 이벤트 시스템 구조 다이어그램"></svg>
+    <div class="lg">
+      <div class="legend"><span><i style="background:#e8a36b"></i>요청</span><span><i style="background:#8fbf9a"></i>응답</span><span><i style="background:#a796d8"></i>쓰기·복제</span><span><i style="background:#e3c37a"></i>작업·이벤트</span><em class="note">수치와 비용은 대략적인 예시예요</em></div>
+      <div class="ctl"><button id="replay" aria-label="흐름 다시 보기">↻</button><button id="pause" aria-label="일시정지">❚❚</button></div>
+    </div>
+  </div>
+  <div class="panel scale">
+    <label for="rng"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="7" cy="6" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1.5 15.5a5.5 5 0 0 1 11 0M12 3.5a3 3 0 0 1 0 5.5M14 11a5 5 0 0 1 3 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>동시 접속</label>
+    <div class="rng"><input type="range" id="rng" min="0" max="5" step="1" value="0" aria-label="동시 접속 규모"><div class="ticks" id="ticks"></div></div>
+    <div class="arr"><button id="b-prev" aria-label="더 작은 규모">←</button><button id="b-next" aria-label="더 큰 규모">→</button></div>
+  </div>
+</section>
+
+<style>
+.right{display:flex;flex-direction:column;padding:20px 22px;max-height:calc(100vh - 92px);position:sticky;top:76px}
+.sn{font-size:13px;color:var(--mute);font-weight:600}
+.right h2{font-size:25px;font-weight:800;letter-spacing:-.02em;line-height:1.3;margin:6px 0 10px}
+.body{overflow-y:auto;flex:1;padding-right:6px;margin-right:-6px}
+.body p{font-size:15px;margin-bottom:10px}
+.ops{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14.5px;margin:16px 0 10px}
+.ops small{font-weight:600;color:var(--mute);font-size:12px}
+.comp{border:1.5px solid var(--line);border-radius:8px;padding:11px 13px;margin-bottom:8px;background:var(--card);transition:border-color .2s,box-shadow .2s}
+.comp.sel{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
+.ch{display:flex;align-items:center;gap:9px}
+.ch i{width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);flex:none}
+.ch b{font-size:14.5px;flex:1}
+.new{font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--acc);color:var(--accI)}
+.comp p{font-size:13.5px;color:var(--mute);margin:6px 0 0;line-height:1.6}
+.lk{display:inline-flex;align-items:center;gap:4px;margin-top:7px;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;border:1.5px solid var(--ink);text-decoration:none;background:var(--card)}
+a.lk:hover{background:var(--l)}
+.lk.soon{border-color:var(--line);color:var(--mute);font-weight:600}
+.hint{font-size:12.5px;color:var(--mute);margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.nav{display:flex;gap:8px;margin-top:12px}
+.nav button{min-height:48px;border-radius:6px;border:1.5px solid var(--line);background:var(--card);padding:0 16px;font-weight:600;font-size:14px;cursor:pointer}
+.nav #n-next{flex:1;background:var(--acc);border-color:var(--acc);color:var(--accI);display:flex;justify-content:space-between;align-items:center}
+.nav button:disabled{opacity:.4;cursor:default}
+@media(max-width:1000px){.bp{grid-template-columns:minmax(0,1fr)}.right{position:static;max-height:none}}
+</style>
+<aside class="panel right" aria-live="polite">
+  <div class="sn" id="sn"></div>
+  <h2 id="st"></h2>
+  <div class="body">
+    <div id="sp"></div>
+    <div class="ops">지금 운영하는 것 <small id="opsn"></small></div>
+    <div id="comps"></div>
+  </div>
+  <p class="hint">다이어그램에서 부품을 누르면 여기서 설명을 볼 수 있어요.</p>
+  <div class="nav"><button id="n-prev">← 더 작게</button><button id="n-next"><span id="n-lbl"></span><span>→</span></button></div>
+</aside>
+</main>
+
+<script src="draw.js"></script>
+<script src="curriculum.js"></script>
+<script>
+{
+AB.mount({page:'blueprints'});
+const UNIT='동시 접속';
+const STOPS=['1K','10K','50K','100K','500K','1M'],USERS=['1,000명','1만 명','5만 명','10만 명','50만 명','100만 명'];
+const N={
+  users:{x:150,y:440,label:'버튼을 누르는 사람들',k:'crowd',face:1},
+  cdn:{x:185,y:245,label:'CDN',sub:'이벤트 페이지',k:'server',tone:'green',icon:'globe',face:1},
+  gate:{x:330,y:115,label:'요청 제한',sub:'초당 허용량',k:'server',tone:'red',icon:'shield',face:1},
+  lb:{x:370,y:395,label:'로드\n밸런서',sub:'요청 나누기',k:'server',tone:'orange',icon:'split',face:1},
+  app:{x:560,y:290,label:'이벤트 서버',sub:'신청 처리',k:'server',tone:'blue',icon:'server',face:1},
+  wait:{x:530,y:105,label:'대기열',sub:'입장 순번',k:'store',tone:'lav',icon:'queue',face:1},
+  stock:{x:775,y:150,label:'재고\n카운터',sub:'Redis',k:'redis',tone:'amber',icon:'bolt',face:1},
+  db:{x:760,y:410,label:'주 DB',sub:'당첨·주문',k:'db',face:1},
+  dedupe:{x:865,y:270,label:'중복\n체크',sub:'멱등 키',k:'store',tone:'cream',icon:'key',face:1},
+  queue:{x:560,y:510,label:'당첨 큐',sub:'뒤처리 줄',k:'server',tone:'amber',icon:'queue',face:1},
+  worker:{x:930,y:510,label:'워커',sub:'DB 기록·알림',k:'server',tone:'green',icon:'gear',face:1}
+};
+const C={
+  users:{d:'이벤트 시작 시각만 기다리던 사람들이에요. 평소엔 조용하다가 정각에 한꺼번에 몰리는 게 이 서비스의 특징이에요.'},
+  app:{d:'신청을 받아 재고를 확인하고 당첨을 결정해요. 순간 요청이 평소의 수백 배가 돼요.',lesson:'seonchaksun'},
+  db:{d:'당첨과 주문을 기록하는 관계형 DB예요. 처음엔 재고도 여기서 관리하지만, 모두가 같은 행을 수정하려 해서 금방 병목이 돼요.',lesson:'locks'},
+  lb:{d:'요청을 여러 이벤트 서버에 나눠 줘요. 응답하지 않는 서버는 빼요.'},
+  cdn:{d:'이벤트 페이지와 이미지를 사용자 가까이에서 내려줘요. 새로고침 폭탄이 서버까지 오지 않게 막아 줘요.'},
+  stock:{d:'남은 재고 숫자를 메모리에 두고 Lua 스크립트로 "확인하고 차감"을 한 번에 실행해요. 동시에 눌러도 정원을 넘지 않아요.',lesson:'redis-lua'},
+  dedupe:{d:'같은 사람이 여러 번 누르거나 네트워크가 재전송해도 한 번만 처리되게, 요청마다 고유한 키를 기록해 둬요.',lesson:'dedupe'},
+  queue:{d:'당첨 확정 뒤의 일(주문 저장, 알림)을 줄 세워 두는 곳이에요. 사용자는 기록이 끝날 때까지 기다리지 않아요.'},
+  worker:{d:'큐에서 당첨 건을 꺼내 DB에 차분히 기록해요. DB가 감당할 속도로만 써요.'},
+  wait:{d:'서버가 감당할 만큼만 들여보내고 나머지는 순번표를 받고 기다리게 해요. 화면에 "앞에 3,214명"처럼 보여줘요.'},
+  gate:{d:'한 사람(또는 IP)이 초당 보낼 수 있는 요청 수를 제한해요. 매크로와 새로고침 폭주를 입구에서 걸러요.'}
+};
+const STAGES=[
+ {t:'DB 하나로 재고 관리',chips:['1K','200','100개','1','보통'],
+  p:['사용자 1,000명, 재고 100개짜리 작은 이벤트예요. 서버 한 대가 신청을 받고 DB의 재고 행을 차감해요.','동시에 누른 두 사람이 같은 재고를 읽고 둘 다 차감하면 초과 판매가 생겨요. 이 단계에선 <code>SELECT … FOR UPDATE</code> 같은 행 잠금이나 조건부 UPDATE로 한 명씩 처리하면 충분해요.'],
+  nodes:['users','app','db'],links:[['users','app','req'],['app','db','req']]},
+ {t:'서버를 늘리고, 페이지는 CDN으로',chips:['10K','2,000','1,000개','3','높음'],
+  p:['요청이 열 배가 되자 서버를 세 대로 늘리고 앞에 로드 밸런서를 둬요. 사람들이 정각 직전에 새로고침을 연타하니 이벤트 페이지는 CDN이 대신 내려줘요.','그런데 서버를 늘려도 모든 요청이 결국 <b>DB의 같은 재고 행 하나</b>를 기다려요. 잠금 대기가 길어지고 커넥션 풀이 바닥나기 시작해요.'],
+  nodes:['users','lb','app','db','cdn'],count:{app:3},links:[['users','lb','req'],['lb','app','req'],['users','cdn','req'],['app','db','req']],
+  desc:{db:{d:'모든 서버가 같은 재고 행을 잠그려고 줄을 서요. 서버를 늘려도 이 한 줄은 빨라지지 않아요.',lesson:'conn-pool'}}},
+ {t:'재고는 메모리에서 원자적으로',chips:['50K','1만','1,000개','6','안정'],
+  p:['재고 숫자를 Redis로 옮겨요. Lua 스크립트가 "남았나 확인하고 1 빼기"를 한 덩어리로 실행하니, 수만 명이 동시에 눌러도 정확히 재고만큼만 성공해요.','DB는 당첨이 확정된 사람만 기록하면 되니 부담이 확 줄어요. 실패한 대다수는 DB까지 오지도 않아요.'],
+  nodes:['users','lb','app','db','cdn','stock'],count:{app:6},links:[['users','lb','req'],['lb','app','req'],['users','cdn','req'],['app','stock','req'],['app','db','write']]},
+ {t:'두 번 누른 사람, 늦게 쓰는 DB',chips:['100K','3만','1,000개','10','안정'],
+  p:['같은 사람이 버튼을 여러 번 누르거나 응답이 늦어 재시도하면 한 사람이 두 개를 가져가요. 요청마다 멱등 키를 붙여 이미 처리한 요청은 같은 결과만 돌려줘요.','당첨 기록은 큐에 넣고 워커가 DB에 천천히 써요. 사용자는 "당첨!" 응답을 바로 받고, DB는 자기 속도로 일해요.'],
+  nodes:['users','lb','app','db','cdn','stock','dedupe','queue','worker'],count:{app:10},links:[['users','lb','req'],['lb','app','req'],['users','cdn','req'],['app','dedupe','req'],['app','stock','req'],['app','queue','job'],['queue','worker','job'],['worker','db','write']]},
+ {t:'문 앞에 줄 세우기',chips:['500K','15만','1,000개','20','안정'],
+  p:['50만 명이 동시에 들어오면 서버를 아무리 늘려도 감당이 어려워요. 대기열이 순번표를 나눠 주고, 서버가 처리할 수 있는 만큼만 차례로 들여보내요.','입구에서는 요청 제한이 같은 사람의 과도한 요청과 매크로를 걸러요. 서버에 도착하는 요청은 "줄을 서서 차례가 된 사람"뿐이에요.'],
+  nodes:['users','lb','app','db','cdn','stock','dedupe','queue','worker','wait','gate'],count:{app:20},links:[['users','cdn','req'],['users','gate','req'],['gate','wait','req'],['wait','lb','req'],['lb','app','req'],['app','dedupe','req'],['app','stock','req'],['app','queue','job'],['queue','worker','job'],['worker','db','write']]},
+ {t:'정각 전에 미리 대비',chips:['1M','30만','1만 개','40','안정'],
+  p:['100만 명 이벤트는 당일에 대응하면 늦어요. 시작 30분 전에 서버를 미리 늘려 두고, 같은 규모로 k6 부하 테스트를 리허설해 병목을 미리 찾아요.','당일에는 대시보드로 대기열 길이, 재고 감소 속도, 오류율을 지켜보고, 문제가 생기면 대기열 입장 속도를 줄여 시스템을 보호해요.'],
+  nodes:['users','lb','app','db','cdn','stock','dedupe','queue','worker','wait','gate'],count:{app:40},
+  desc:{app:{d:'시작 전에 미리 40대로 늘려 둬요. 자동 증설은 몇 분이 걸려서, 몇 초 만에 몰리는 트래픽엔 늦어요.',lesson:'k6'},wait:{d:'입장 속도를 조절하는 밸브예요. 서버가 힘들어하면 들여보내는 속도를 낮춰요.',lesson:'monitoring'}},
+  links:[['users','cdn','req'],['users','gate','req'],['gate','wait','req'],['wait','lb','req'],['lb','app','req'],['app','dedupe','req'],['app','stock','req'],['app','queue','job'],['queue','worker','job'],['worker','db','write']]}
+];
+const CHIPS=[['동시 접속','users'],['초당 요청','rps'],['재고','data'],['앱 서버','srv'],['DB 부하','cost']];
+const TONECOL={blue:'#dbe7f6',green:'#d9ece3',cream:'#faf6ef',orange:'#fbd9b8',amber:'#f7eab8',coral:'#f8d9d2',lav:'#ebe4f8',red:'#f6dcd5',kakao:'#fbeb8f'};
+const COL={req:'#e8a36b',res:'#8fbf9a',write:'#a796d8',job:'#e3c37a'};
+
+const svg=document.getElementById('d'),NS='http://www.w3.org/2000/svg';
+const E=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
+const T=(g,x,y,s,o)=>{const t=E('text',Object.assign({x,y,'text-anchor':'middle','font-size':12,fill:'var(--ink)','font-family':'Pretendard Variable, Pretendard, system-ui, sans-serif'},o||{}),g);t.textContent=s;return t};
+const gridG=DR.grid(E,svg);
+const linkL=E('g',{}),nodeL=E('g',{}),dotL=E('g',{});
+const $=id=>document.getElementById(id);
+
+let cur=0,prev=-1,sel=null,raf=0,t0=0,paused=false,pAt=0,links=[];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function info(k,s){const st=STAGES[s];return Object.assign({},C[k],(st.desc||{})[k]||{})}
+function nodeOf(k,s){const st=STAGES[s];return Object.assign({},N[k],{label:(st.labels||{})[k]||N[k].label,icon:(st.icons||{})[k]||N[k].icon,count:(st.count||{})[k]||0})}
+
+// 아이소메트릭 방향(±30°)으로 한 번 꺾어 잇는 선
+const V1=[0.866,0.5],V2=[0.866,-0.5];
+const PAD={crowd:80,db:54,server:72,store:72,redis:72};
+function route(A,B){
+  const dx=B.x-A.x,dy=B.y-A.y,a=(dx/0.866+dy/0.5)/2,b=(dx/0.866-dy/0.5)/2;
+  // 두 꺾임 후보 중 더 긴 쪽을 먼저 가는 경로
+  const P=Math.abs(a)>=Math.abs(b)?[A.x+V1[0]*a,A.y+V1[1]*a]:[A.x+V2[0]*b,A.y+V2[1]*b];
+  const pa=PAD[A.k]||60,pb=PAD[B.k]||60;
+  const seg=(p,q)=>{const L=Math.hypot(q[0]-p[0],q[1]-p[1]);return{L,u:L?[(q[0]-p[0])/L,(q[1]-p[1])/L]:[0,0]}};
+  let s1=seg([A.x,A.y],P),s2=seg(P,[B.x,B.y]);
+  if(s1.L<pa+18||s2.L<pb+18){const s=seg([A.x,A.y],[B.x,B.y]);return `M${A.x+s.u[0]*pa},${A.y+s.u[1]*pa}L${B.x-s.u[0]*pb},${B.y-s.u[1]*pb}`}
+  const st=[A.x+s1.u[0]*pa,A.y+s1.u[1]*pa],en=[B.x-s2.u[0]*pb,B.y-s2.u[1]*pb],r=16;
+  const c1=[P[0]-s1.u[0]*r,P[1]-s1.u[1]*r],c2=[P[0]+s2.u[0]*r,P[1]+s2.u[1]*r];
+  return `M${st[0].toFixed(1)},${st[1].toFixed(1)}L${c1[0].toFixed(1)},${c1[1].toFixed(1)}Q${P[0].toFixed(1)},${P[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)}L${en[0].toFixed(1)},${en[1].toFixed(1)}`;
+}
+if(!document.getElementById('bp-arr')){const d=E('defs',{}),m=E('marker',{id:'bp-arr',viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:7,markerHeight:7,orient:'auto'},d);E('path',{d:'M1,1L9,5L1,9',fill:'none',stroke:'var(--ink)','stroke-width':1.9,'stroke-linecap':'round','stroke-linejoin':'round'},m);d.id='bp-arr-defs'}
+
+function draw(){
+  const st=STAGES[cur];
+  linkL.textContent='';nodeL.textContent='';
+  const NN={};st.nodes.forEach(k=>NN[k]=nodeOf(k,cur));
+  links=st.links.map(([a,b,kind])=>{
+    const p=E('path',{d:route(NN[a],NN[b]),fill:'none',stroke:'var(--ink)','stroke-width':1.7,'stroke-linejoin':'round','marker-end':'url(#bp-arr)'},linkL);
+    return{p,L:p.getTotalLength(),kind};
+  });
+  const prevNodes=prev>=0?STAGES[prev].nodes:st.nodes;
+  // 뒤쪽(위)부터 그려서 겹침 순서를 자연스럽게
+  const order=[...st.nodes].sort((a,b)=>NN[a].y-NN[b].y);
+  for(const k of order){
+    const n=NN[k],g=E('g',{class:'nd',tabindex:0,role:'button','aria-label':n.label.replace('\n',' ')+' 설명 보기'},nodeL);
+    E('ellipse',{class:'sel',cx:n.x,cy:n.y+8,rx:n.k==='crowd'?112:86,ry:n.k==='crowd'?56:50,fill:'none',stroke:'var(--acc)','stroke-width':2.5,'stroke-dasharray':'7 6',opacity:sel===k?1:0},g);
+    DR.node(E,T,n,g);
+    if(prev>=0&&prev<cur&&!prevNodes.includes(k)&&!reduce){g.style.opacity=0;g.style.transition='opacity .5s';requestAnimationFrame(()=>requestAnimationFrame(()=>g.style.opacity=1))}
+    const pick=()=>{sel=k;draw();renderPanel(true)};
+    g.addEventListener('click',pick);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}});
+  }
+  // 단계마다 지금 있는 부품만 보이게 자동 확대 (부품이 적은 초기 단계일수록 크게)
+  fitBoxes=st.nodes.map(k=>DR.box(NN[k]));fit();
+}
+// 실제 그림 영역의 가로세로 비율에 맞춰 확대 (svg 높이가 화면 높이에 따라 바뀜)
+let fitBoxes=[];
+function fit(instant){const r=svg.getBoundingClientRect();DR.fit(svg,fitBoxes,{W:1040,H:r.width?1040*r.height/r.width:600,minW:640,instant})}
+addEventListener('resize',()=>fit(true));
+
+function frame(now){
+  dotL.textContent='';
+  const t=(now-t0)/1000,per=2.8,many=1+Math.floor(cur/2);
+  links.forEach((l,i)=>{
+    for(let m=0;m<many;m++){
+      let p=((t+i*0.41+m*per/many)%per)/per,col=COL[l.kind];
+      if(l.kind==='req'){if(p<.5){p=p*2}else{p=1-(p-.5)*2;col=COL.res}}
+      const pt=l.p.getPointAtLength(p*l.L);
+      E('circle',{cx:pt.x,cy:pt.y,r:5.5,fill:col,stroke:'var(--ink)','stroke-width':1.3},dotL);
+    }
+  });
+  raf=requestAnimationFrame(frame);
+}
+function play(){cancelAnimationFrame(raf);dotL.textContent='';paused=false;$('pause').textContent='❚❚';t0=performance.now();if(!reduce)raf=requestAnimationFrame(frame)}
+function pause(){if(reduce)return;if(paused){t0+=performance.now()-pAt;paused=false;$('pause').textContent='❚❚';raf=requestAnimationFrame(frame)}else{pAt=performance.now();paused=true;cancelAnimationFrame(raf);$('pause').textContent='▶'}}
+
+function lessonChip(id){
+  const l=id&&AB.find(id);if(!l)return'';
+  return l.href?`<a class="lk" href="${l.href}">▶ ${l.name} · ${l.sec.no}</a>`:`<span class="lk soon">${l.name} · 준비 중</span>`;
+}
+function renderPanel(scroll){
+  const st=STAGES[cur];
+  $('sn').textContent=`6단계 중 ${cur+1}단계 · ${UNIT} ${USERS[cur]}`;
+  $('st').textContent=st.t;
+  $('sp').innerHTML=st.p.map(x=>`<p>${x}</p>`).join('');
+  const prevNodes=cur>0?STAGES[cur-1].nodes:[];
+  const prevLabels=cur>0?STAGES[cur-1].labels||{}:{};
+  $('opsn').textContent=`${st.nodes.length}개`;
+  const order=[...st.nodes].sort((a,b)=>(prevNodes.includes(a)&&prevLabels[a]===(st.labels||{})[a])-(prevNodes.includes(b)&&prevLabels[b]===(st.labels||{})[b]));
+  $('comps').innerHTML=order.map(k=>{
+    const n=nodeOf(k,cur),c=info(k,cur),isNew=cur>0&&(!prevNodes.includes(k)||prevLabels[k]!==(st.labels||{})[k]);
+    return `<div class="comp${sel===k?' sel':''}" id="c-${k}"><div class="ch"><i style="background:${n.k==='db'?'#ebe4f8':n.k==='crowd'?'#efe6d8':TONECOL[n.tone]||'#dbe7f6'}"></i><b>${n.label}${n.count>1?` ×${n.count}`:''}</b>${isNew?'<span class="new">새로</span>':''}</div><p>${c.d}</p>${lessonChip(c.lesson)}</div>`;
+  }).join('');
+  if(scroll&&sel){const el=$('c-'+sel);if(el)el.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})}
+  $('n-prev').disabled=cur===0;$('b-prev').disabled=cur===0;
+  $('n-next').disabled=cur===5;$('b-next').disabled=cur===5;
+  $('n-lbl').textContent=cur<5?`${UNIT} ${USERS[cur+1]}으로 키우기`:'가장 큰 규모예요';
+}
+function renderChips(){
+  const st=STAGES[cur],pv=cur>0?STAGES[cur-1].chips:null;
+  $('chips').innerHTML=CHIPS.map(([lb],i)=>`<div class="chip${pv&&pv[i]!==st.chips[i]&&prev<cur?' up':''}"><small>${lb}</small><b>${st.chips[i]}</b></div>`).join('');
+  $('ticks').innerHTML=STOPS.map((s,i)=>`<span class="${i===cur?'on':''}">${s}</span>`).join('');
+}
+function go(i){
+  i=Math.max(0,Math.min(5,i));prev=cur===i?prev:cur;cur=i;
+  if(sel&&!STAGES[cur].nodes.includes(sel))sel=null;
+  $('rng').value=cur;
+  draw();renderChips();renderPanel(false);play();
+  try{history.replaceState(null,'','#s'+(cur+1))}catch(e){}
+}
+$('rng').addEventListener('input',e=>go(+e.target.value));
+$('b-prev').onclick=$('n-prev').onclick=()=>go(cur-1);
+$('b-next').onclick=$('n-next').onclick=()=>go(cur+1);
+$('replay').onclick=play;$('pause').onclick=pause;
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,[role=button]'))return;
+  if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1);
+  else if(e.key===' '){e.preventDefault();pause()}
+});
+const h=/^#s([1-6])$/.exec(location.hash);
+prev=-1;cur=h?+h[1]-1:0;go(cur);
+addEventListener('hashchange',()=>{const m=/^#s([1-6])$/.exec(location.hash);if(m&&+m[1]-1!==cur)go(+m[1]-1)});
+}
+</script>
+</body>
+</html>

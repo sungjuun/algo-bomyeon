@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>알고 보면</title>
+<meta name="claude:search" content="매일 쓰는 개발 기술의 속을 한 단계씩 들여다보는 인터랙티브 강의 사이트의 메인 페이지. 왼쪽에 섹션별 폴더와 레슨 목록이 있는 목차 트리, 이어서 보기 카드, 진행 막대, 섹션 카드가 있다. 인증, 동시성, 데이터베이스, 캐시, 배포를 다루는 차분한 회녹색 톤의 강의 허브.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef1ed;--card:#fafbf9;--ink:#2f3833;--mute:#6f7a74;--line:#d3dad4;--l:#e3e9e4;--p:#e6edf2;--pB:#4f7290;--acc:#6f9c91;--accD:#4f7a70;--accI:#fff;--soft:0 1px 2px rgba(40,50,45,.05),0 4px 14px rgba(40,50,45,.05)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#181d1b;--card:#1f2523;--ink:#dce3de;--mute:#93a09a;--line:#323b37;--l:#252c29;--p:#232d35;--pB:#9db8cf;--acc:#7faea3;--accD:#9fc9be;--accI:#141917;--soft:none}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);word-break:keep-all;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;font:15.5px/1.7 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}a{color:inherit}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--pB);outline-offset:2px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:8px;box-shadow:var(--soft)}
+.mono{font-family:"JetBrains Mono",monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{padding:22px 28px 36px;display:flex;flex-direction:column;gap:22px;max-width:1400px}
+</style>
+<header id="hdr" class="ab-hdr"></header>
+<div class="ab-layout"><aside id="side" class="ab-side" aria-label="전체 목차"></aside><div class="ab-body">
+<main>
+
+<style>
+.hero{padding:34px 36px;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);gap:36px;align-items:center}
+@media(max-width:1180px){.hero{grid-template-columns:minmax(0,1fr)}}
+.eyebrow{font-size:13px;color:var(--accD);font-weight:600}
+.hero h1{margin:0 0 14px;font-size:clamp(30px,2.6vw,40px);line-height:1.2;font-weight:800;letter-spacing:-.03em}
+.hero p.lead{font-size:16px;color:var(--mute);max-width:460px}
+.btns{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 20px;border-radius:6px;font-weight:600;text-decoration:none;border:1.5px solid var(--line);background:var(--card)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accI)}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.q{display:flex;flex-direction:column;gap:10px;padding:16px 18px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);text-decoration:none;color:var(--ink);min-height:150px;transition:border-color .15s,transform .15s}
+a.q:hover{border-color:var(--qc);transform:translateY(-2px)}
+.q .k{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--mute)}
+.q .k i{width:9px;height:9px;border-radius:2px;background:var(--qc)}
+.q b{font-size:16.5px;line-height:1.45;font-weight:700;flex:1}
+.q .d{display:flex;gap:4px}.q .d span{width:8px;height:8px;border-radius:50%;border:1.3px solid var(--qc)}.q .d span.f{background:var(--qc)}
+.q .f2{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--mute)}
+.q .f2 em{font-style:normal;font-weight:700;color:var(--ink)}
+div.q{opacity:.7}
+</style>
+<section class="card hero">
+  <div>
+    <h1>궁금했던 그 순간,<br>알고 보면 단계의 연속이에요</h1>
+    <p class="lead">매일 쓰지만 속은 잘 몰랐던 기술을 질문 하나에서 시작해, 실제로 무슨 일이 일어나는지 한 단계씩 움직이며 봅니다.</p>
+    <div class="btns"><a class="btn pri" id="startBtn" href="session-cookie.html">처음부터 시작하기 <span aria-hidden="true">→</span></a><a class="btn" href="#courses">코스 둘러보기</a></div>
+  </div>
+  <div class="qs" id="qs" aria-label="질문으로 시작하기"></div>
+</section>
+
+<style>
+.row{display:flex;gap:16px;flex-wrap:wrap}
+.cont{flex:2 1 440px;display:flex;gap:18px;align-items:center;padding:18px 22px;text-decoration:none}
+.cont:hover{border-color:var(--acc)}
+.cont small,.me small{font-size:12px;color:var(--mute)}
+.cont b{display:block;font-size:19px;font-weight:800;margin-top:2px}
+.bar{height:6px;border-radius:3px;background:var(--l);margin-top:10px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.arrow{width:44px;height:44px;flex:none;border-radius:50%;background:var(--acc);color:var(--accI);display:grid;place-items:center;font-size:18px}
+.me{flex:1 1 260px;padding:18px 22px}
+.me .big{display:flex;align-items:baseline;gap:6px;margin-top:2px}.me .big b{font-size:30px}.me .big span{color:var(--mute)}
+.segs{display:flex;gap:3px;margin-top:8px}.segs i{flex:1;height:8px;border-radius:2px;background:var(--l)}.segs i.d{background:var(--acc)}.segs i.g{background:color-mix(in srgb,var(--acc) 40%,var(--l))}
+</style>
+<section class="row">
+  <a class="card cont" id="cont" href="session-cookie.html">
+    <div style="flex:1"><small id="contK">처음이라면 여기부터 · 02. 인증과 보안</small><b id="contT">세션과 쿠키</b><div class="bar"><i id="contBar" style="width:0%"></i></div><small id="contS" style="display:block;margin-top:6px">10단계 · 약 12분</small></div>
+    <span class="arrow" aria-hidden="true">→</span>
+  </a>
+  <div class="card me"><small>내 진행</small><div class="big"><b class="mono" id="doneN">0</b><span id="doneT">/ 24 레슨 완료</span></div><div class="segs" id="segs"></div></div>
+</section>
+
+<style>
+.sh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.sh h2{font-size:22px;font-weight:800;letter-spacing:-.02em}.sh span{font-size:13px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:1180px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sc{display:flex;flex-direction:column;gap:10px;padding:18px 20px;min-height:200px;text-decoration:none}
+a.sc:hover{border-color:var(--acc)}
+.sc .t{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mute)}.sc .t span:nth-child(3){flex:1}
+.sc b{font-size:18px;font-weight:800}
+.sc p{font-size:13.5px;color:var(--mute);line-height:1.55;flex:1}
+.sc .pr{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mute)}.sc .pr .bar{flex:1;margin:0}
+.sc .ready{font-size:12px;color:var(--accD);font-weight:600}
+</style>
+<section id="courses">
+  <div class="sh"><h2>코스 둘러보기</h2><span id="secInfo"></span></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<footer style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--mute);padding-top:10px;border-top:1px solid var(--line)">
+  <span>알고 보면 · 매일 쓰는 기술의 속을 한 단계씩</span>
+  <span>진행 상황은 이 브라우저에만 저장돼요</span>
+</footer>
+</main>
+</div></div>
+
+<script src="curriculum.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+AB.mount({page:'home'});
+const all=AB.all(),P=AB.progress();
+const ready=all.filter(l=>l.href);
+$('q').addEventListener('input',e=>AB.filter(e.target.value));
+
+// 질문 카드
+const QS=[
+ ['session-cookie','로그인하고 나면, 서버는 나를 어떻게 기억할까?'],
+ ['seonchaksun','200명이 동시에 누르면, 정원 100명을 정확히 지킬 수 있을까?'],
+ ['cache-aside','같은 페이지를 두 번째 열면 왜 더 빠를까?'],
+ ['cicd','git push를 누른 뒤, 코드는 어떻게 사용자에게 닿을까?']
+];
+$('qs').innerHTML=QS.map(([id,q])=>{
+  const l=AB.find(id),s=l.sec,v=P[id],n=l.steps||8,f=v?(v.d?n:v.s+1):0;
+  const dots=Array.from({length:n},(_,i)=>`<span class="${i<f?'f':''}"></span>`).join('');
+  const foot=l.href?`<span>${l.name} · ${n}단계</span><em>${v?(v.d?'다시 보기':'이어서'):'시작하기'} →</em>`:`<span>${l.name}</span><span>준비 중</span>`;
+  const inner=`<span class="k"><i></i>${s.no}. ${s.name}</span><b>${q}</b>${l.href?`<span class="d" aria-hidden="true">${dots}</span>`:''}<span class="f2">${foot}</span>`;
+  return l.href?`<a class="q" href="${l.href}" style="--qc:${s.color}">${inner}</a>`:`<div class="q" style="--qc:${s.color}">${inner}</div>`;
+}).join('');
+
+// 이어서 보기
+const lastId=AB.last(),last=lastId&&AB.find(lastId);
+let target=last&&last.href?last:ready.find(l=>AB.status(l.id)!=='done')||ready[0];
+const tp=P[target.id];
+$('cont').href=target.href;
+$('contT').textContent=target.name;
+$('contK').textContent=(tp?(tp.d?'다시 보기':'이어서 보기'):'처음이라면 여기부터')+' · '+target.sec.no+'. '+target.sec.name;
+$('contBar').style.width=tp?Math.round((tp.d?tp.t:tp.s+1)/tp.t*100)+'%':'0%';
+$('contS').textContent=tp?(tp.d?'완료한 레슨':`${tp.t}단계 중 ${tp.s+1}단계`):`${target.steps}단계 · 약 ${target.min}분 · ${target.level}`;
+const firstReady=ready.find(l=>AB.status(l.id)!=='done');
+if(firstReady)$('startBtn').href=firstReady.href;
+
+// 내 진행
+const done=all.filter(l=>AB.status(l.id)==='done').length;
+$('doneN').textContent=done;$('doneT').textContent=`/ ${all.length} 레슨 완료`;
+$('segs').innerHTML=all.map(l=>{const s=AB.status(l.id);return `<i class="${s==='done'?'d':s==='doing'?'g':''}" title="${l.name}"></i>`}).join('');
+
+// 섹션 카드
+$('secInfo').textContent=`섹션 ${AB.CURR.length}개 · 지금 볼 수 있는 레슨 ${ready.length}개`;
+$('grid').innerHTML=AB.CURR.map(s=>{
+  const r=s.lessons.find(l=>l.href),d=AB.secDone(s),n=s.lessons.length;
+  const inner=`<div class="t"><svg width="26" height="21" viewBox="0 0 20 16" aria-hidden="true"><path d="M1 3a2 2 0 0 1 2-2h4.5l2 2H17a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2z" fill="${s.color}"/></svg><span class="mono">${s.no}</span><span></span><span>레슨 ${n}개</span></div>
+  <b>${s.name}</b><p>${s.desc}</p>${r?`<span class="ready">지금 볼 수 있어요 · ${r.name} →</span>`:'<span class="ready" style="color:var(--mute)">준비 중</span>'}
+  <div class="pr"><div class="bar"><i style="width:${Math.round(d/n*100)}%;background:${s.color}"></i></div><span class="mono">${d}/${n}</span></div>`;
+  return r?`<a class="card sc" href="${r.href}">${inner}</a>`:`<div class="card sc">${inner}</div>`;
+}).join('');
+
+}
+</script>
+</body>
+</html>

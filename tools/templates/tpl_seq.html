@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JWT · 알고 보면</title>
+<meta name="claude:search" content="JWT 로그인이 어떻게 동작하는지 한 단계씩 넘기며 배우는 인터랙티브 웹 개발 강의. 성준이 로그인하면 인증 서버가 JWT를 발급하고, API 서버가 서명과 만료, 발급자, 대상을 순서대로 검증하는 과정을 다이어그램으로 보여준다. 세션 방식과의 차이, 만료와 리프레시 토큰, 토큰 탈취 위험까지 다루는 스텝형 강의.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef1ed;--card:#fafbf9;--ink:#2f3833;--mute:#6f7a74;--line:#d3dad4;--top:#ffffff;--l:#e3e9e4;--r:#d2dad4;--grid:#cdd5ce;--o:#f2e7c6;--oB:#2f3833;--g:#f2e7c6;--gB:#2f3833;--p:#e6edf2;--pB:#4f7290;--red:#c4654f;--redS:#f5e4de;--acc:#6f9c91;--accI:#fff;--soft:0 1px 2px rgba(40,50,45,.05),0 4px 14px rgba(40,50,45,.05)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#181d1b;--card:#1f2523;--ink:#dce3de;--mute:#93a09a;--line:#323b37;--top:#2a322e;--l:#252c29;--r:#1d2321;--grid:#303935;--o:#3d3826;--oB:#dce3de;--g:#3d3826;--gB:#dce3de;--p:#232d35;--pB:#9db8cf;--red:#d98a76;--redS:#3a2723;--acc:#7faea3;--accI:#141917;--soft:none}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.7 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+h1,h2,h3,p{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--pB);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header id="hdr" class="ab-hdr"></header>
+<div class="ab-layout"><aside id="side" class="ab-side" aria-label="전체 목차"></aside><div class="ab-body">
+
+<style>
+main{padding:18px 22px 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,390px);gap:18px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:8px;box-shadow:var(--soft)}
+.lesson{padding:16px 18px}
+.crumb{font-size:12px;color:var(--mute)}
+.thead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:4px}
+.thead h1{font-size:clamp(30px,3.6vw,40px);line-height:1.1;font-weight:600;letter-spacing:-.02em;flex:1 1 auto}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:12px;font-weight:600;padding:3px 9px;border-radius:4px;border:1.5px solid var(--line)}
+.p1{background:var(--o)}.p2{background:var(--p)}.p3{background:var(--l)}
+.sub{color:var(--mute);font-size:13px;margin-top:6px}
+.stage{margin-top:14px;border:1.5px solid var(--line);border-radius:6px;position:relative;overflow:hidden;background:var(--bg)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:10px 10px 0}
+.chip{background:var(--card);border:1.5px solid color-mix(in srgb,var(--ink) 35%,var(--line));border-radius:6px;padding:5px 12px;min-width:92px;transition:border-color .3s,background .3s}
+.chip small{display:block;font-size:12px;color:var(--mute)}
+.chip b{font-size:16px;font-weight:800;font-family:"JetBrains Mono",monospace}
+@media(max-width:600px){.chips{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px 8px 0}.chip{min-width:0}}
+.chip.warn{background:var(--redS);border-color:var(--red);box-shadow:inset 4px 0 0 var(--red)}
+.chip.good{background:var(--p);border-color:var(--pB);box-shadow:inset 4px 0 0 var(--pB)}
+svg#d{display:block;width:100%;height:clamp(340px,calc(100vh - 460px),640px)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);padding:8px 12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ink);vertical-align:-2px;margin-right:5px}
+.ctl{position:absolute;right:10px;bottom:8px;display:flex;gap:6px}
+.ctl button{width:38px;height:38px;border:1.5px solid var(--line);border-radius:5px;background:var(--card)}
+.track{margin-top:16px;padding:12px 16px}
+.trhead{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+.trhead span{color:var(--mute);font-weight:400}
+.dots{display:flex;align-items:flex-start;margin-top:12px;position:relative}
+.dots::before{content:"";position:absolute;left:3%;right:3%;top:16px;height:2px;background:var(--line)}
+.dots button{position:relative;flex:1 1 0;min-width:0;background:none;border:0;padding:0 2px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;cursor:pointer}
+.dots i{width:32px;height:32px;border-radius:50%;border:2px solid color-mix(in srgb,var(--ink) 30%,var(--line));background:var(--card);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;font-family:"JetBrains Mono",monospace;transition:background .2s}
+.dots .done i{border-color:var(--acc);color:var(--acc)}
+.dots .on i{background:var(--acc);color:var(--accI);border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 22%,transparent)}
+.dots small{font-size:12.5px;line-height:1.3;color:var(--mute);text-align:center;word-break:keep-all}
+.dots .on small{color:var(--ink);font-weight:700}
+</style>
+<main>
+<section>
+  <div class="panel lesson">
+    <div class="crumb">02. 인증과 보안 / 레슨 2/5</div>
+    <div class="thead">
+      <h1>JWT</h1>
+      <div class="pills"><span class="pill p1">◷ 12분</span><span class="pill p2">▮ 입문</span><span class="pill p3">≡ 10단계</span></div>
+    </div>
+    <p class="sub">세션은 서버가 기억하고, JWT는 토큰이 스스로 증명해요. 서버가 아무것도 기억하지 않는 로그인을 성준과 함께 따라가 봅니다.</p>
+    <div class="stage">
+      <div class="chips">
+        <div class="chip" id="c0"><small>로그인 상태</small><b>–</b></div>
+        <div class="chip" id="c1"><small>브라우저의 토큰</small><b>–</b></div>
+        <div class="chip" id="c2"><small>API 검증 결과</small><b>–</b></div>
+        <div class="chip" id="c3"><small>서버가 기억하는 것</small><b>–</b></div>
+      </div>
+      <svg id="d" viewBox="0 0 800 480" role="img" aria-label="성준, 브라우저, 인증 서버, 주문 API 서버, 공격자 사이를 오가는 JWT 다이어그램"></svg>
+      <div class="legend">
+        <span><i style="background:#f6efe2"></i>아이디·비밀번호</span>
+        <span><i style="background:#efd9a8"></i>JWT</span>
+        <span><i style="background:var(--pB)"></i>요청·확인</span>
+        <span><i style="background:var(--acc)"></i>성공</span>
+        <span><i style="background:var(--red)"></i>실패·위험</span>
+      </div>
+      <div class="ctl"><button id="replay" aria-label="다시 보기">↻</button><button id="pause" aria-label="일시정지">❚❚</button></div>
+    </div>
+  </div>
+  <div class="panel track">
+    <div class="trhead">이번 강의<span id="trc"></span></div>
+    <div class="dots" id="dots"></div>
+  </div>
+</section>
+
+<style>
+main>aside{display:flex;flex-direction:column;gap:18px}
+.step{padding:18px;display:flex;flex-direction:column;min-height:420px}
+.shead{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600}
+.tag{font-size:11px;font-weight:600;padding:2px 9px;border-radius:4px;border:1.5px solid var(--line);background:var(--p)}
+.step h2{font-size:24px;line-height:1.35;margin:12px 0 10px;font-weight:600;letter-spacing:-.02em}
+.step p,.sb{font-size:15px;color:var(--ink)}
+.step pre{background:var(--l);border-radius:6px;padding:10px 12px;margin:10px 0;font:12.5px/1.6 "JetBrains Mono",monospace;white-space:pre;overflow-x:auto}
+.step pre code{background:none;padding:0}
+.step code{background:var(--l);border-radius:3px;padding:1px 5px;font-size:12.5px;font-family:"JetBrains Mono",monospace;color:inherit}
+.ins{margin-top:16px;padding:14px;border-radius:8px;background:var(--p);border:0;display:flex;gap:10px;font-size:13px}
+.ins b{display:block;font-size:11px;color:var(--pB)}
+.ins svg{flex:none}
+.grow{flex:1}
+.nav{display:flex;gap:8px;margin-top:18px}
+.nav button{min-height:48px;border-radius:6px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;font-weight:600;font-size:14px}
+.nav #next{flex:1;background:var(--acc);color:var(--accI);display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px;border-color:var(--acc)}
+.nav #next:hover{filter:brightness(1.05)}
+.nav button:disabled{opacity:.4;cursor:default;box-shadow:none}
+.keys{margin-top:10px;font-size:11px;color:var(--mute)}
+kbd{border:1px solid var(--line);border-radius:4px;padding:0 4px;font:inherit}
+.learn{padding:16px 18px}
+.learn h3{font-size:14px;margin-bottom:8px}
+.learn ul{list-style:none;margin:0;padding:0}
+.learn li{display:flex;gap:10px;padding:6px 0;font-size:13px}
+.learn li::before{content:"";flex:none;width:16px;height:16px;border:1.5px solid var(--line);border-radius:3px;margin-top:3px;background:var(--card)}
+.learn li.ok::before{background:var(--o) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6l3 3 5-6' fill='none' stroke='%232e2924' stroke-width='2'/%3E%3C/svg%3E") center/10px no-repeat}
+</style>
+<aside>
+  <div class="panel step" aria-live="polite">
+    <div class="shead"><span id="sNo"></span><span class="tag" id="sTag"></span></div>
+    <h2 id="sTitle"></h2>
+    <div id="sBody" class="sb"></div>
+    <div class="ins"><svg width="28" height="28" viewBox="0 0 28 28"><rect x="1" y="1" width="26" height="26" rx="7" fill="var(--card)" stroke="currentColor" stroke-width="1.5"/><path d="M14 6v4M14 18v4M6 14h4M18 14h4M9 9l2 2M17 17l2 2M19 9l-2 2M11 17l-2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><div><b>핵심</b><span id="sIns"></span></div></div>
+    <div class="grow"></div>
+    <div class="nav"><button id="prev">← 이전</button><button id="next"><span id="nextLbl"></span><span>→</span></button></div>
+    <div class="keys"><kbd>←</kbd> <kbd>→</kbd> 단계 · <kbd>R</kbd> 다시 보기 · <kbd>Space</kbd> 일시정지</div>
+  </div>
+  <div class="panel learn"><h3>배울 내용</h3><ul id="learn"></ul></div>
+</aside>
+</main>
+
+<style>
+footer{text-align:center;font-size:12px;color:var(--mute);padding:0 16px 28px}
+footer a{color:inherit}
+</style>
+<footer>예시 인물과 데이터로 구성한 학습용 시나리오입니다 · Inspired by <a href="https://designed-to-scale.vercel.app/">Designed to Scale</a> &amp; <a href="https://well-kept-secrets.vercel.app/">Well-Kept Secrets</a></footer>
+</div></div>
+
+<script src="draw.js"></script>
+<script src="curriculum.js"></script>
+<script>
+{
+const LID='jwt';
+AB.mount({page:'lesson',id:LID});
+const N={
+  minji:{x:85,y:290,label:'성준',k:'person'},
+  web:{x:230,y:245,label:'브라우저',k:'laptop'},
+  auth:{x:520,y:160,label:'인증 서버',sub:'토큰 발급',k:'server',tone:'orange',icon:'key'},
+  api:{x:620,y:350,label:'주문 API',sub:'토큰 검증',k:'server',icon:'api'},
+  eve:{x:330,y:415,label:'공격자',k:'eve'}
+};
+const LINKS=[['minji','web'],['web','auth'],['web','api'],['auth','api'],['eve','api']];
+const S=[
+ {t:'세션의 고민: 서버가 늘어나면',tag:'문제',cap:'고민',b:'쇼핑몰이 커져서 API 서버가 여러 대가 됐어요. 세션 방식이라면 모든 서버가 요청마다 같은 세션 저장소를 찾아봐야 합니다. 저장소가 느려지거나 멈추면 로그인 전체가 흔들려요.',i:'그래서 나온 생각: "서버가 기억하지 말고, 토큰이 스스로 누구인지 증명하게 하자." 이게 JWT예요.',show:['minji','web','api'],flow:[['web','api','cookie','sid=7f3a…'],['api','api','q','세션 저장소 조회…']],c:['로그인','쿠키(sid)','–','세션 전부'],w:3},
+ {t:'로그인하면 토큰을 받아요',tag:'발급',cap:'발급',b:'성준이 아이디와 비밀번호로 로그인하면 인증 서버가 확인한 뒤 <code>JWT</code>를 만들어 돌려줍니다. 브라우저는 이 토큰을 들고 있다가 API를 부를 때마다 보여줘요.',i:'세션 ID는 "서버 메모를 찾는 번호표"였다면, JWT는 "내용이 적힌 출입증"이에요.',show:['minji','web','auth'],flow:[['minji','web','cred','입력'],['web','auth','cred','POST /login'],['auth','web','jwt','JWT 발급']],c:['로그인','eyJhbGci…','–','없음'],hold:'JWT',good:3},
+ {t:'JWT 안을 열어 보면',tag:'구조',cap:'구조',b:'JWT는 점(.)으로 나뉜 세 부분이에요. <code>헤더.내용.서명</code>. 내용(payload)에는 <code>sub</code>(누구), <code>exp</code>(만료 시각), <code>iss</code>(발급자), <code>aud</code>(어느 API용) 같은 클레임이 들어 있어요.',i:'헤더와 내용은 암호화가 아니라 Base64URL 인코딩일 뿐이에요. 누구나 디코딩해서 읽을 수 있으니 비밀번호 같은 비밀 정보는 절대 넣지 않아요.',show:['minji','web','auth'],flow:[['web','web','q','디코딩: 누구나 읽힘']],c:['로그인','eyJhbGci…','–','없음'],hold:'JWT',note:['web','sub:성준 · exp:15분 · aud:order-api']},
+ {t:'서명이 위조를 막아요',tag:'서명',cap:'서명',b:'인증 서버는 헤더와 내용을 자신만 가진 <b>개인 키</b>로 서명합니다. API 서버는 미리 받아 둔 <b>공개 키</b>로 서명을 확인해요. 내용을 한 글자라도 바꾸면 서명이 맞지 않습니다.',i:'서명은 내용을 감추는 게 아니라 "이 내용은 인증 서버가 쓴 그대로다"를 증명하는 장치예요.',show:['web','auth','api'],flow:[['auth','auth','q','개인 키로 서명'],['auth','api','q','공개 키 공유 (JWKS)']],c:['로그인','eyJhbGci…','–','공개 키뿐'],hold:'JWT',note:['api','공개 키 보관']},
+ {t:'API를 부를 때 토큰을 보여줘요',tag:'요청',cap:'요청',b:'성준이 주문 목록을 열면 브라우저가 요청 헤더에 <code>Authorization: Bearer eyJ…</code>를 붙여 주문 API 서버로 보냅니다.',i:'세션과 달리 서버는 저장소를 찾아보지 않아요. 받은 토큰 하나만으로 판단합니다.',show:['minji','web','auth','api'],flow:[['minji','web','q','주문 목록'],['web','api','jwt','Bearer eyJ…']],c:['로그인','eyJhbGci…','검증 전','없음'],hold:'JWT'},
+ {t:'API의 검증 순서',tag:'검증',cap:'검증',b:'API 서버는 정해진 순서로 확인합니다. ① 신뢰하는 키로 <b>서명</b> 확인 → ② <b>만료·시작 시각</b>(exp, nbf) → ③ <b>발급자</b>(iss) → ④ <b>대상</b>(aud)이 이 API인지. 모두 통과해야 그 다음에 권한을 따져요.',i:'디코딩해서 읽은 값은 아직 믿을 수 없는 값이에요. 서명과 정책 검증을 통과한 뒤에야 "성준"이라고 판단할 수 있어요.',show:['minji','web','auth','api'],flow:[['api','api','q','① 서명 ✓'],['api','api','q','② 시간 ✓ ③ 발급자 ✓'],['api','api','ok','④ 대상 ✓'],['api','web','ok','200 주문 목록']],c:['로그인','eyJhbGci…','통과','없음'],hold:'JWT',good:2,note:['api','서명 → 시간 → 발급자 → 대상']},
+ {t:'다른 API용 토큰이라면?',tag:'실패',cap:'대상 불일치',b:'성준이 리포트 서비스에서 받은 토큰(<code>aud: report-api</code>)을 주문 API에 보냈어요. 같은 인증 서버가 서명했으니 <b>서명은 유효</b>하지만, 대상이 이 서버가 아니라서 거절됩니다.',i:'서명이 맞다고 끝이 아니에요. "이 토큰이 나를 위해 발급됐는가"까지 확인해야 다른 서비스용 토큰을 막을 수 있어요.',show:['minji','web','auth','api'],flow:[['web','api','jwt','aud: report-api'],['api','api','q','서명 ✓'],['api','web','bad','401 대상 불일치']],c:['로그인','report용 JWT','401 대상','없음'],hold:'JWT',w:2},
+ {t:'토큰이 만료되면',tag:'만료',cap:'만료',b:'15분이 지나면 <code>exp</code>가 지나 401이 돌아옵니다. 서명은 그대로 유효해도 시간 정책에서 걸려요. 그래서 짧게 쓰는 Access Token과, 새 토큰을 받는 데만 쓰는 Refresh Token을 함께 씁니다.',i:'짧은 수명은 토큰이 새어 나가도 피해 시간을 줄여 줘요. 대신 재발급 흐름이 하나 더 생깁니다.',show:['minji','web','auth','api'],flow:[['web','api','jwt','Bearer (만료)'],['api','web','bad','401 만료'],['web','auth','q','Refresh Token'],['auth','web','jwt','새 JWT']],c:['로그인','새 JWT','401 → 재발급','없음'],hold:'JWT'},
+ {t:'토큰을 훔쳐 간다면?',tag:'위험',cap:'탈취',b:'공격자가 성준의 JWT를 손에 넣으면 그대로 API를 부를 수 있어요. 서버는 아무것도 기억하지 않으니, 만료 전까지는 이 토큰을 막을 방법이 마땅치 않습니다.',i:'세션은 서버에서 지우면 끝이지만 JWT는 즉시 무효화가 어려워요. 짧은 만료, 안전한 보관(HttpOnly 쿠키 등), 토큰 회전과 차단 목록으로 보완해요. 토큰 원문을 로그에 남기지 않는 것도 기본이에요.',show:['minji','web','auth','api','eve'],flow:[['web','eve','bad','토큰 유출'],['eve','api','jwt','Bearer (탈취)'],['api','eve','bad','200 통과…']],c:['로그인','eyJhbGci…','통과 (공격자)','없음'],hold:'JWT',w:2},
+ {t:'세션과 JWT, 무엇이 다를까',tag:'정리',cap:'정리',b:'<b>세션</b>: 서버가 기억 → 즉시 로그아웃·차단이 쉽지만 저장소가 필요해요. <b>JWT</b>: 토큰이 증명 → 서버를 늘리기 쉽지만 즉시 무효화가 어렵고 토큰이 커요.',i:'정답은 하나가 아니에요. 서버 한두 대의 웹 서비스라면 세션이 단순하고, 여러 서비스가 같은 로그인을 나눠 쓴다면 JWT가 잘 맞아요.',show:['minji','web','auth','api'],flow:[['web','api','jwt','Bearer eyJ…'],['api','web','ok','200']],c:['로그인','eyJhbGci…','통과','없음'],hold:'JWT',good:3}
+];
+const LEARN=[['JWT가 등장한 이유',0],['JWT의 구조와 디코딩',2],['서명과 위조 방지',3],['서명·시간·발급자·대상 검증 순서',5],['만료와 Refresh Token',7],['탈취 위험과 세션과의 차이',9]];
+
+const svg=document.getElementById('d'),NS='http://www.w3.org/2000/svg';
+const E=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
+const ST={stroke:'var(--ink)','stroke-width':1.4,'stroke-linejoin':'round'};
+const T=(g,x,y,s,o)=>{const t=E('text',Object.assign({x,y,'text-anchor':'middle','font-size':12,fill:'var(--ink)','font-family':'Pretendard Variable, Pretendard, system-ui, sans-serif'},o||{}),g);t.textContent=s;return t};
+
+DR.grid(E,svg);
+const linkEl=DR.links(E,N,LINKS);
+const G={},hot={};
+for(const k of Object.keys(N).sort((a,b)=>N[a].y-N[b].y)){N[k].face=1;const g=E('g',{opacity:0});g.style.transition='opacity .45s';G[k]=g;hot[k]=DR.node(E,T,N[k],g)}
+// persistent props: note (노드 아래 메모), hold (브라우저가 들고 있는 것)
+const noteG=E('g',{opacity:0});noteG.style.transition='opacity .4s';
+const noteR=E('rect',Object.assign({x:0,y:0,width:10,height:30,rx:8,fill:'var(--card)'},ST,{'stroke-width':2}),noteG);
+const noteT=T(noteG,0,0,'',{'font-size':13,'font-weight':700,'font-family':'JetBrains Mono, Pretendard Variable, monospace'});
+function setNote(nt){noteG.setAttribute('opacity',nt?1:0);if(!nt)return;const n=N[nt[0]],w=[...nt[1]].reduce((s,c)=>s+(c.charCodeAt(0)>255?14:8),0)+20,ly=(n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.y+58)+16,cx=n.x+(n.k==='laptop'?Math.max(0,w/2-60):0);noteR.setAttribute('x',cx-w/2);noteR.setAttribute('y',ly);noteR.setAttribute('width',w);noteT.setAttribute('x',cx);noteT.setAttribute('y',ly+16);noteT.textContent=nt[1]}
+const holdG=E('g',{opacity:0});holdG.style.transition='opacity .4s';
+const holdR=E('rect',Object.assign({x:0,y:N.web.y-42,width:10,height:22,rx:5,fill:'#efd9a8'},ST),holdG);
+const holdT=T(holdG,0,N.web.y-27,'',{'font-size':11,'font-weight':700,'font-family':'JetBrains Mono, monospace'});
+function setHold(h){holdG.setAttribute('opacity',h?1:0);if(!h)return;const w=h.length*7+18;holdR.setAttribute('x',N.web.x+22);holdR.setAttribute('width',w);holdT.setAttribute('x',N.web.x+22+w/2);holdT.textContent=h}
+const pk=E('g',{}),bub=E('g',{});
+
+const COL={cred:'#f6efe2',cookie:'#c4955f',q:'var(--pB)',bad:'var(--red)',ok:'var(--acc)',wait:'#e3c37a',jwt:'#efd9a8',code:'#d9cdea',token:'#efd9a8'};
+function token(x,y,kind){
+  if(kind==='cred'){E('rect',Object.assign({x:x-11,y:y-8,width:22,height:16,rx:2,fill:COL.cred},ST),pk);E('path',{d:`M${x-11},${y-8} l11,8 l11,-8`,fill:'none',stroke:'var(--ink)','stroke-width':1.3},pk);return}
+  if(kind==='jwt'||kind==='token'||kind==='code'){const lb=kind==='jwt'?'JWT':kind==='token'?'TOKEN':'CODE',w=lb.length*7+12;E('rect',Object.assign({x:x-w/2,y:y-9,width:w,height:18,rx:4,fill:COL[kind]},ST),pk);T(pk,x,y+4,lb,{'font-size':10,'font-weight':700,'font-family':'JetBrains Mono, monospace'});return}
+  E('circle',Object.assign({cx:x,cy:y,r:9,fill:COL[kind]},ST),pk);
+  if(kind==='cookie')[[-3,-2],[3,2],[-1,4]].forEach(([a,b])=>E('circle',{cx:x+a,cy:y+b,r:1.4,fill:'#5a3a1f'},pk));
+}
+function bubble(k,txt,kind,j){
+  if(!txt)return;const n=N[k];j=j||0;
+  const w=[...txt].reduce((s,c)=>s+(c.charCodeAt(0)>255?14.5:8.2),0)+24;
+  const y=n.y-(n.k==='server'||n.k==='store'?92:n.k==='db'?66:n.k==='laptop'?78:56)-j*28;
+  const g=E('g',{},bub);
+  E('rect',Object.assign({x:n.x-w/2,y:y-18,width:w,height:27,rx:13,fill:kind==='bad'?'var(--redS)':'var(--card)'},ST,{'stroke-width':1.8,stroke:kind==='bad'?'var(--red)':'var(--ink)'}),g);
+  E('path',{d:`M${n.x-5},${y+8} l5,6 l5,-6`,fill:kind==='bad'?'var(--redS)':'var(--card)',stroke:kind==='bad'?'var(--red)':'var(--ink)','stroke-width':1.8},g);
+  T(g,n.x,y+1,txt,{'font-weight':700,'font-size':13.5});
+}
+
+let cur=0,raf=0,t0=0,paused=false,pAt=0;const LEG=900,HOLD=1300;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(now){
+  const f=S[cur].flow,tot=f.length*LEG+HOLD,el=Math.max(0,now-t0)%tot,leg=Math.floor(el/LEG);
+  pk.textContent='';bub.textContent='';
+  {const m=Math.min(leg,f.length),sh=f.slice(Math.max(0,m-(leg>=f.length?3:2)),m).filter(x=>x[3]),cnt={};sh.reverse().forEach(x=>{const j=cnt[x[1]]=(cnt[x[1]]??-1)+1;bubble(x[1],x[3],x[2],j)})}
+  if(leg<f.length){
+    const [a,b,k]=f[leg],p=(el-leg*LEG)/LEG,e=p<.5?2*p*p:1-((-2*p+2)**2)/2,A=N[a],B=N[b];
+    const q=DR.along(linkEl,a,b,e);let x=q?q[0]:A.x+(B.x-A.x)*e,y=q?q[1]:A.y-10+(B.y-A.y)*e-Math.sin(p*Math.PI)*30;
+    if(a===b){x=A.x+Math.cos(p*6.28)*26;y=A.y-(A.k==='laptop'?62:A.k==='person'?40:74)+Math.sin(p*6.28)*8}
+    token(x,y,k);
+  }
+  raf=requestAnimationFrame(frame);
+}
+function replay(){
+  cancelAnimationFrame(raf);pk.textContent='';bub.textContent='';paused=false;setT('pause','❚❚');t0=performance.now();
+  if(reduce){S[cur].flow.slice(-2).forEach(f=>bubble(f[1],f[3],f[2]));return}
+  raf=requestAnimationFrame(frame);
+}
+function pause(){
+  if(reduce)return;
+  if(paused){t0+=performance.now()-pAt;paused=false;setT('pause','❚❚');raf=requestAnimationFrame(frame)}
+  else{pAt=performance.now();paused=true;cancelAnimationFrame(raf);setT('pause','▶')}
+}
+const $=id=>document.getElementById(id),setT=(id,v)=>$(id).textContent=v;
+const dots=$('dots');
+dots.innerHTML=S.map((s,i)=>`<button data-i="${i}" aria-label="${i+1}단계: ${s.cap}"><i>${i+1}</i><small>${s.cap}</small></button>`).join('');
+$('learn').innerHTML=LEARN.map(l=>`<li>${l[0]}</li>`).join('');
+
+function go(i){
+  cur=Math.max(0,Math.min(S.length-1,i));const s=S[cur];
+  setT('sNo',`단계 ${cur+1} / ${S.length}`);setT('sTag',s.tag);setT('sTitle',s.t);$('sBody').innerHTML=s.b;$('sIns').innerHTML=s.i;
+  setT('trc',`${S.length}단계 중 ${cur+1}단계`);
+  s.c.forEach((v,j)=>{const c=$('c'+j);c.querySelector('b').textContent=v;c.classList.toggle('warn',s.w===j);c.classList.toggle('good',s.good===j)});
+  for(const k in N)G[k].setAttribute('opacity',s.show.includes(k)?1:0);
+  for(const [a,b] of LINKS)linkEl[a+b].setAttribute('opacity',s.show.includes(a)&&s.show.includes(b)&&!(a==='eve'&&!s.flow.some(f=>f.includes('eve')))?1:0);
+  setNote(s.note);setHold(s.hold);
+  const rb=el=>{const x=+el.getAttribute('x'),y=+el.getAttribute('y');return[x,y,x+ +el.getAttribute('width'),y+ +el.getAttribute('height')]};
+  DR.fit(svg,s.show.map(k=>DR.box(N[k])).concat(s.note?[rb(noteR)]:[],s.hold?[rb(holdR)]:[]),s.zoom===false?{minW:800}:{});
+  [...dots.children].forEach((b,j)=>{b.className=j===cur?'on':j<cur?'done':'';b.toggleAttribute('aria-current',j===cur)});
+  [...$('learn').children].forEach((li,j)=>li.classList.toggle('ok',cur>=LEARN[j][1]));
+  $('prev').disabled=cur===0;AB.save(LID,cur,S.length);
+  setT('nextLbl',cur<S.length-1?'다음: '+S[cur+1].cap:'레슨 완료 · 메인으로');
+  replay();
+}
+dots.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>{if(cur===S.length-1)location.href='index.html';else go(cur+1)};$('replay').onclick=replay;$('pause').onclick=pause;
+const q=$('q');
+q.addEventListener('keydown',e=>{if(e.key==='Enter'){const v=q.value.trim().toLowerCase();const i=S.findIndex(s=>(s.t+s.b+s.cap+s.tag).toLowerCase().includes(v));if(v&&i>=0){go(i);q.blur()}}});
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();q.focus();return}
+  if(e.target.closest('input'))return;
+  if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1);
+  else if(e.key==='r'||e.key==='R')replay();else if(e.key===' '){e.preventDefault();pause()}
+});
+go(AB.status(LID)==='done'?0:Math.min(AB.savedStep(LID),S.length-1));
+}
+</script>
+</body>
+</html>

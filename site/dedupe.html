@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>중복 요청 막기와 전략 비교 · 알고 보면</title>
+<meta name="claude:search" content="중복 신청을 UNIQUE 제약과 멱등성 키로 막는 방법과 Atomic, 비관적 락, 낙관적 락, Redis 전략의 k6 벤치마크 비교를 보여주는 인터랙티브 백엔드 강의. p95 응답 시간과 처리량 막대 차트로 결과를 해석한다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef1ed;--card:#fafbf9;--ink:#2f3833;--mute:#6f7a74;--line:#d3dad4;--top:#ffffff;--l:#e3e9e4;--r:#d2dad4;--grid:#cdd5ce;--o:#f2e7c6;--oB:#2f3833;--g:#f2e7c6;--gB:#2f3833;--p:#e6edf2;--pB:#4f7290;--red:#c4654f;--redS:#f5e4de;--acc:#6f9c91;--accI:#fff;--soft:0 1px 2px rgba(40,50,45,.05),0 4px 14px rgba(40,50,45,.05)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#181d1b;--card:#1f2523;--ink:#dce3de;--mute:#93a09a;--line:#323b37;--top:#2a322e;--l:#252c29;--r:#1d2321;--grid:#303935;--o:#3d3826;--oB:#dce3de;--g:#3d3826;--gB:#dce3de;--p:#232d35;--pB:#9db8cf;--red:#d98a76;--redS:#3a2723;--acc:#7faea3;--accI:#141917;--soft:none}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.7 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+h1,h2,h3,p{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--pB);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header id="hdr" class="ab-hdr"></header>
+<div class="ab-layout"><aside id="side" class="ab-side" aria-label="전체 목차"></aside><div class="ab-body">
+
+<style>
+main{padding:18px 22px 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,390px);gap:18px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:8px;box-shadow:var(--soft)}
+.lesson{padding:16px 18px}
+.crumb{font-size:12px;color:var(--mute)}
+.thead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:4px}
+.thead h1{font-size:clamp(30px,3.6vw,40px);line-height:1.1;font-weight:600;letter-spacing:-.02em;flex:1 1 auto}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:12px;font-weight:600;padding:3px 9px;border-radius:4px;border:1.5px solid var(--line)}
+.p1{background:var(--o)}.p2{background:var(--p)}.p3{background:var(--l)}
+.sub{color:var(--mute);font-size:13px;margin-top:6px}
+.stage{margin-top:14px;border:1.5px solid var(--line);border-radius:6px;position:relative;overflow:hidden;background:var(--bg)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:10px 10px 0}
+.chip{background:var(--card);border:1.5px solid color-mix(in srgb,var(--ink) 35%,var(--line));border-radius:6px;padding:5px 12px;min-width:92px;transition:border-color .3s,background .3s}
+.chip small{display:block;font-size:12px;color:var(--mute)}
+.chip b{font-size:16px;font-weight:800;font-family:"JetBrains Mono",monospace}
+@media(max-width:600px){.chips{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px 8px 0}.chip{min-width:0}}
+.chip.warn{background:var(--redS);border-color:var(--red);box-shadow:inset 4px 0 0 var(--red)}
+.chip.good{background:var(--p);border-color:var(--pB);box-shadow:inset 4px 0 0 var(--pB)}
+svg#d{display:block;width:100%;height:clamp(340px,calc(100vh - 460px),640px)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);padding:8px 12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ink);vertical-align:-2px;margin-right:5px}
+.ctl{position:absolute;right:10px;bottom:8px;display:flex;gap:6px}
+.ctl button{width:38px;height:38px;border:1.5px solid var(--line);border-radius:5px;background:var(--card)}
+.track{margin-top:16px;padding:12px 16px}
+.trhead{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+.trhead span{color:var(--mute);font-weight:400}
+.dots{display:flex;align-items:flex-start;margin-top:12px;position:relative}
+.dots::before{content:"";position:absolute;left:3%;right:3%;top:16px;height:2px;background:var(--line)}
+.dots button{position:relative;flex:1 1 0;min-width:0;background:none;border:0;padding:0 2px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;cursor:pointer}
+.dots i{width:32px;height:32px;border-radius:50%;border:2px solid color-mix(in srgb,var(--ink) 30%,var(--line));background:var(--card);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;font-family:"JetBrains Mono",monospace;transition:background .2s}
+.dots .done i{border-color:var(--acc);color:var(--acc)}
+.dots .on i{background:var(--acc);color:var(--accI);border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 22%,transparent)}
+.dots small{font-size:12.5px;line-height:1.3;color:var(--mute);text-align:center;word-break:keep-all}
+.dots .on small{color:var(--ink);font-weight:700}
+</style>
+<main>
+<section>
+  <div class="panel lesson">
+    <div class="crumb">03. 동시성 / 레슨 5/5</div>
+    <div class="thead">
+      <h1>중복 요청 막기와 전략 비교</h1>
+      <div class="pills"><span class="pill p1">◷ 13분</span><span class="pill p2">▮ 입문~중급</span><span class="pill p3">≡ 8단계</span></div>
+    </div>
+    <p class="sub">같은 사람이 버튼을 연타해도 한 번만 신청되게 막고, 지금까지 본 네 가지 전략을 같은 조건에서 측정한 결과로 비교합니다.</p>
+    <div class="stage">
+      <div class="chips">
+        <div class="chip" id="c0"><small>정원</small><b>–</b></div>
+        <div class="chip" id="c1"><small>성공</small><b>–</b></div>
+        <div class="chip" id="c2"><small>정상 거절</small><b>–</b></div>
+        <div class="chip" id="c3"><small>예상 못한 실패</small><b>–</b></div>
+        <div class="chip" id="c4"><small>정합성</small><b>–</b></div>
+      </div>
+      <svg id="d" viewBox="0 0 800 480" role="img" aria-label="사용자 요청이 API 서버, MySQL, Redis 사이를 오가는 선착순 처리 다이어그램"></svg>
+      <div class="legend">
+        <span><i style="background:var(--pB)"></i>요청·조회</span>
+        <span><i style="background:var(--acc)"></i>성공</span>
+        <span><i style="background:var(--red)"></i>실패·충돌</span>
+        <span><i style="background:#e3c37a"></i>락·대기</span>
+      </div>
+      <div class="ctl"><button id="replay" aria-label="다시 보기">↻</button><button id="pause" aria-label="일시정지">❚❚</button></div>
+    </div>
+  </div>
+  <div class="panel track">
+    <div class="trhead">이번 강의<span id="trc"></span></div>
+    <div class="dots" id="dots"></div>
+  </div>
+</section>
+
+<style>
+main>aside{display:flex;flex-direction:column;gap:18px}
+.step{padding:18px;display:flex;flex-direction:column;min-height:420px}
+.shead{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600}
+.tag{font-size:11px;font-weight:600;padding:2px 9px;border-radius:4px;border:1.5px solid var(--line);background:var(--p)}
+.step h2{font-size:24px;line-height:1.35;margin:12px 0 10px;font-weight:600;letter-spacing:-.02em}
+.step p,.sb{font-size:15px;color:var(--ink)}
+.step pre{background:var(--l);border-radius:6px;padding:10px 12px;margin:10px 0;font:12.5px/1.6 "JetBrains Mono",monospace;white-space:pre;overflow-x:auto}
+.step pre code{background:none;padding:0}
+.step code{background:var(--l);border-radius:3px;padding:1px 5px;font-size:12.5px;font-family:"JetBrains Mono",monospace;color:inherit}
+.ins{margin-top:16px;padding:14px;border-radius:8px;background:var(--p);border:0;display:flex;gap:10px;font-size:13px}
+.ins b{display:block;font-size:11px;color:var(--pB)}
+.ins svg{flex:none}
+.grow{flex:1}
+.nav{display:flex;gap:8px;margin-top:18px}
+.nav button{min-height:48px;border-radius:6px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;font-weight:600;font-size:14px}
+.nav #next{flex:1;background:var(--acc);color:var(--accI);display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px;border-color:var(--acc)}
+.nav #next:hover{filter:brightness(1.05)}
+.nav button:disabled{opacity:.4;cursor:default;box-shadow:none}
+.keys{margin-top:10px;font-size:11px;color:var(--mute)}
+kbd{border:1px solid var(--line);border-radius:4px;padding:0 4px;font:inherit}
+.learn{padding:16px 18px}
+.learn h3{font-size:14px;margin-bottom:8px}
+.learn ul{list-style:none;margin:0;padding:0}
+.learn li{display:flex;gap:10px;padding:6px 0;font-size:13px}
+.learn li::before{content:"";flex:none;width:16px;height:16px;border:1.5px solid var(--line);border-radius:3px;margin-top:3px;background:var(--card)}
+.learn li.ok::before{background:var(--o) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6l3 3 5-6' fill='none' stroke='%232e2924' stroke-width='2'/%3E%3C/svg%3E") center/10px no-repeat}
+</style>
+<aside>
+  <div class="panel step" aria-live="polite">
+    <div class="shead"><span id="sNo"></span><span class="tag" id="sTag"></span></div>
+    <h2 id="sTitle"></h2>
+    <div id="sBody" class="sb"></div>
+    <div class="ins"><svg width="28" height="28" viewBox="0 0 28 28"><rect x="1" y="1" width="26" height="26" rx="7" fill="var(--card)" stroke="currentColor" stroke-width="1.5"/><path d="M14 6v4M14 18v4M6 14h4M18 14h4M9 9l2 2M17 17l2 2M19 9l-2 2M11 17l-2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><div><b>핵심</b><span id="sIns"></span></div></div>
+    <div class="grow"></div>
+    <div class="nav"><button id="prev">← 이전</button><button id="next"><span id="nextLbl"></span><span>→</span></button></div>
+    <div class="keys"><kbd>←</kbd> <kbd>→</kbd> 단계 · <kbd>R</kbd> 다시 보기 · <kbd>Space</kbd> 일시정지</div>
+  </div>
+  <div class="panel learn"><h3>배울 내용</h3><ul id="learn"></ul></div>
+</aside>
+</main>
+
+<style>
+footer{text-align:center;font-size:12px;color:var(--mute);padding:0 16px 28px}
+footer a{color:inherit}
+</style>
+<footer>벤치마크 수치는 선착순 프로젝트의 측정 결과(k6 32 VUs · 요청 200 · 5회 평균)입니다 · Inspired by <a href="https://designed-to-scale.vercel.app/">Designed to Scale</a> &amp; <a href="https://well-kept-secrets.vercel.app/">Well-Kept Secrets</a></footer>
+</div></div>
+
+<script src="draw.js"></script>
+<script src="curriculum.js"></script>
+<script>
+{
+const LID='dedupe';
+AB.mount({page:'lesson',id:LID});
+const N={
+  users:{x:100,y:280,label:'사용자 200명',k:'crowd'},
+  api:{x:330,y:235,label:'API 서버',sub:'Spring Boot',k:'server',icon:'api'},
+  redis:{x:585,y:135,label:'Redis',sub:'재고 카운터',k:'redis'},
+  db:{x:585,y:335,label:'MySQL',sub:'이벤트·신청 내역',k:'db',icon:'db'}
+};
+const LINKS=[['users','api'],['api','db'],['api','redis']];
+const BENCH=[['Atomic',82.40,128.95,370.47],['Pessimistic',79.07,138.40,385.32],['Optimistic',106.13,367.16,295.46],['Redis',20.29,30.36,1390.39]];
+// beat = 동시에 움직이는 요청들. leg = [from,to,kind,bubble,tokenText]  kind: req | ok | fail | wait | lock
+const S=[
+ {cap:'연타',tag:'문제',t:'같은 사람이 버튼을 연타하면?',b:'성준이 신청 버튼을 빠르게 여러 번 눌렀어요. 요청 20건이 거의 동시에 서버에 도착합니다. 한 사람은 한 번만 신청할 수 있어야 해요.',i:'선착순만큼 흔한 동시성 문제예요. 정원 문제와 같은 "틈"이 여기도 있어요.',show:['users','api','db'],
+  flow:[[['users','api','req','','1001'],['users','api','req','','1001'],['users','api','req','','1001']]],c:['–','–','–','–','–'],row:['user 1001','동시 요청 20건','한 번만 허용해야']},
+ {cap:'exists 확인',tag:'함정',t:'먼저 확인하면 되지 않을까?',b:'<code>existsByEventIdAndUserId</code>로 이미 신청했는지 먼저 확인했어요. 하지만 동시에 들어온 두 요청은 둘 다 "아직 없음"을 보고 둘 다 저장하러 가요. 또 읽기와 쓰기 사이의 틈이에요.',i:'애플리케이션의 확인은 빠른 1차 필터일 뿐, 동시성 앞에서 완벽한 방어선이 아니에요.',show:['users','api','db'],
+  flow:[[['api','db','req','exists?','1'],['api','db','req','exists?','2']],[['db','api','ok','없음','1'],['db','api','ok','없음','2']],[['api','db','fail','둘 다 INSERT','2']]],c:['–','2','–','–','✗ 중복'],w:4,row:['요청1: 없음 → 저장','요청2: 없음 → 저장','중복 신청'],rowBad:1},
+ {cap:'UNIQUE',tag:'해결',t:'최종 방어선은 DB 제약',b:'<code>UNIQUE(event_id, user_id)</code> 제약을 걸면 두 번째 INSERT는 DB가 거부해요. 애플리케이션은 이 예외를 잡아 <code>409 DUPLICATE_ENTRY</code>로 응답합니다. 실제로 같은 사용자로 20건을 동시에 보냈더니 1건 성공, 19건 409였어요.',i:'DB 제약은 어떤 동시 요청도 뚫지 못해요. 1차 필터(exists)와 최종 방어선(UNIQUE)을 같이 써요.',show:['users','api','db'],
+  flow:[[['api','db','ok','','1'],['api','db','fail','','2'],['api','db','fail','UNIQUE 위반','3']],[['api','users','fail','1 성공 · 19 중복(409)','']]],c:['–','1','19','0','✓'],good:4,row:['event_entries','UNIQUE(event_id, user_id)','user 1001: 1건']},
+ {cap:'멱등성 키',tag:'확장',t:'응답을 못 받고 다시 보낸다면',b:'결제처럼 "요청은 처리됐는데 응답이 유실된" 경우도 있어요. 클라이언트가 요청마다 고유한 <code>Idempotency-Key</code>를 보내고, 서버는 같은 키의 결과를 저장해 두었다가 다시 오면 <b>같은 결과를 돌려줘요</b>.',i:'같은 요청을 여러 번 보내도 결과가 한 번 보낸 것과 같게 만드는 것, 이게 멱등성이에요.',show:['users','api','db'],
+  flow:[[['users','api','req','Key: a1b2','A']],[['api','db','ok','처리 + 키 저장','A']],[['users','api','req','재전송 Key: a1b2','A']],[['api','users','ok','저장된 결과 반환','A']]],c:['–','1','–','0','✓'],good:4,row:['idempotency_keys','a1b2 → 결과 저장','재요청에 같은 응답']},
+ {cap:'측정 조건',tag:'측정',t:'네 전략을 같은 조건에서 재 봤어요',b:'정원 100, 요청 200, k6 가상 사용자 32명. 워밍업 1회를 버리고 5회 측정한 평균이에요. 그리고 속도를 보기 전에 <b>모든 회차에서 성공 100 · 정상 거절 100 · 예상 못한 실패 0</b>을 먼저 확인했어요.',i:'정답이 아닌 결과의 속도는 의미가 없어요. 정확성을 먼저, 성능은 그다음.',show:['users','api','redis','db'],
+  flow:[[['users','api','req','','A'],['users','api','req','','B'],['users','api','req','','C']],[['api','db','ok','정답 확인','A'],['api','redis','ok','','B']]],c:['100','100','100','0','✓'],good:4,row:['k6 · 32 VUs · 200건','워밍업 1 + 측정 5','정답 먼저 확인']},
+ {cap:'결과',tag:'측정',t:'측정 결과',b:'p95 응답 시간과 처리량을 비교했어요. 막대가 짧을수록 빠른 거예요.',i:'Redis가 p95 30ms로 압도적이고, Optimistic은 평균보다 꼬리 지연(p95·p99)이 크게 튀었어요. Atomic과 Pessimistic은 거의 비슷했어요.',show:[],bench:1,flow:[],c:['100','100','100','0','✓'],good:4},
+ {cap:'해석',tag:'해석',t:'숫자를 어떻게 읽을까',b:'<b>Redis</b>: DB까지 가는 요청을 정원만큼 줄여서 처리량 약 1,390 req/s. <b>Atomic·Pessimistic</b>: 둘 다 결국 한 행에서 줄을 서서 비슷. <b>Optimistic</b>: 충돌이 몰려 재시도가 쌓이며 꼬리가 길어짐.',i:'평균만 보면 Optimistic의 문제를 놓쳐요. 꼭 p95·p99를 함께 보세요.',show:['users','api','redis','db'],
+  flow:[[['api','redis','ok','Redis 1,390 req/s','A'],['api','db','ok','Atomic 370','B'],['api','db','wait','Optimistic p99 547ms','C']]],c:['100','100','100','0','✓'],good:4,rc:['Redis','p95 30ms'],row:['Atomic p95 129ms','Pessimistic p95 138ms','Optimistic p95 367ms']},
+ {cap:'선택',tag:'정리',t:'정답은 하나가 아니에요',b:'단일 DB에 단순한 조건이면 <b>Atomic</b>, 충돌이 잦고 흐름을 이해하기 쉬운 게 중요하면 <b>Pessimistic</b>, 충돌이 드물면 <b>Optimistic</b>, 트래픽이 크다면 정합성 관리 비용까지 감수하고 <b>Redis</b>.',i:'어떤 전략이든 중복 신청 방어(UNIQUE)와 정답 기준 확인은 공통으로 필요해요.',show:['users','api','redis','db'],
+  flow:[[['users','api','req','','A'],['users','api','req','','B'],['users','api','req','','C']],[['api','db','ok','Atomic','A'],['api','db','lock','Pessimistic','B'],['api','redis','ok','Redis','C']]],c:['100','100','100','0','✓'],good:4,row:['상황에 맞는 전략','+ UNIQUE 방어','+ 정답 기준 확인'],rc:['트래픽이 크면','Redis']}
+];
+const LEARN=[['exists 확인만으로 부족한 이유',1],['UNIQUE 제약과 409 응답',2],['멱등성 키',3],['정답을 먼저 확인하는 측정',4],['p95·처리량으로 전략 비교',6],['상황별 전략 선택',7]];
+const svg=document.getElementById('d'),NS='http://www.w3.org/2000/svg';
+const E=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
+const ST={stroke:'var(--ink)','stroke-width':1.4,'stroke-linejoin':'round'};
+const T=(g,x,y,s,o)=>{const t=E('text',Object.assign({x,y,'text-anchor':'middle','font-size':12,fill:'var(--ink)','font-family':'Pretendard Variable, Pretendard, system-ui, sans-serif'},o||{}),g);t.textContent=s;return t};
+
+DR.grid(E,svg);
+const linkEl=DR.links(E,N,LINKS);
+const G={},hot={};
+for(const k of Object.keys(N).sort((a,b)=>N[a].y-N[b].y)){N[k].face=1;const g=E('g',{opacity:0});g.style.transition='opacity .45s';G[k]=g;hot[k]=DR.node(E,T,N[k],g)}
+// 상태 카드 (DB 행, Redis 카운터)
+function card(x,y,w){const g=E('g',{opacity:0});g.style.transition='opacity .4s';const r=E('rect',Object.assign({x,y,width:w,height:62,rx:6,fill:'var(--card)'},ST,{'stroke-width':1.2}),g);const ts=[0,1,2].map(i=>T(g,x+12,y+19+i*17,'',{'text-anchor':'start','font-size':12.5,'font-family':'JetBrains Mono, monospace'}));return{g,r,ts}}
+const rowC=card(470,392,210),redC=card(662,190,132);
+rowC.ts[0].setAttribute('font-weight',600);redC.ts[0].setAttribute('font-weight',600);
+const lockG=E('g',{opacity:0});lockG.style.transition='opacity .3s';
+E('rect',Object.assign({x:N.db.x+36,y:N.db.y-62,width:20,height:16,rx:3,fill:'#e3c37a'},ST),lockG);
+E('path',{d:`M${N.db.x+40},${N.db.y-62} v-5 a6 6 0 0 1 12 0 v5`,fill:'none',stroke:'var(--ink)','stroke-width':1.6},lockG);
+// 벤치 차트
+const benchG=E('g',{opacity:0});benchG.style.transition='opacity .4s';
+{
+  const x0=150,w=560,max=400;
+  T(benchG,40,128,'p95 응답 시간 · 낮을수록 좋음',{'text-anchor':'start','font-weight':600,'font-size':14});
+  T(benchG,760,128,'처리량',{'text-anchor':'end','font-weight':600,'font-size':14,fill:'var(--mute)'});
+  BENCH.forEach(([name,avg,p95,rps],i)=>{
+    const y=160+i*68,bw=Math.max(6,p95/max*(w-90));
+    T(benchG,x0-14,y+20,name,{'text-anchor':'end','font-weight':600,'font-size':14});
+    E('rect',{x:x0,y:y+2,width:w-90,height:28,rx:4,fill:'var(--l)'},benchG);
+    E('rect',{x:x0,y:y+2,width:bw,height:28,rx:4,fill:name==='Redis'?'var(--acc)':name==='Optimistic'?'var(--red)':'var(--mute)',opacity:name==='Redis'?1:.75},benchG);
+    T(benchG,x0+bw+8,y+21,p95.toFixed(1)+'ms',{'text-anchor':'start','font-weight':600,'font-size':13,'font-family':'JetBrains Mono, monospace'});
+    T(benchG,760,y+21,Math.round(rps).toLocaleString()+' req/s',{'text-anchor':'end','font-size':13,'font-family':'JetBrains Mono, monospace',fill:name==='Redis'?'var(--acc)':'var(--ink)','font-weight':name==='Redis'?700:400});
+    T(benchG,x0,y+46,'평균 '+avg.toFixed(1)+'ms',{'text-anchor':'start','font-size':11,fill:'var(--mute)'});
+  });
+  T(benchG,40,448,'조건: 정원 100 · 요청 200 · k6 32 VUs · 워밍업 1회 제외, 5회 평균',{'text-anchor':'start','font-size':11,fill:'var(--mute)'});
+}
+const pk=E('g',{}),bub=E('g',{});
+
+const COL={req:'var(--pB)',ok:'var(--acc)',fail:'var(--red)',wait:'#e3c37a',lock:'#e3c37a'};
+function token(x,y,kind,txt){
+  E('circle',Object.assign({cx:x,cy:y,r:txt&&txt.length>2?15:10,fill:COL[kind]},ST),pk);
+  if(txt)T(pk,x,y+4,txt,{'font-size':txt.length>2?9:11,'font-weight':700,fill:'#fff'});
+}
+function bubble(k,txt,kind,j){
+  if(!txt)return;const n=N[k];
+  const w=[...txt].reduce((s,c)=>s+(c.charCodeAt(0)>255?14.5:8.2),0)+24;
+  const y=n.y-(n.k==='server'||n.k==='redis'?92:n.k==='db'?66:n.k==='crowd'?70:56)-j*28;
+  const bad=kind==='fail',g=E('g',{},bub);
+  E('rect',Object.assign({x:n.x-w/2,y:y-18,width:w,height:27,rx:13,fill:bad?'var(--redS)':'var(--card)'},ST,{'stroke-width':1.8,stroke:bad?'var(--red)':'var(--ink)'}),g);
+  T(g,n.x,y+1,txt,{'font-weight':700,'font-size':13.5});
+}
+// 같은 목적지로 가는 토큰은 살짝 퍼뜨림
+const SPREAD=[[0,0],[-18,16],[18,-16],[-30,-6]];
+
+let cur=0,raf=0,t0=0,paused=false,pAt=0;const LEG=1000,HOLD=1500;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function bubblesOf(beat){const seen={};beat.forEach(l=>{if(l[3]){const j=seen[l[1]]=(seen[l[1]]??-1)+1;bubble(l[1],l[3],l[2],j)}})}
+function frame(now){
+  const f=S[cur].flow,tot=f.length*LEG+HOLD,el=Math.max(0,now-t0)%tot,bi=Math.floor(el/LEG);
+  pk.textContent='';bub.textContent='';
+  if(bi>0)bubblesOf(f[Math.min(bi,f.length)-1]);
+  if(bi<f.length){
+    const p=(el-bi*LEG)/LEG,e=p<.5?2*p*p:1-((-2*p+2)**2)/2;
+    f[bi].forEach((l,j)=>{
+      const [a,b,k,,tx]=l,A=N[a],B=N[b],o=SPREAD[j%SPREAD.length];
+      const q=DR.along(linkEl,a,b,e);let x=q?q[0]+o[0]*.5:A.x+o[0]+(B.x-A.x)*e,y=q?q[1]+o[1]*.5:A.y-10+o[1]+(B.y-A.y)*e-Math.sin(p*Math.PI)*28;
+      if(k==='wait'&&a!==b){const e2=Math.min(e,.6),q2=DR.along(linkEl,a,b,e2);x=q2?q2[0]+o[0]*.5:A.x+o[0]+(B.x-A.x)*e2;y=q2?q2[1]+o[1]*.5:A.y-10+o[1]+(B.y-A.y)*e2}
+      if(a===b){x=A.x+Math.cos(p*6.28)*26;y=A.y-74+Math.sin(p*6.28)*8}
+      token(x,y,k,tx);
+    });
+  }
+  raf=requestAnimationFrame(frame);
+}
+function replay(){
+  cancelAnimationFrame(raf);pk.textContent='';bub.textContent='';paused=false;setT('pause','❚❚');t0=performance.now();
+  if(!S[cur].flow.length)return;
+  if(reduce){bubblesOf(S[cur].flow.at(-1));return}
+  raf=requestAnimationFrame(frame);
+}
+function pause(){
+  if(reduce||!S[cur].flow.length)return;
+  if(paused){t0+=performance.now()-pAt;paused=false;setT('pause','❚❚');raf=requestAnimationFrame(frame)}
+  else{pAt=performance.now();paused=true;cancelAnimationFrame(raf);setT('pause','▶')}
+}
+const $=id=>document.getElementById(id),setT=(id,v)=>$(id).textContent=v;
+const dots=$('dots');
+dots.innerHTML=S.map((s,i)=>`<button data-i="${i}" aria-label="${i+1}단계: ${s.cap}"><i>${i+1}</i><small>${s.cap}</small></button>`).join('');
+$('learn').innerHTML=LEARN.map(l=>`<li>${l[0]}</li>`).join('');
+function setCard(c,lines,bad){c.g.setAttribute('opacity',lines?1:0);if(lines){c.ts.forEach((t,i)=>t.textContent=lines[i]||'');c.r.setAttribute('stroke',bad?'var(--red)':'var(--ink)');c.r.setAttribute('fill',bad?'var(--redS)':'var(--card)')}}
+
+function go(i){
+  cur=Math.max(0,Math.min(S.length-1,i));const s=S[cur];
+  setT('sNo',`단계 ${cur+1} / ${S.length}`);setT('sTag',s.tag);setT('sTitle',s.t);$('sBody').innerHTML=s.b;$('sIns').innerHTML=s.i;
+  setT('trc',`${S.length}단계 중 ${cur+1}단계`);
+  s.c.forEach((v,j)=>{const c=$('c'+j);c.querySelector('b').textContent=v;c.classList.toggle('warn',s.w===j);c.classList.toggle('good',s.good===j)});
+  for(const k in N)G[k].setAttribute('opacity',s.show.includes(k)?1:0);
+  for(const [a,b] of LINKS)linkEl[a+b].setAttribute('opacity',s.show.includes(a)&&s.show.includes(b)?1:0);
+  setCard(rowC,s.row,s.rowBad);setCard(redC,s.rc);
+  lockG.setAttribute('opacity',s.lock?1:0);benchG.setAttribute('opacity',s.bench?1:0);
+  DR.fit(svg,s.bench?[[0,0,800,480]]:s.show.map(k=>DR.box(N[k])).concat(s.row?[[470,392,680,454]]:[],s.rc?[[662,190,794,252]]:[]));
+  [...dots.children].forEach((b,j)=>{b.className=j===cur?'on':j<cur?'done':'';b.toggleAttribute('aria-current',j===cur)});
+  [...$('learn').children].forEach((li,j)=>li.classList.toggle('ok',cur>=LEARN[j][1]));
+  $('prev').disabled=cur===0;AB.save(LID,cur,S.length);
+  setT('nextLbl',cur<S.length-1?'다음: '+S[cur+1].cap:'레슨 완료 · 메인으로');
+  replay();
+}
+dots.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>{if(cur===S.length-1)location.href='index.html';else go(cur+1)};$('replay').onclick=replay;$('pause').onclick=pause;
+const q=$('q');
+q.addEventListener('keydown',e=>{if(e.key==='Enter'){const v=q.value.trim().toLowerCase();const i=S.findIndex(s=>(s.t+s.b+s.cap+s.tag).toLowerCase().includes(v));if(v&&i>=0){go(i);q.blur()}}});
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();q.focus();return}
+  if(e.target.closest('input'))return;
+  if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1);
+  else if(e.key==='r'||e.key==='R')replay();else if(e.key===' '){e.preventDefault();pause()}
+});
+go(AB.status(LID)==='done'?0:Math.min(AB.savedStep(LID),S.length-1));
+}
+</script>
+</body>
+</html>

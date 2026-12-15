@@ -1,0 +1,176 @@
+/* 알고 보면 · 공용 목차, 진행 상황, 상단 바와 사이드바 */
+(function () {
+  const CURR = [
+    { no: '01', name: '기초', color: '#6f9c91', desc: '요청 하나가 브라우저를 떠나 돌아오기까지의 큰 그림.', lessons: [
+      { id: 'http-flow', name: '요청의 흐름 (HTTP)', href: 'http-flow.html', steps: 8, min: 12, level: '입문' },
+      { id: 'rest-status', name: 'REST API와 상태 코드', href: 'rest-status.html', steps: 8, min: 12, level: '입문' },
+      { id: 'browser-render', name: '브라우저가 화면을 그리기까지', href: 'browser-render.html', steps: 8, min: 12, level: '입문' } ] },
+    { no: '02', name: '인증과 보안', color: '#5f7fa6', desc: '로그인 버튼 뒤에서 서버가 나를 기억하고 지키는 방법.', lessons: [
+      { id: 'session-cookie', name: '세션과 쿠키', href: 'session-cookie.html', steps: 10, min: 12, level: '입문' },
+      { id: 'jwt', name: 'JWT', href: 'jwt.html', steps: 10, min: 12, level: '입문' },
+      { id: 'oauth', name: 'OAuth 소셜 로그인', href: 'oauth.html', steps: 10, min: 13, level: '입문~중급' },
+      { id: 'password-hash', name: '비밀번호 저장 (Hash·Salt)', href: 'password-hash.html', steps: 8, min: 12, level: '입문' },
+      { id: 'cors', name: 'CORS', href: 'cors.html', steps: 8, min: 11, level: '입문' } ] },
+    { no: '03', name: '동시성', color: '#c4785f', desc: '요청이 한꺼번에 몰려도 숫자가 틀리지 않게 지키는 법.', lessons: [
+      { id: 'seonchaksun', name: '선착순과 Lost Update', href: 'seonchaksun.html', steps: 8, min: 12, level: '입문' },
+      { id: 'atomic-mvcc', name: 'Atomic Update와 MVCC', href: 'atomic-mvcc.html', steps: 8, min: 13, level: '입문~중급' },
+      { id: 'locks', name: '비관적 락 대 낙관적 락', href: 'locks.html', steps: 8, min: 14, level: '중급' },
+      { id: 'redis-lua', name: 'Redis Lua와 보상 처리', href: 'redis-lua.html', steps: 8, min: 13, level: '중급' },
+      { id: 'dedupe', name: '중복 요청 막기와 전략 비교', href: 'dedupe.html', steps: 8, min: 13, level: '입문~중급' } ] },
+    { no: '04', name: '데이터베이스', color: '#b38f45', desc: '빠른 조회와 안전한 쓰기 뒤에 숨은 DB의 동작.', lessons: [
+      { id: 'index', name: '인덱스', href: 'index-lesson.html', steps: 8, min: 13, level: '입문~중급' },
+      { id: 'isolation', name: '트랜잭션과 격리 수준', href: 'isolation.html', steps: 8, min: 14, level: '중급' },
+      { id: 'n-plus-one', name: 'N+1 문제', href: 'n-plus-one.html', steps: 8, min: 11, level: '입문~중급' },
+      { id: 'conn-pool', name: '커넥션 풀', href: 'conn-pool.html', steps: 8, min: 12, level: '중급' } ] },
+    { no: '05', name: '캐시와 성능', color: '#8a6f9e', desc: '두 번째 요청이 빠른 이유와 성능을 재는 방법.', lessons: [
+      { id: 'cache-aside', name: 'Cache-aside 캐시', href: 'cache-aside.html', steps: 8, min: 12, level: '입문' },
+      { id: 'redis', name: 'Redis 활용', href: 'redis.html', steps: 8, min: 12, level: '입문~중급' },
+      { id: 'k6', name: '부하 테스트 (k6)', href: 'k6.html', steps: 8, min: 12, level: '입문~중급' },
+      { id: 'monitoring', name: '모니터링 (Prometheus·Grafana)', href: 'monitoring.html', steps: 8, min: 13, level: '입문~중급' } ] },
+    { no: '06', name: '배포와 운영', color: '#5d8a8a', desc: 'git push 이후 코드가 사용자에게 닿기까지.', lessons: [
+      { id: 'docker', name: 'Docker', href: 'docker.html', steps: 8, min: 12, level: '입문' },
+      { id: 'cicd', name: 'CI/CD', href: 'cicd.html', steps: 8, min: 12, level: '입문' },
+      { id: 'zero-downtime', name: '무중단 배포', href: 'zero-downtime.html', steps: 8, min: 13, level: '중급' } ] }
+  ];
+
+  const KEY = 'ab.progress', LAST = 'ab.last', OPEN = 'ab.open';
+  const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+  const set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+  const AB = {
+    CURR,
+    all() { return CURR.flatMap(s => s.lessons.map(l => Object.assign({ sec: s }, l))); },
+    find(id) { return AB.all().find(l => l.id === id); },
+    progress() { return get(KEY, {}); },
+    last() { return get(LAST, null); },
+    save(id, step, total) {
+      const p = AB.progress(), cur = p[id] || { s: 0, d: false };
+      cur.s = step; cur.t = total; cur.at = Date.now();
+      if (step >= total - 1) cur.d = true;
+      p[id] = cur; set(KEY, p); set(LAST, id);
+      AB.refresh();
+    },
+    savedStep(id) { const v = AB.progress()[id]; return v ? v.s : 0; },
+    status(id) { const v = AB.progress()[id]; return !v ? 'none' : v.d ? 'done' : 'doing'; },
+    secDone(s) { return s.lessons.filter(l => AB.status(l.id) === 'done').length; },
+    doneCount() { return AB.all().filter(l => AB.status(l.id) === 'done').length; }
+  };
+
+  const ICON = {
+    folder: c => `<svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true"><path d="M1 3a2 2 0 0 1 2-2h4.5l2 2H17a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2z" fill="${c}"/></svg>`,
+    doc: '<svg width="13" height="15" viewBox="0 0 14 16" aria-hidden="true"><path d="M2 1h7l4 4v9a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1z M9 1v4h4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
+    chev: '<svg class="ab-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    book: '<svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 3.5C4 2.5 6.5 2.5 9 4c2.5-1.5 5-1.5 7-.5V15c-2-1-4.5-1-7 .5-2.5-1.5-5-1.5-7-.5z M9 4v11.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+    flask: '<svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M7 2h4M7.5 2v5L3 15a1 1 0 0 0 .9 1.5h10.2A1 1 0 0 0 15 15l-4.5-8V2M5 11.5h8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+    plan: '<svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="2.5" width="14" height="13" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2 7h14M7 7v8.5M10 11h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    case: '<svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="5" width="14" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 5V3.5h5V5M2 9.5h14" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+    sheet: '<svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><rect x="3.5" y="2.5" width="11" height="13.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 6.5h5M6.5 9.5h5M6.5 12.5h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    search: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l4 4" stroke="currentColor" stroke-width="1.6"/></svg>',
+    moon: '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M15 11A7 7 0 0 1 7 3a7 7 0 1 0 8 8z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
+    logo: '<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="6" width="17" height="17" rx="3" fill="#efe4c3" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="13" r="6.5" fill="var(--card)" stroke="currentColor" stroke-width="1.8"/><path d="M21.6 17.6l4 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M14.5 13h5M17 10.5v5" stroke="var(--acc)" stroke-width="1.6" stroke-linecap="round"/></svg>'
+  };
+
+  let ctx = { page: 'home', id: null, filter: '' };
+
+  function tree() {
+    const f = ctx.filter.trim().toLowerCase(), p = AB.progress(), open = get(OPEN, null);
+    const curSec = ctx.id ? (AB.find(ctx.id) || {}).sec : AB.last() && (AB.find(AB.last()) || {}).sec;
+    return CURR.map(s => {
+      const ls = s.lessons.filter(l => !f || (l.name + ' ' + s.name).toLowerCase().includes(f));
+      if (!ls.length) return '';
+      const isOpen = f || (ctx.id && s === curSec) ? true : open && s.no in open ? open[s.no] : s === curSec;
+      return `<details class="ab-sec" data-no="${s.no}"${isOpen ? ' open' : ''}><summary>${ICON.chev}${ICON.folder(s.color)}<span>${s.no}. ${s.name}</span><small>${AB.secDone(s)}/${s.lessons.length}</small></summary><ul>` +
+        ls.map(l => {
+          const v = p[l.id], st = v ? (v.d ? '완료' : (v.s + 1) + '/' + v.t) : '';
+          const cur = l.id === ctx.id;
+          return l.href
+            ? `<li><a class="${cur ? 'cur ' : ''}${v && v.d ? 'done' : ''}" href="${l.href}"${cur ? ' aria-current="page"' : ''}>${ICON.doc}<span>${l.name}</span><em>${st}</em></a></li>`
+            : `<li><span class="soon">${ICON.doc}<span>${l.name}</span><em>준비 중</em></span></li>`;
+        }).join('') + '</ul></details>';
+    }).join('') || '<p class="ab-none">찾는 레슨이 없어요.</p>';
+  }
+
+  AB.refresh = function () {
+    const t = document.getElementById('ab-tree'); if (!t) return;
+    const sc = t.scrollTop; t.innerHTML = tree(); t.scrollTop = sc;
+    const n = document.getElementById('ab-done'); if (n) n.textContent = `${AB.doneCount()} / ${AB.all().length}`;
+  };
+  AB.filter = function (v) { ctx.filter = v || ''; AB.refresh(); };
+
+  AB.mount = function (opts) {
+    ctx = Object.assign(ctx, opts || {});
+    const hdr = document.getElementById('hdr'), side = document.getElementById('side');
+    if (hdr) hdr.innerHTML =
+      `<a class="ab-logo" href="index.html">${ICON.logo}<span>알고 <b>보면</b></span></a>
+      <nav class="ab-tabs" aria-label="주요 메뉴">
+        <a class="${ctx.page === 'home' || ctx.page === 'lesson' ? 'on' : ''}" href="index.html"${ctx.page === 'home' ? ' aria-current="page"' : ''}>${ICON.book}학습</a>
+        <a class="${ctx.page === 'blueprints' ? 'on' : ''}" href="blueprints.html"${ctx.page === 'blueprints' ? ' aria-current="page"' : ''}>${ICON.plan}설계도</a>
+        <a class="${ctx.page === 'cheatsheet' ? 'on' : ''}" href="cheatsheet.html"${ctx.page === 'cheatsheet' ? ' aria-current="page"' : ''}>${ICON.sheet}치트시트</a>
+        <span aria-disabled="true" title="준비 중">${ICON.flask}실험실</span>
+      </nav>
+      <div class="ab-tools">
+        <label class="ab-search">${ICON.search}<input id="q" placeholder="${ctx.page === 'lesson' ? '이 레슨의 단계 검색…' : '레슨과 개념 검색…'}" aria-label="검색"><kbd>Ctrl K</kbd></label>
+        <button class="ab-ib" id="themeBtn" aria-label="다크 모드 전환">${ICON.moon}</button>
+      </div>`;
+    if (side) {
+      side.innerHTML =
+        `<div class="ab-st"><span>${ICON.folder('var(--ink)')}코스</span><small>레슨 ${AB.all().length}개</small></div>
+        <div class="ab-tree" id="ab-tree"></div>
+        <a class="ab-foot" href="index.html#courses"><span>진행률</span><span><b class="mono" id="ab-done"></b> ›</span></a>`;
+      side.addEventListener('click', e => {
+        const sm = e.target.closest('summary'); if (!sm || ctx.filter) return;
+        const d = sm.parentElement;
+        setTimeout(() => { const o = get(OPEN, {}) || {}; o[d.dataset.no] = d.open; set(OPEN, o); }, 0);
+      });
+      AB.refresh();
+      const cur = side.querySelector('a.cur'); if (cur) cur.scrollIntoView({ block: 'center' });
+    }
+    const th = get('lt', null); if (th) document.documentElement.dataset.theme = th;
+    const tb = document.getElementById('themeBtn');
+    if (tb) tb.onclick = () => { const r = document.documentElement, d = r.dataset.theme === 'dark'; r.dataset.theme = d ? 'light' : 'dark'; set('lt', r.dataset.theme); };
+    if (ctx.page === 'blueprints' || ctx.page === 'cheatsheet') {
+      const q = document.getElementById('q');
+      if (q) q.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const v = q.value.trim().toLowerCase(); const l = v && AB.all().find(l => l.href && (l.name + ' ' + l.sec.name).toLowerCase().includes(v)); if (l) location.href = l.href; });
+    }
+    document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); const q = document.getElementById('q'); if (q) q.focus(); } });
+  };
+
+  const css = `
+.ab-hdr{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:272px 1fr auto;align-items:center;gap:16px;height:60px;padding:0 20px;background:var(--card);border-bottom:1px solid var(--line)}
+.ab-logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:19px;letter-spacing:-.02em;text-decoration:none;color:var(--ink)}
+.ab-logo b{color:var(--acc);font-weight:800}
+.ab-tabs{justify-self:center;display:flex;gap:6px}
+.ab-tabs a,.ab-tabs span{display:flex;align-items:center;gap:7px;height:40px;padding:0 16px;border-radius:6px;font-size:14px;text-decoration:none;color:var(--mute);white-space:nowrap}
+.ab-tabs a:not(.on):hover{background:var(--l);color:var(--ink)}
+.ab-tabs a.on{background:var(--l);color:var(--ink);font-weight:700;box-shadow:inset 0 -2px 0 var(--acc)}
+.ab-tabs span{opacity:.65;cursor:default}
+.ab-tools{display:flex;gap:10px;align-items:center}
+.ab-search{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);width:270px;color:var(--mute)}
+.ab-search input{border:0;background:none;outline:none;flex:1;font:inherit;font-size:14px;color:var(--ink)}
+.ab-search kbd{flex:none;font-size:11px;border:1px solid var(--line);border-radius:4px;padding:0 5px;font-family:inherit}
+.ab-ib{width:40px;height:40px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.ab-layout{display:grid;grid-template-columns:272px minmax(0,1fr);min-height:calc(100vh - 60px)}
+.ab-side{position:sticky;top:60px;height:calc(100vh - 60px);display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--card)}
+.ab-st{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 10px;font-weight:800;font-size:16px}
+.ab-st span{display:flex;align-items:center;gap:10px}.ab-st small{font-size:12px;color:var(--mute);font-weight:500}
+.ab-tree{flex:1;overflow-y:auto;padding:0 10px 14px}
+.ab-sec summary{list-style:none;display:flex;align-items:center;gap:8px;padding:8px 8px;border-radius:6px;cursor:pointer;font-weight:700;font-size:14px;min-height:40px}
+.ab-sec summary::-webkit-details-marker{display:none}
+.ab-sec summary:hover{background:var(--l)}
+.ab-sec summary span{flex:1}.ab-sec summary small{font:500 12px "JetBrains Mono",monospace;color:var(--mute)}
+.ab-chev{color:var(--mute);transition:transform .15s;flex:none}.ab-sec[open] .ab-chev{transform:rotate(90deg)}
+.ab-sec ul{list-style:none;margin:2px 0 8px 22px;padding:0 0 0 6px;border-left:1px solid var(--line)}
+.ab-sec li>a,.ab-sec li>span{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:5px;font-size:14px;line-height:1.4;color:var(--ink);text-decoration:none;min-height:34px}
+.ab-sec li>a:hover{background:var(--l)}
+.ab-sec li>a.cur{background:var(--l);font-weight:700;box-shadow:inset 3px 0 0 var(--acc)}
+.ab-sec li>a svg{color:var(--acc);flex:none}.ab-sec li>span.soon{color:var(--mute);opacity:.75}.ab-sec li>span svg{flex:none}
+.ab-sec li span{flex:1}.ab-sec em{font-style:normal;font-size:11px;font-weight:600;color:var(--mute);white-space:nowrap}.ab-sec a.done em{color:var(--acc)}
+.ab-none{color:var(--mute);font-size:14px;padding:12px 8px}
+.ab-foot{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-top:1px solid var(--line);font-weight:700;font-size:14px;text-decoration:none;color:var(--ink)}
+.ab-foot:hover{background:var(--l)}.ab-foot .mono{font-family:"JetBrains Mono",monospace}
+.ab-body{min-width:0}
+@media(max-width:1100px){.ab-hdr{grid-template-columns:auto 1fr auto}.ab-tabs span{display:none}}
+@media(max-width:900px){.ab-layout{grid-template-columns:minmax(0,1fr)}.ab-side{display:none}.ab-search{display:none}}`;
+  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  window.AB = AB;
+})();

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>치트시트 · 알고 보면</title>
+<meta name="claude:search" content="알고 보면 강의의 섹션별 한 장 요약 치트시트. 기초, 인증과 보안, 동시성, 데이터베이스, 캐시와 성능, 배포와 운영마다 핵심 개념, 흐름 한눈에, 자주 하는 실수, 면접 꼬리질문, 관련 레슨을 한 페이지에 정리했다. 개발 개념 요약표, 복습 노트.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef1ed;--card:#fafbf9;--ink:#2f3833;--mute:#6f7a74;--line:#d3dad4;--l:#e3e9e4;--p:#e6edf2;--pB:#4f7290;--acc:#6f9c91;--accD:#4f7a70;--accI:#fff;--red:#c4654f;--redS:#f5e4de;--soft:0 1px 2px rgba(40,50,45,.05),0 4px 14px rgba(40,50,45,.05)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#181d1b;--card:#1f2523;--ink:#dce3de;--mute:#93a09a;--line:#323b37;--l:#252c29;--p:#232d35;--pB:#9db8cf;--acc:#7faea3;--accD:#9fc9be;--accI:#141917;--red:#d98a76;--redS:#3a2723;--soft:none}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.7 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;overflow-x:clip}
+h1,h2,h3,p{margin:0}a{color:inherit}
+code{font:500 .9em "JetBrains Mono",monospace;background:var(--l);border-radius:4px;padding:1px 5px}
+:focus-visible{outline:2px solid var(--pB);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+.wrap{max-width:1500px;margin:0 auto;padding:26px 28px 48px}
+.ey{font-size:13px;color:var(--mute);font-weight:600}
+h1{font-size:clamp(30px,2.6vw,40px);font-weight:800;letter-spacing:-.03em;line-height:1.2;margin:6px 0 10px}
+.lead{color:var(--mute);max-width:720px}
+.idx{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:22px 0 28px}
+@media(max-width:1200px){.idx{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.idx a{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);text-decoration:none}
+.idx a:hover{border-color:var(--ink)}
+.idx small{display:flex;align-items:center;gap:6px;font:600 12px "JetBrains Mono",monospace;color:var(--mute)}
+.idx b{font-size:15.5px}
+.sheet{background:var(--card);border:1.5px solid var(--line);border-radius:10px;box-shadow:var(--soft);padding:26px 28px;margin-bottom:22px}
+.sh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.sh h2{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.sh p{flex:1 1 100%;color:var(--mute);font-size:15px}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px;margin-top:18px}
+@media(max-width:1000px){.cols{grid-template-columns:minmax(0,1fr)}}
+h3{font-size:14px;font-weight:800;margin:0 0 10px;display:flex;align-items:center;gap:7px}
+h3 i{width:8px;height:8px;border-radius:2px;background:var(--acc)}
+dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);border-top:1px solid var(--l)}
+dt{font-weight:700;font-size:14px;padding:9px 16px 9px 0;border-bottom:1px solid var(--l);white-space:nowrap}
+dd{margin:0;font-size:14px;color:var(--mute);padding:9px 0;border-bottom:1px solid var(--l)}
+dt.grp{grid-column:1/-1;font:700 12px "JetBrains Mono",monospace;color:var(--accD);padding:16px 0 6px;white-space:normal}
+dl dt.grp:first-child{padding-top:8px}
+.fn{font-size:12.5px;font-weight:700;color:var(--mute);margin:0 0 6px}
+.flow{display:flex;flex-wrap:wrap;gap:6px 4px;align-items:center;margin-bottom:16px}
+.flow span{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg)}
+.flow span b{font:700 11px "JetBrains Mono",monospace;color:var(--accD);margin-right:5px}
+.flow em{font-style:normal;color:var(--mute);font-size:12px}
+ul.mis{list-style:none;margin:0 0 20px;padding:0}
+ul.mis li{display:flex;gap:9px;font-size:14px;padding:5px 0}
+ul.mis li::before{content:"✕";flex:none;width:18px;height:18px;border-radius:50%;background:var(--redS);color:var(--red);font-size:10px;font-weight:800;display:grid;place-items:center;margin-top:2px}
+details{border:1.5px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:8px;background:var(--bg)}
+summary{cursor:pointer;font-weight:700;font-size:14px;list-style:none;display:flex;gap:8px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"Q";flex:none;font:700 12px "JetBrains Mono",monospace;color:var(--accD);margin-top:2px}
+details p{font-size:13.5px;color:var(--mute);margin-top:6px;padding-left:18px}
+.lks{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.lks a,.lks span{font-size:12.5px;font-weight:700;padding:3px 11px;border-radius:999px;border:1.5px solid var(--ink);text-decoration:none;background:var(--card)}
+.lks a:hover{background:var(--l)}
+.lks span{border-color:var(--line);color:var(--mute);font-weight:600}
+</style>
+</head>
+<body>
+<header id="hdr" class="ab-hdr"></header>
+<main class="wrap">
+  <p class="ey">치트시트</p>
+  <h1>섹션 하나를 한 장으로</h1>
+  <p class="lead">레슨을 다 본 뒤 복습할 때, 면접 전에 빠르게 훑을 때 쓰는 요약이에요. 핵심 개념, 흐름, 자주 하는 실수, 꼬리질문을 섹션마다 한 장에 담았어요.</p>
+  <nav class="idx" id="idx" aria-label="섹션 바로가기"></nav>
+  <div id="sheets"></div>
+</main>
+<script src="curriculum.js"></script>
+<script>
+{
+AB.mount({page:'cheatsheet'});
+const SH={
+'01':{sum:'주소를 입력한 뒤 화면이 뜨기까지: 이름 찾기 → 연결 → 요청과 응답 → 화면 그리기. 그리고 요청을 주고받는 약속인 REST와 상태 코드.',
+ terms:[['#','요청의 흐름 (HTTP)'],
+  ['DNS','도메인 이름을 IP 주소로 바꿔 주는 인터넷의 전화번호부. 답은 TTL 동안 캐시돼서 두 번째 방문부터는 거의 생략돼요.'],
+  ['TCP','순서와 도착을 보장하는 연결. 3-way handshake로 시작하고, 왕복이 드는 만큼 서버가 멀수록 오래 걸려요.'],
+  ['TLS','HTTPS의 암호화 계층. 인증서로 상대가 진짜인지 확인한 뒤 키를 정해요. 인증서가 만료되거나 이름이 다르면 경고 화면이 떠요.'],
+  ['연결 재사용','keep-alive로 TCP·TLS 연결을 다시 써서 처음 한 번의 준비 비용을 아껴요.'],
+  ['#','REST API와 상태 코드'],
+  ['자원과 URL','URL은 동사가 아니라 자원의 이름. <code>/getOrder?id=7</code>보다 <code>GET /orders/7</code>.'],
+  ['HTTP 메서드','<code>GET</code> 조회, <code>POST</code> 생성, <code>PUT</code> 전체 교체, <code>PATCH</code> 일부 수정, <code>DELETE</code> 삭제.'],
+  ['멱등성','여러 번 보내도 서버 상태가 같은 성질(응답이 같다는 뜻은 아님). GET·PUT·DELETE는 멱등, POST는 아니에요.'],
+  ['4xx · 5xx','4xx는 요청을 고쳐야 하는 문제, 5xx는 서버 쪽 문제. 503·504는 잠시 뒤 재시도할 만해요(멱등한 요청만).'],
+  ['#','브라우저가 화면을 그리기까지'],
+  ['DOM · CSSOM','HTML은 DOM(무엇이 있는지), CSS는 CSSOM(어떻게 보이는지)으로. CSS가 늦으면 하얀 화면이 길어져요.'],
+  ['defer · async','일반 <code>&lt;script&gt;</code>는 HTML 해석을 멈춰요. <code>defer</code>는 해석이 끝난 뒤 순서대로, <code>async</code>는 받는 즉시 실행.'],
+  ['레이아웃 · 페인트 · 합성','위치와 크기 계산 → 픽셀 칠하기 → 레이어 합치기. <code>transform</code>·<code>opacity</code>는 합성만 다시 해서 부드러워요.'],
+  ['리플로우','크기·위치가 바뀌면 레이아웃부터 다시 계산해요. DOM 읽기는 모아서, 쓰기는 모아서.']],
+ flow:[['요청',['주소 입력','DNS로 IP 찾기','TCP 연결','TLS 핸드셰이크','HTTP 요청','서버 처리','응답']],
+  ['렌더링',['HTML 받기','DOM','CSSOM','렌더 트리','레이아웃','페인트','합성']]],
+ mis:['401과 403을 섞어 쓰기 (401은 누구인지 모름, 403은 알지만 권한 없음)','실패한 POST를 그냥 재시도해서 주문이 두 번 생김','상태를 바꾸는 일에 GET 쓰기 (캐시·미리 가져오기로 실행될 수 있어요)','모든 오류를 200으로 감싸서 보내기','<code>&lt;head&gt;</code>에 큰 스크립트를 defer 없이 넣기','반복문 안에서 크기 읽기와 스타일 쓰기를 번갈아 해서 리플로우 반복'],
+ qa:[['HTTPS면 주소창의 URL도 숨겨질까?','도메인 이름은 연결 과정에서 드러날 수 있지만, 경로와 쿼리, 본문은 암호화돼요.'],['DELETE는 멱등인데 두 번째 요청은 왜 404일까?','멱등성은 응답이 아니라 서버 상태가 같다는 뜻이에요. 두 번 지워도 "없는 상태"는 같아요.'],['느린 페이지는 어디부터 볼까?','대부분 서버 처리, 특히 DB 조회예요. 단계별 시간을 나눠 재 보면 어디인지 보여요.'],['transform 애니메이션이 left·top보다 부드러운 이유는?','레이아웃과 페인트를 건너뛰고 합성 단계만 다시 하기 때문이에요.']]},
+'02':{sum:'누구인지 확인(인증)하고, 무엇을 할 수 있는지 판단(인가)하고, 비밀번호를 털려도 지키고, 브라우저가 다른 출처 요청을 어떻게 검사하는지까지.',
+ terms:[['#','세션 · JWT · OAuth'],
+  ['인증과 인가','인증은 "누구냐", 인가는 "이걸 해도 되냐". 인증이 먼저, 인가는 그다음이에요.'],
+  ['세션','서버가 로그인 상태를 기억하고, 브라우저는 세션 ID가 든 쿠키만 들고 다녀요.'],
+  ['쿠키 옵션','<code>HttpOnly</code> 스크립트 접근 차단, <code>Secure</code> HTTPS로만, <code>SameSite</code> 다른 사이트 요청에 안 보냄.'],
+  ['JWT','서명된 토큰. 서버는 기억하지 않고 서명·만료·발급자·대상을 검증해서 판단해요.'],
+  ['Refresh Token','짧게 쓰는 Access Token을 다시 받기 위한 수명이 긴 토큰.'],
+  ['OAuth 2.0','비밀번호 대신 인가 코드를 받아 서버끼리 토큰으로 바꾸고, 필요한 권한만 빌려 써요.'],
+  ['#','비밀번호 저장 (Hash·Salt)'],
+  ['해시','되돌릴 수 없는 지문. 서버는 비밀번호를 몰라도 같은지만 확인할 수 있어요. 암호화는 복호화가 되니 안 돼요.'],
+  ['레인보우 테이블','흔한 비밀번호의 해시를 미리 계산해 둔 표. "되돌릴 수 없다"와 "추측할 수 없다"는 달라요.'],
+  ['솔트','사용자마다 다른 무작위 값을 섞어 같은 비밀번호도 다른 해시가 되게. 비밀이 아니라 함께 저장해도 돼요.'],
+  ['bcrypt','일부러 느린 해시. 솔트를 결과 문자열에 함께 담아 줘요. 검증은 <code>matches()</code>에 맡기고 직접 구현하지 않아요.'],
+  ['#','CORS'],
+  ['출처(origin)','스킴 + 호스트 + 포트. <code>localhost:3000</code>과 <code>localhost:8080</code>도 다른 출처예요.'],
+  ['같은 출처 정책','브라우저가 다른 출처 응답을 스크립트에 넘기지 않는 기본 규칙. CORS는 서버가 허락한 경우만 풀어 줘요.'],
+  ['Allow-Origin','<code>Access-Control-Allow-Origin</code>. 허락은 서버가, 검사는 브라우저가 해요.'],
+  ['Preflight','메서드·헤더가 특별하면 먼저 <code>OPTIONS</code>로 물어봐요. 허락이 빠지면 진짜 요청은 출발하지 않아요.'],
+  ['Allow-Credentials','쿠키까지 보내려면 <code>true</code>와 정확한 출처가 필요해요. <code>*</code>와 함께 쓸 수 없어요.']],
+ flow:[['세션 로그인',['로그인 요청','bcrypt로 비교','세션 생성','Set-Cookie','요청마다 쿠키 첨부','서버가 세션 조회']],
+  ['비밀번호 저장',['가입','솔트 생성','느린 해시','해시+솔트 저장']],
+  ['CORS',['다른 출처로 요청','(필요하면) OPTIONS','서버의 허락 헤더','브라우저가 검사','스크립트에 응답 전달']]],
+ mis:['JWT payload에 민감 정보 넣기 (누구나 디코딩해서 읽을 수 있어요)','디코딩만 하고 서명·만료·대상 검증을 건너뛰기','이메일이 같다고 소셜 계정을 자동으로 합치기','비밀번호를 복호화 가능한 암호화나 SHA-256 한 번으로 저장','CORS 오류를 없애려고 모든 출처(<code>*</code>)에 허락','CORS가 서버를 지켜 준다고 믿기 (curl·Postman은 그냥 통과해요)'],
+ qa:[['세션과 JWT 중 무엇을 고를까?','서버가 적고 즉시 로그아웃이 중요하면 세션, 여러 서비스가 로그인을 나눠 쓰면 JWT가 잘 맞아요. 둘을 섞어 쓰기도 해요.'],['OAuth에서 state는 왜 필요할까?','돌아온 콜백이 내가 시작한 요청의 응답인지 확인해서, 남이 끼워 넣은 요청(CSRF)을 막아요.'],['솔트는 숨겨야 할까?','아니요. 목적은 미리 계산한 표를 무력화하는 것이라 해시 옆에 그대로 저장해도 돼요.'],['CORS 오류인데 서버 로그엔 요청이 찍혀 있다면?','정상이에요. 서버는 응답했고, 브라우저가 허락 헤더가 없어서 스크립트에 넘기지 않은 거예요.']]},
+'03':{sum:'여러 요청이 같은 데이터를 동시에 바꿀 때, 숫자가 틀어지지 않게 지키는 방법.',
+ terms:[['#','선착순과 Lost Update'],['Lost Update','둘이 같은 값을 읽고 각자 저장해서 한쪽 변경이 사라지는 현상.'],['#','Atomic Update와 MVCC'],['Atomic Update','조건과 변경을 SQL 한 문장으로. <code>UPDATE … WHERE count &lt; cap</code>'],['MVCC','트랜잭션마다 스냅샷을 보여 주는 방식. 일반 SELECT는 옛 값을 볼 수 있어요.'],['#','비관적 락 대 낙관적 락'],['비관적 락','<code>SELECT … FOR UPDATE</code>로 먼저 잠그고 한 명씩 처리해요.'],['낙관적 락','<code>version</code> 열로 충돌을 감지하고, 겹치면 다시 시도해요.'],['#','Redis Lua와 보상 처리'],['Redis Lua','확인과 변경을 스크립트 하나로 한 번에. 실행 중엔 다른 명령이 끼어들지 않아요.'],['#','중복 요청 막기'],['UNIQUE 제약','중복 요청의 마지막 방어선. 애플리케이션 검사가 뚫려도 DB가 막아요.']],
+ flow:['충돌이 드물다 → 낙관적 락','한 행에 몰린다 → Atomic 또는 비관적 락','트래픽이 매우 크다 → Redis 원자 연산 + 보상 처리'],
+ mis:['애플리케이션에서 읽고 계산해서 저장하기','낙관적 락에 재시도 횟수 제한 없음','락을 잡은 채로 외부 API 호출','exists 확인만으로 중복을 막았다고 믿기'],
+ qa:[['UPDATE가 0행이면 다시 SELECT해서 이유를 확인해도 될까?','REPEATABLE READ에서는 스냅샷 때문에 옛 값이 보일 수 있어요. 최신 값이 필요하면 Locking Read로 읽어요.'],['데드락은 어떻게 줄일까?','여러 행을 잠글 땐 항상 같은 순서로 잠그고, 트랜잭션을 짧게 유지해요.']]},
+'04':{sum:'빠르게 찾고(인덱스), 안전하게 바꾸는(트랜잭션) DB의 기본기.',
+ terms:[['#','인덱스'],['B-Tree 인덱스','정렬된 트리로 찾을 범위를 빠르게 좁혀요. 대부분의 DB 기본 인덱스.'],['복합 인덱스','왼쪽 열부터 순서대로 쓰여요. 선두 열이 조건에 없으면 잘 못 써요.'],['커버링 인덱스','쿼리에 필요한 열이 모두 인덱스에 있어 테이블을 읽지 않아도 돼요.'],['#','트랜잭션과 격리 수준'],['ACID','원자성·일관성·격리성·지속성. 트랜잭션이 지켜 주는 네 가지 약속.'],['격리 수준','READ COMMITTED → REPEATABLE READ → SERIALIZABLE. 높을수록 이상 현상은 줄고 동시성은 낮아져요.'],['#','N+1 문제'],['N+1 문제','목록 1번 + 항목마다 1번씩 조회. 조인이나 묶음 조회로 해결해요.'],['#','커넥션 풀'],['커넥션 풀','DB 연결을 미리 만들어 두고 재사용해요. 크다고 무조건 좋지 않아요.']],
+ flow:['EXPLAIN으로 실행 계획 보기','풀 스캔인지 확인','조건·정렬 순서에 맞는 인덱스','다시 측정'],
+ mis:['열마다 인덱스를 따로 만들기','인덱스 열에 함수 씌우기 (<code>WHERE DATE(created_at)=…</code>)','쓰기가 많은 테이블에 인덱스 남발','커넥션 풀을 무작정 크게 잡기'],
+ qa:[['(a, b) 인덱스로 WHERE b = ? 를 빠르게 찾을 수 있을까?','대부분 어려워요. 선두 열 a가 조건에 없으면 인덱스의 정렬 순서를 활용하지 못해요.'],['격리 수준을 무조건 높이면 안전하지 않을까?','이상 현상은 줄지만 락과 대기가 늘어 처리량이 떨어져요. 필요한 곳에만 높여요.']]},
+'05':{sum:'같은 일을 두 번 하지 않고(캐시·Redis), 얼마나 버티는지 숫자로 재고(k6), 운영 중에 계속 지켜보는(모니터링) 방법.',
+ terms:[['#','Cache-aside 캐시'],
+  ['Cache-aside','캐시를 먼저 보고, 없으면(미스) DB에서 읽어 캐시에 넣어요. 적중률 90%면 DB 요청은 10분의 1.'],
+  ['TTL','캐시의 유통기한. 길면 빠르지만 오래된 값을 보여줄 위험이 커져요.'],
+  ['캐시 무효화','값을 고친 다음 캐시 키를 지워요. 캐시를 직접 덮어쓰면 동시 요청에서 순서가 꼬일 수 있어요.'],
+  ['캐시 스탬피드','만료 순간 요청이 한꺼번에 DB로 몰리는 현상. 락이나 미리 갱신으로 완화해요.'],
+  ['#','Redis 활용'],
+  ['자료구조','String, Hash, List, Set, Sorted Set. 메모리 키-값 저장소라 빠르지만 DB를 대신하진 않아요.'],
+  ['랭킹 · 요청 제한','Sorted Set(<code>ZADD</code>·<code>ZREVRANGE</code>)은 점수 순 정렬 유지, <code>INCR</code>+<code>EXPIRE</code>는 요청 수 카운터.'],
+  ['분산 락','<code>SET key val NX PX 3000</code>. 만료 시간을 꼭 줘서 주인이 죽어도 영원히 잠기지 않게.'],
+  ['#','부하 테스트 (k6)'],
+  ['VU','가상 사용자. 시나리오 스크립트대로 동시에 요청을 보내요.'],
+  ['처리량 · p95 · 실패율','초당 요청 수, 느린 쪽 5%의 경계, 실패 비율. 평균보다 꼬리를 봐야 체감이 보여요.'],
+  ['check()','응답이 맞는지 함께 검사. 빠른데 틀린 결과는 의미가 없어요.'],
+  ['#','모니터링 (Prometheus·Grafana)'],
+  ['로그 · 메트릭 · 트레이스','메트릭으로 "이상하다"를 알아채고, 로그와 트레이스로 "왜"를 찾아요.'],
+  ['스크랩(pull)','서버는 <code>/actuator/prometheus</code>로 지금 숫자만 보여주고, Prometheus가 주기적으로 가져가 저장해요.'],
+  ['PromQL','저장된 숫자를 질문으로. 예: <code>rate(http_server_requests_seconds_count[1m])</code>'],
+  ['RED · 알림','Rate·Errors·Duration이 대시보드의 기본. 알림은 CPU 같은 원인보다 사용자가 겪는 증상에 걸어요.']],
+ flow:[['캐시',['요청','캐시 확인','미스면 DB 조회','캐시에 저장(TTL)','응답']],
+  ['성능 개선',['측정','병목 찾기','한 가지만 바꾸기','다시 측정','비교']],
+  ['모니터링',['지표 노출','Prometheus 스크랩','PromQL','Grafana 대시보드','알림']]],
+ mis:['측정 없이 캐시부터 붙이기','TTL 없이 영원히 캐시','값이 바뀔 때 캐시를 직접 고쳐 쓰기','운영 Redis에서 <code>KEYS *</code> 실행 (명령 하나가 모두를 멈춰요)','분산 락에 만료 시간 없음','정답 확인 없이 속도만 비교하기','평균 응답 시간만 보기'],
+ qa:[['캐시와 DB 값이 잠깐 다르면 어떻게 할까?','조금 늦어도 되는 데이터인지 먼저 정해요. 재고나 잔액처럼 안 되는 값은 캐시로 판단하지 않아요.'],['Redis에 맡기면 안 되는 데이터는?','잃으면 안 되는 데이터(주문, 결제)예요. 원본은 DB에 두고, Redis는 빠르고 잃어도 되는 일을 맡겨요.'],['p99가 튀는 이유는?','락 대기, GC, 재시도처럼 일부 요청만 겪는 지연 때문인 경우가 많아요.'],['Prometheus는 왜 pull 방식일까?','수집 대상과 주기를 한곳에서 관리하고, 가져오지 못하면 그 자체로 서버가 죽었다는 신호가 돼요.']]},
+'06':{sum:'실행 환경을 이미지로 묶고(Docker), push 한 번으로 검증과 배포를 자동화하고(CI/CD), 사용자가 모르게 새 버전으로 바꾸는(무중단 배포) 방법.',
+ terms:[['#','Docker'],
+  ['Dockerfile','실행 환경을 코드로 적은 설계도. 환경이 문서가 아니라 코드가 되면 누구나 똑같이 재현해요.'],
+  ['이미지 · 컨테이너','이미지는 설치가 끝난 상태의 스냅샷, 컨테이너는 그 이미지로 실행 중인 프로세스.'],
+  ['레이어 · 빌드 캐시','바뀐 줄부터 다시 빌드해요. 의존성 설치를 소스 복사보다 먼저 두면 빨라요.'],
+  ['레지스트리 · 태그','이미지를 올려 두는 저장소. 태그는 <code>latest</code> 말고 버전이나 커밋 해시로.'],
+  ['컨테이너 vs VM','VM은 OS까지 통째로 띄워 격리가 강하고, 컨테이너는 커널을 함께 써서 가볍고 빨라요.'],
+  ['#','CI/CD'],
+  ['CI','push마다 빌드와 테스트를 자동으로. 실패하면 거기서 멈춰요(빠른 실패).'],
+  ['CD','검증된 결과물을 스테이징, 운영 순서로 자동 배포해요.'],
+  ['이미지 한 번만','스테이징에서 검증한 바로 그 이미지를 운영에 보내요. 다시 빌드하지 않아요.'],
+  ['롤백','이전 이미지 태그로 되돌리기. 배포만큼 되돌리기도 쉬워야 해요.'],
+  ['#','무중단 배포'],
+  ['헬스 체크','"프로세스가 떴다"와 "요청 받을 준비가 됐다"는 달라요. 준비된 서버에만 트래픽을 보내요.'],
+  ['롤링','한 대씩 새 버전으로. 추가 서버가 필요 없지만 두 버전이 잠시 섞여요.'],
+  ['블루-그린','새 환경을 통째로 띄우고 한 번에 전환. 깔끔하지만 잠시 서버가 두 배.'],
+  ['확장 · 전환 · 정리','스키마는 새 열 추가 → 코드 전환 → 옛 열 삭제 순으로. 삭제는 항상 마지막에.'],
+  ['우아한 종료','종료 신호를 받으면 새 요청은 멈추고 하던 요청은 마저 끝낸 뒤 내려가요.']],
+ flow:[['Docker',['Dockerfile','build','push','pull','run']],
+  ['파이프라인',['git push','빌드·테스트','이미지 생성','스테이징','헬스 체크','운영 배포','모니터링','문제 시 롤백']],
+  ['스키마 변경',['새 열 추가','두 버전 모두 동작','코드 전환','옛 열 삭제']]],
+ mis:['헬스 체크 없이 트래픽 전환 → 배포 직후 502','DB 스키마 변경과 코드 배포를 호환 순서 없이 동시에','이미지에 비밀값 넣기','<code>latest</code> 태그로 배포해서 무엇이 나갔는지 모름','스테이징 통과 후 운영용 이미지를 다시 빌드','종료 신호를 무시하고 바로 꺼서 처리 중 요청이 끊김'],
+ qa:[['배포 직후 Nginx 502가 나면 어디부터 볼까?','새 앱이 포트를 열었는지, 헬스 체크를 통과했는지, upstream 주소가 맞는지부터 확인해요.'],['롤링과 블루-그린은 언제 쓸까?','자원이 빠듯하면 롤링, 두 버전이 섞이면 안 되거나 즉시 되돌려야 하면 블루-그린이에요.'],['컨테이너면 VM이 필요 없을까?','용도가 달라요. 강한 격리가 필요하면 VM, 가볍고 빠른 배포 단위가 필요하면 컨테이너. 보통 VM 위에서 컨테이너를 돌려요.'],['열 이름을 바꾸는데 왜 세 번에 나눠 배포할까?','롤링 중엔 옛 코드와 새 코드가 함께 돌아요. 두 버전 모두 동작하는 상태를 거쳐야 502나 오류 없이 넘어가요.']]}
+};
+const folder=c=>`<svg width="18" height="14" viewBox="0 0 20 16" aria-hidden="true"><path d="M1 3a2 2 0 0 1 2-2h4.5l2 2H17a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2z" fill="${c}"/></svg>`;
+document.getElementById('idx').innerHTML=AB.CURR.map(s=>`<a href="#sheet-${s.no}"><small>${folder(s.color)}${s.no}</small><b>${s.name}</b></a>`).join('');
+document.getElementById('sheets').innerHTML=AB.CURR.map(s=>{
+  const d=SH[s.no];
+  const one=a=>`<div class="flow">${a.map((x,i)=>`<span><b>${i+1}</b>${x}</span>`).join('<em>→</em>')}</div>`;
+  const fl=Array.isArray(d.flow[0])?d.flow.map(([n,a])=>`<p class="fn">${n}</p>${one(a)}`).join(''):one(d.flow);
+  const lk=s.lessons.map(l=>l.href?`<a href="${l.href}">▶ ${l.name}</a>`:`<span>${l.name} · 준비 중</span>`).join('');
+  return `<section class="sheet" id="sheet-${s.no}"><div class="sh">${folder(s.color).replace('18','26').replace('14','21')}<h2>${s.no}. ${s.name}</h2><p>${d.sum}</p></div>
+  <div class="cols"><div><h3><i></i>핵심 개념</h3><dl>${d.terms.map(([t,v])=>t==='#'?`<dt class="grp">${v}</dt>`:`<dt>${t}</dt><dd>${v}</dd>`).join('')}</dl></div>
+  <div><h3><i></i>흐름 한눈에</h3>${fl}<h3><i style="background:var(--red)"></i>자주 하는 실수</h3><ul class="mis">${d.mis.map(m=>`<li>${m}</li>`).join('')}</ul>
+  <h3><i style="background:var(--pB)"></i>꼬리질문</h3>${d.qa.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}
+  <div class="lks">${lk}</div></div></div></section>`;
+}).join('');
+}
+</script>
+</body>
+</html>

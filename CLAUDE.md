@@ -1,0 +1,87 @@
+# 알고 보면 — 프로젝트 안내 (Claude Code용)
+
+입문자와 현업 1~3년 차 개발자를 위한 **단계형 인터랙티브 개발 강의 사이트**.
+빌드 도구 없이 정적 HTML/JS로 동작한다. 로그인 없음, 진행률은 브라우저 `localStorage`에 저장.
+
+- 원래 배포처: claude.ai 아티팩트 (https://claude.ai/artifact/TTt1xcRYyCt2ZEe5cEf31Y)
+- 참고한 사이트(디자인·내용 복제 금지, "틀"만 참고): designed-to-scale.vercel.app, well-kept-secrets.vercel.app
+
+## 폴더 구조
+
+```
+site/                    배포되는 정적 사이트 (이 폴더만 올리면 됨)
+  index.html             메인 (질문 카드, 이어서 보기, 섹션 카드)
+  curriculum.js          window.AB: 커리큘럼 데이터, 진행률, 헤더·사이드바 마운트
+  draw.js                window.DR: 아이소메트릭 블록·연결선·자동 확대 그리기
+  <lesson>.html          레슨 24개 (대부분 생성됨 — 직접 고치지 말 것, 아래 참고)
+  jwt.html, session-cookie.html, oauth.html   손으로 만든 레슨 (생성기 대상 아님)
+  blueprints.html        설계도 목록
+  bp-shop.html           설계도 원본(쇼핑몰) — 다른 설계도의 템플릿 역할
+  bp-*.html              생성된 설계도 5개
+  cheatsheet.html        섹션별 치트시트
+content/lessons/         레슨 데이터: <id>.js (N 노드, S 단계, LEGEND/LEARN 등) + meta.json
+content/blueprints/      설계도 데이터: rush, board, chat, video, ticket
+tools/templates/         tpl_seq.html (순차 흐름 엔진), tpl_beat.html (동시 요청 엔진)
+tools/build_lessons.py   템플릿 + meta + 데이터 → site/<file>.html
+tools/build_blueprints.py  bp-shop.html을 틀로 삼아 → site/bp-*.html
+tools/tests/             Playwright 스크린샷 검사 (shots/ 폴더에 단계별 이미지)
+```
+
+## 작업 규칙
+
+- **생성된 파일은 직접 고치지 말고 원본을 고친 뒤 다시 빌드**한다.
+  - 레슨 내용 → `content/lessons/<id>.js`, 제목·설명·칩 이름 → `meta.json`
+  - 레슨 엔진·스타일 → `tools/templates/tpl_*.html` (jwt/session-cookie/oauth는 별도로 같은 수정을 반영)
+  - 설계도 → `content/blueprints/<key>.js`, 공통 틀 → `site/bp-shop.html`
+- 레슨 id `index`의 출력 파일은 `index-lesson.html` (meta의 `file`). 메인 `index.html`을 덮어쓰지 않게 주의.
+- 새 레슨을 추가하면 `site/curriculum.js`에 `href, steps, min, level`을 넣어야 사이드바에서 열린다.
+- 빌드 후 메인이 멀쩡한지: `grep -c "궁금했던" site/index.html` → 1
+
+```bash
+python3 tools/build_lessons.py              # 전체 레슨 (특정 레슨만: ... http-flow docker)
+python3 tools/build_blueprints.py           # 설계도 5개 (특정만: ... chat)
+python3 -m http.server 8765 -d site         # 로컬 확인 → http://localhost:8765
+python3 tools/tests/shoot_lessons.py http-flow.html   # pip install playwright && playwright install chromium
+python3 tools/tests/shoot_blueprints.py rush board
+```
+
+## 디자인 원칙 (사용자가 정한 것)
+
+- PC 사용자 우선. 차분하고 눈이 편한 톤: 세이지 배경, 틸 포인트 색. 다크 모드 지원.
+- 글꼴: Pretendard (본문), JetBrains Mono (코드·숫자).
+- 레이아웃: 3단(왼쪽 사이드바 트리·가운데 레슨·오른쪽 설명), 상단 탭 학습 / 설계도 / 치트시트 / 실험실(준비 중).
+- 등장인물 이름은 **성준**.
+- 강좌명은 한글·영어 혼용 가능.
+- **모든 그림은 같은 스타일**(지금 것도, 앞으로 만들 것도):
+  - 둥근 아이소메트릭 블록, 블록 윗면에 이름(굵게)과 부가 설명
+  - ±30° 꺾인 연결선 + 한쪽 화살표, DB는 원통 + 옆 알약 이름표
+  - 노드 kind: crowd, person, laptop, server, store, redis, db, eve / tone: blue, orange, amber, kakao, lav, green, coral, cream, red
+  - 아이콘: server, key, shield, chat, bolt, api, user, db, store, split, globe, image, queue, gear, chart, door
+- 가독성 원칙: 단계마다 필요한 노드만 보여주고(`show`) `DR.fit`이 자동 확대, 큰 글자, 진한 외곽선,
+  진행 표시에 단계 이름(`cap`), 핵심 상태는 그림 위 꼬리표(`note: ['노드', '텍스트']`).
+- 참고 사이트의 내용·문구를 그대로 복제하지 않는다. 기능은 같게, 내용은 독자적으로.
+
+## 레슨 데이터 형식 (seq 엔진)
+
+```js
+const N={ minji:{x,y,label:'성준',k:'person'}, web:{...,k:'laptop'}, app:{...,k:'server',tone:'blue',icon:'server',sub:'설명'} };
+const LINKS=[['minji','web'],['web','app']];
+const S=[{ t:'제목', tag:'태그', cap:'진행 표시 이름', b:'본문(HTML)', i:'핵심 박스(HTML)',
+  show:['minji','web','app'], flow:[[from,to,kind,'말풍선']], c:['칩1','칩2','칩3','칩4'], w:경고칩idx, good:좋음칩idx,
+  note:['app','상태 꼬리표'] }];
+const LEARN=[['배울 내용', 체크되는 단계 idx]];
+```
+- seq 토큰 kind: cred, cookie, q, bad, ok, jwt, code, token, wait
+- `N.web` 노드는 템플릿이 요구하므로 숨기더라도 정의해 둔다.
+- beat 엔진은 동시 요청(정원/성공/거절/실패/정합성 칩), `row`/`rc` 상태 카드, `lock`, `bench` 차트를 쓴다.
+
+## 콘텐츠 출처
+
+- 사용자의 선착순 프로젝트(동시성 전략 + k6 벤치마크)와 StackUp 프로젝트(github.com/sungjuun/StackUp)의 실험 결과.
+
+## 남은 아이디어
+
+1. ~~치트시트에 새 레슨 12개 반영~~ (완료: `SH` 데이터의 `['#','레슨명']`은 소제목, `flow`는 `[['이름',[...]], ...]`로 여러 개 가능)
+2. 실험실 탭: 선착순 전략을 골라 직접 요청을 보내 보는 체험형 페이지
+3. ~~설계도에도 단계별 자동 확대(DR.fit) 적용~~ (완료: `bp-shop.html`의 `fit()`이 실제 svg 가로세로 비율로 계산, 창 크기 바뀌면 다시 맞춤)
+4. 배포: `site/` 폴더를 Vercel·Netlify·GitHub Pages에 그대로 올리면 된다

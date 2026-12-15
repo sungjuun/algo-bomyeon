@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>온라인 쇼핑몰 · 설계도 · 알고 보면</title>
+<meta name="claude:search" content="온라인 쇼핑몰의 시스템 구조가 사용자 100명에서 1,000만 명까지 어떻게 자라는지 보여주는 인터랙티브 설계도. 슬라이더로 규모를 바꾸면 로드 밸런서, 캐시, 복제본, 큐, 서비스 분리 같은 부품이 다이어그램에 추가되고, 요청 흐름 애니메이션과 지표, 부품 설명, 관련 레슨 링크가 함께 바뀐다. 시스템 디자인 학습용 아키텍처 다이어그램.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef1ed;--card:#fafbf9;--ink:#2f3833;--mute:#6f7a74;--line:#d3dad4;--l:#e3e9e4;--p:#e6edf2;--pB:#4f7290;--acc:#6f9c91;--accD:#4f7a70;--accI:#fff;--grid:#cdd5ce;--red:#c4654f;--redS:#f5e4de;--soft:0 1px 2px rgba(40,50,45,.05),0 4px 14px rgba(40,50,45,.05)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#181d1b;--card:#1f2523;--ink:#dce3de;--mute:#93a09a;--line:#323b37;--l:#252c29;--p:#232d35;--pB:#9db8cf;--acc:#7faea3;--accD:#9fc9be;--accI:#141917;--grid:#303935;--red:#d98a76;--redS:#3a2723;--soft:none}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.7 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;overflow-x:clip}
+h1,h2,h3,p{margin:0}a{color:inherit}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--pB);outline-offset:2px}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:8px;box-shadow:var(--soft)}
+.mono{font-family:"JetBrains Mono",monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header id="hdr" class="ab-hdr"></header>
+
+<style>
+.bp{padding:16px 22px 24px;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(360px,1fr);gap:18px;max-width:1720px;margin:0 auto}
+.top{grid-column:1/-1;display:flex;align-items:flex-end;gap:16px 24px;flex-wrap:wrap}
+.back{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--mute);text-decoration:none}
+.back:hover{color:var(--ink)}
+.tt{display:flex;align-items:center;gap:12px;margin-top:6px}
+.tt i{width:42px;height:42px;border-radius:9px;border:1.5px solid var(--ink);background:#f7eab8;display:grid;place-items:center}
+.tt h1{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.top p{color:var(--mute);font-size:14.5px;max-width:420px;flex:1 1 260px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.tags span{font-size:12.5px;font-weight:600;padding:5px 12px;border-radius:999px;border:1.5px solid var(--ink);background:var(--card);box-shadow:1.5px 1.5px 0 var(--ink)}
+</style>
+<main class="bp">
+<div class="top">
+  <div>
+    <a class="back" href="blueprints.html">← 설계도</a>
+    <div class="tt"><i><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 4h2.5l2 10h9l2-7H6.5" fill="none" stroke="#2f3833" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="17.5" r="1.6" fill="#2f3833"/><circle cx="15.5" cy="17.5" r="1.6" fill="#2f3833"/></svg></i><h1>온라인 쇼핑몰</h1></div>
+  </div>
+  <p>상품을 보여주고, 장바구니에 담고, 결제까지. 동네 가게 규모에서 대형 쇼핑몰이 될 때까지 구조가 어떻게 자라는지 봅니다.</p>
+  <div class="tags"><span>읽기가 쓰기보다 훨씬 많아요</span><span>어느 순간 트래픽이 폭발해요</span><span>결제는 틀리면 안 돼요</span></div>
+</div>
+
+<style>
+.left{display:flex;flex-direction:column;gap:14px}
+.stage{position:relative;overflow:hidden;padding:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--card);border:1.5px solid var(--line);border-radius:6px;padding:5px 12px;min-width:96px;transition:border-color .3s,background .3s}
+.chip small{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--mute)}
+.chip b{font:700 15px "JetBrains Mono",monospace}
+.chip.up{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+svg#d{display:block;width:100%;height:clamp(360px,calc(100vh - 380px),660px);margin-top:4px}
+svg#d g.nd{cursor:pointer}
+svg#d g.nd:focus{outline:none}
+svg#d g.nd:focus-visible .sel,svg#d g.nd:hover .sel{opacity:.6}
+.lg{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;border:1.5px solid var(--ink);vertical-align:-1px;margin-right:5px}
+.legend em{font-style:normal}
+.ctl{display:flex;gap:6px}
+.ctl button{width:38px;height:38px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer}
+.note{font-size:11.5px;color:var(--mute)}
+.scale{display:flex;align-items:center;gap:16px;padding:14px 18px}
+.scale label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;white-space:nowrap}
+.rng{flex:1;position:relative;padding-bottom:22px}
+.rng input{width:100%;accent-color:var(--acc);height:28px;cursor:pointer}
+.ticks{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;font:600 12px "JetBrains Mono",monospace;color:var(--mute);padding:0 2px}
+.ticks span.on{color:var(--ink)}
+.arr{display:flex;gap:6px}
+.arr button{width:44px;height:44px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);font-size:17px;cursor:pointer}
+.arr button:disabled{opacity:.35;cursor:default}
+</style>
+<section class="left">
+  <div class="panel stage">
+    <div class="chips" id="chips"></div>
+    <svg id="d" viewBox="0 0 1040 600" role="img" aria-label="온라인 쇼핑몰 시스템 구조 다이어그램"></svg>
+    <div class="lg">
+      <div class="legend"><span><i style="background:#e8a36b"></i>요청</span><span><i style="background:#8fbf9a"></i>응답</span><span><i style="background:#a796d8"></i>쓰기·복제</span><span><i style="background:#e3c37a"></i>작업·이벤트</span><em class="note">수치와 비용은 대략적인 예시예요</em></div>
+      <div class="ctl"><button id="replay" aria-label="흐름 다시 보기">↻</button><button id="pause" aria-label="일시정지">❚❚</button></div>
+    </div>
+  </div>
+  <div class="panel scale">
+    <label for="rng"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="7" cy="6" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1.5 15.5a5.5 5 0 0 1 11 0M12 3.5a3 3 0 0 1 0 5.5M14 11a5 5 0 0 1 3 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>사용자</label>
+    <div class="rng"><input type="range" id="rng" min="0" max="5" step="1" value="0" aria-label="사용자 규모"><div class="ticks" id="ticks"></div></div>
+    <div class="arr"><button id="b-prev" aria-label="더 작은 규모">←</button><button id="b-next" aria-label="더 큰 규모">→</button></div>
+  </div>
+</section>
+
+<style>
+.right{display:flex;flex-direction:column;padding:20px 22px;max-height:calc(100vh - 92px);position:sticky;top:76px}
+.sn{font-size:13px;color:var(--mute);font-weight:600}
+.right h2{font-size:25px;font-weight:800;letter-spacing:-.02em;line-height:1.3;margin:6px 0 10px}
+.body{overflow-y:auto;flex:1;padding-right:6px;margin-right:-6px}
+.body p{font-size:15px;margin-bottom:10px}
+.ops{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14.5px;margin:16px 0 10px}
+.ops small{font-weight:600;color:var(--mute);font-size:12px}
+.comp{border:1.5px solid var(--line);border-radius:8px;padding:11px 13px;margin-bottom:8px;background:var(--card);transition:border-color .2s,box-shadow .2s}
+.comp.sel{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
+.ch{display:flex;align-items:center;gap:9px}
+.ch i{width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);flex:none}
+.ch b{font-size:14.5px;flex:1}
+.new{font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--acc);color:var(--accI)}
+.comp p{font-size:13.5px;color:var(--mute);margin:6px 0 0;line-height:1.6}
+.lk{display:inline-flex;align-items:center;gap:4px;margin-top:7px;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;border:1.5px solid var(--ink);text-decoration:none;background:var(--card)}
+a.lk:hover{background:var(--l)}
+.lk.soon{border-color:var(--line);color:var(--mute);font-weight:600}
+.hint{font-size:12.5px;color:var(--mute);margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.nav{display:flex;gap:8px;margin-top:12px}
+.nav button{min-height:48px;border-radius:6px;border:1.5px solid var(--line);background:var(--card);padding:0 16px;font-weight:600;font-size:14px;cursor:pointer}
+.nav #n-next{flex:1;background:var(--acc);border-color:var(--acc);color:var(--accI);display:flex;justify-content:space-between;align-items:center}
+.nav button:disabled{opacity:.4;cursor:default}
+@media(max-width:1000px){.bp{grid-template-columns:minmax(0,1fr)}.right{position:static;max-height:none}}
+</style>
+<aside class="panel right" aria-live="polite">
+  <div class="sn" id="sn"></div>
+  <h2 id="st"></h2>
+  <div class="body">
+    <div id="sp"></div>
+    <div class="ops">지금 운영하는 것 <small id="opsn"></small></div>
+    <div id="comps"></div>
+  </div>
+  <p class="hint">다이어그램에서 부품을 누르면 여기서 설명을 볼 수 있어요.</p>
+  <div class="nav"><button id="n-prev">← 더 작게</button><button id="n-next"><span id="n-lbl"></span><span>→</span></button></div>
+</aside>
+</main>
+
+<script src="draw.js"></script>
+<script src="curriculum.js"></script>
+<script>
+{
+AB.mount({page:'blueprints'});
+const STOPS=['100','1K','10K','100K','1M','10M'],USERS=['100명','1,000명','1만 명','10만 명','100만 명','1,000만 명'];
+const N={
+  users:{x:150,y:440,label:'구경하는 사람과 사는 사람',k:'crowd',face:1},
+  cdn:{x:185,y:245,label:'CDN',sub:'사진을 가까이서',k:'server',tone:'green',icon:'globe',face:1},
+  bucket:{x:330,y:115,label:'이미지\n저장소',sub:'상품 사진',k:'server',tone:'cream',icon:'image',face:1},
+  lb:{x:370,y:395,label:'로드\n밸런서',sub:'요청 나누기',k:'server',tone:'orange',icon:'split',face:1},
+  app:{x:560,y:290,label:'앱 서버',sub:'상품·장바구니·주문',k:'server',tone:'blue',icon:'server',face:1},
+  redis:{x:530,y:105,label:'세션\n저장소',sub:'Redis',k:'store',tone:'amber',icon:'key',face:1},
+  cache:{x:775,y:150,label:'캐시',sub:'자주 보는 결과',k:'redis',tone:'coral',icon:'bolt',face:1},
+  db:{x:760,y:410,label:'주 DB',sub:'주문·상품·회원',k:'db',face:1},
+  replica:{x:865,y:270,label:'읽기 복제본',sub:'조회 전용',k:'db',face:1},
+  queue:{x:560,y:510,label:'작업 큐',sub:'결제 후 할 일',k:'server',tone:'amber',icon:'queue',face:1},
+  worker:{x:930,y:510,label:'워커',sub:'알림·포인트',k:'server',tone:'green',icon:'gear',face:1}
+};
+// 부품 설명 (단계별로 덮어쓸 수 있음). lesson: 커리큘럼 레슨 id
+const C={
+  users:{d:'쇼핑몰을 쓰는 사람들이에요. 이 사람들의 수와 몰리는 시간이 모든 설계 결정의 출발점이에요.'},
+  app:{d:'상품 목록, 장바구니, 주문을 처리하는 서버예요. 처음엔 화면과 API를 프로그램 하나가 모두 맡아요.',lesson:'http-flow'},
+  db:{d:'상품·회원·주문을 저장하는 관계형 DB(예: MySQL)예요. 결제와 재고는 틀리면 안 되니 트랜잭션이 핵심이고, 첫날부터 매일 밤 백업을 다른 곳에 남겨요.',lesson:'isolation'},
+  redis:{d:'로그인 상태(세션)를 앱 서버 밖에 보관해요. 서버가 몇 대가 되든 어느 서버나 같은 세션을 볼 수 있어요.',lesson:'session-cookie'},
+  bucket:{d:'상품 이미지 같은 큰 파일을 따로 두는 저장소(오브젝트 스토리지)예요. 앱 서버와 DB가 파일 전송에 시간을 쓰지 않게 해 줘요.'},
+  lb:{d:'들어온 요청을 여러 앱 서버에 골고루 나눠 줘요. 한 대가 응답하지 않으면 그 서버로는 보내지 않아요.'},
+  cdn:{d:'사용자와 가까운 곳에 이미지 사본을 두고 대신 응답해요. 멀리 있는 원본 저장소까지 가지 않아도 돼요.'},
+  cache:{d:'자주 보는 상품 페이지 결과를 메모리에 잠깐 기억해 둬요. 같은 질문이 오면 DB를 다시 부르지 않아요.',lesson:'cache-aside'},
+  replica:{d:'주 DB를 그대로 따라 쓰는 사본이에요. 주문 같은 쓰기는 주 DB가, 상품 조회 같은 읽기는 복제본이 나눠 맡아요.',lesson:'index'},
+  queue:{d:'결제 뒤에 할 일(알림, 포인트 적립, 영수증 메일)을 줄 세워 두는 곳이에요. 사용자는 이 일들이 끝날 때까지 기다리지 않아요.'},
+  worker:{d:'큐에서 일을 하나씩 꺼내 처리하는 서버예요. 일이 몰리면 워커 수만 늘리면 돼요.'}
+};
+// links: [a,b,kind]  kind: req(요청·응답 왕복) | write(쓰기·복제) | job(작업)
+const STAGES=[
+ {t:'서버 한 대에 다 담기',chips:['100','1 미만','5GB','1','약 3만 원'],
+  p:['사용자 100명, 아직은 동네 가게 규모예요. 앱 서버 한 대가 화면과 API를 모두 처리하고, 같은 서버나 바로 옆에 DB 하나를 둡니다.','이 단계에서 가장 중요한 건 기능을 빨리 바꾸는 일이에요. 부품을 늘릴수록 관리할 것도 늘어나니, 할 수 있는 한 단순하게 갑니다. 대신 백업만큼은 첫날부터 챙겨요.'],
+  nodes:['users','app','db'],links:[['users','app','req'],['app','db','req']]},
+ {t:'로그인과 상품 이미지가 생겼어요',chips:['1K','5','30GB','1','약 8만 원'],
+  p:['회원 기능이 생기면서 로그인 상태를 어딘가에 기억해야 해요. 세션을 서버 메모리가 아닌 별도 저장소(Redis)에 두면, 나중에 서버를 늘릴 때 그대로 쓸 수 있어요.','상품 사진이 늘어나 서버 디스크가 금방 찹니다. 이미지는 전용 저장소로 옮기고, 브라우저가 거기서 직접 받아 가게 해요.'],
+  nodes:['users','app','db','redis','bucket'],links:[['users','app','req'],['users','bucket','req'],['app','db','req'],['app','redis','req']]},
+ {t:'서버를 두 대로, 앞에는 문지기',chips:['10K','50','200GB','2','약 40만 원'],
+  p:['서버 한 대가 쉬는 동안(배포, 장애) 쇼핑몰 전체가 멈추면 안 되니 앱 서버를 두 대로 늘려요. 앞에는 요청을 나눠 주는 로드 밸런서를 둡니다.','두 대가 아무 문제 없이 번갈아 일할 수 있는 건 세션을 서버 밖(Redis)에 둔 덕분이에요. 이미지는 CDN이 사용자 가까이에서 대신 내려줘요.'],
+  nodes:['users','lb','app','db','redis','bucket','cdn'],count:{app:2},links:[['users','lb','req'],['lb','app','req'],['users','cdn','req'],['cdn','bucket','req'],['app','db','req'],['app','redis','req']]},
+ {t:'읽기가 몰리면, 기억해 두기',chips:['100K','500','1TB','4','약 250만 원'],
+  p:['쇼핑몰 요청의 대부분은 "구경"이에요. 같은 상품 페이지를 수천 명이 보는데 매번 DB에 묻는 건 낭비죠. 자주 보는 결과는 캐시에 기억해 두고, 상품 조회는 읽기 복제본으로 보냅니다.','주문과 결제 같은 쓰기는 여전히 주 DB 한 곳에서만 처리해요. 복제본은 아주 잠깐 늦을 수 있어서, 방금 주문한 내역은 주 DB에서 읽어요.'],
+  nodes:['users','lb','app','db','redis','bucket','cdn','cache','replica'],count:{app:4},links:[['users','lb','req'],['lb','app','req'],['users','cdn','req'],['cdn','bucket','req'],['app','cache','req'],['app','redis','req'],['app','db','req'],['db','replica','write'],['app','replica','req']]},
+ {t:'타임딜이 열리는 순간',chips:['1M','피크 5,000','10TB','12','약 2,000만 원'],
+  p:['정오 타임딜에 몇 초 만에 요청이 수십 배로 뛰어요. 재고 100개를 두고 수만 명이 동시에 누르니, "남았는지 확인하고 차감"을 한 번에 처리하지 않으면 초과 판매가 생겨요. 재고 카운터를 Redis로 옮겨 Lua 스크립트로 원자적으로 처리합니다.','결제가 끝난 뒤의 일(알림, 포인트, 메일)은 큐에 넣고 워커가 처리해요. 사용자는 빠르게 응답을 받고, 모니터링으로 어디가 버거운지 지켜봐요.'],
+  nodes:['users','lb','app','db','redis','bucket','cdn','cache','replica','queue','worker'],count:{app:12},
+  labels:{redis:'세션·재고\n저장소'},desc:{redis:{d:'세션에 더해 타임딜 재고 카운터를 맡아요. Lua 스크립트가 "확인하고 차감"을 한 번에 실행해서 동시에 눌러도 정원을 넘지 않아요.',lesson:'seonchaksun'}},
+  links:[['users','lb','req'],['lb','app','req'],['users','cdn','req'],['cdn','bucket','req'],['app','cache','req'],['app','redis','req'],['app','db','req'],['db','replica','write'],['app','replica','req'],['app','queue','job'],['queue','worker','job'],['worker','db','write']]},
+ {t:'하나의 앱을 여러 서비스로',chips:['10M','피크 50,000','100TB','80+','약 2억 원'],
+  p:['팀이 수십 개가 되면 앱 하나를 함께 고치고 배포하기가 어려워져요. 상품·주문·회원을 각각 독립된 서비스로 나누고, 입구에는 인증과 요청 제한을 맡는 게이트웨이를 둡니다.','데이터도 한 DB에 담기 어려울 만큼 커져서 회원 ID 같은 기준으로 여러 DB에 나눠 담아요(샤딩). 부품이 많아진 만큼 배포 자동화와 모니터링이 생명줄이 돼요.'],
+  nodes:['users','lb','app','db','redis','bucket','cdn','cache','replica','queue','worker'],count:{app:3},
+  labels:{lb:'API\n게이트웨이',app:'상품·주문·회원\n서비스',db:'DB (샤딩)',redis:'세션·재고\n저장소'},icons:{lb:'door'},
+  desc:{lb:{d:'모든 요청이 들어오는 하나의 입구예요. 토큰 확인, 요청 수 제한, 어느 서비스로 보낼지 길 안내를 맡아요.',lesson:'jwt'},
+        app:{d:'상품·주문·회원을 독립된 서비스로 나눴어요. 팀마다 따로 배포하고, 주문이 몰리면 주문 서비스만 늘릴 수 있어요. 배지 숫자는 서비스 수예요.',lesson:'cicd'},
+        db:{d:'데이터를 회원 ID 같은 기준으로 여러 DB에 나눠 담아요(샤딩). DB 한 대가 감당할 수 없는 양을 나눠 처리해요.',lesson:'isolation'},
+        redis:{d:'세션에 더해 타임딜 재고 카운터를 맡아요. Lua 스크립트가 "확인하고 차감"을 한 번에 실행해서 동시에 눌러도 정원을 넘지 않아요.',lesson:'seonchaksun'}},
+  links:[['users','lb','req'],['lb','app','req'],['users','cdn','req'],['cdn','bucket','req'],['app','cache','req'],['app','redis','req'],['app','db','req'],['db','replica','write'],['app','replica','req'],['app','queue','job'],['queue','worker','job'],['worker','db','write']]}
+];
+const CHIPS=[['사용자','users'],['초당 요청','rps'],['데이터','data'],['앱 서버','srv'],['월 비용','cost']];
+const TONECOL={blue:'#dbe7f6',green:'#d9ece3',cream:'#faf6ef',orange:'#fbd9b8',amber:'#f7eab8',coral:'#f8d9d2',lav:'#ebe4f8'};
+const COL={req:'#e8a36b',res:'#8fbf9a',write:'#a796d8',job:'#e3c37a'};
+
+const svg=document.getElementById('d'),NS='http://www.w3.org/2000/svg';
+const E=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
+const T=(g,x,y,s,o)=>{const t=E('text',Object.assign({x,y,'text-anchor':'middle','font-size':12,fill:'var(--ink)','font-family':'Pretendard Variable, Pretendard, system-ui, sans-serif'},o||{}),g);t.textContent=s;return t};
+const gridG=DR.grid(E,svg);
+const linkL=E('g',{}),nodeL=E('g',{}),dotL=E('g',{});
+const $=id=>document.getElementById(id);
+
+let cur=0,prev=-1,sel=null,raf=0,t0=0,paused=false,pAt=0,links=[];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function info(k,s){const st=STAGES[s];return Object.assign({},C[k],(st.desc||{})[k]||{})}
+function nodeOf(k,s){const st=STAGES[s];return Object.assign({},N[k],{label:(st.labels||{})[k]||N[k].label,icon:(st.icons||{})[k]||N[k].icon,count:(st.count||{})[k]||0})}
+
+// 아이소메트릭 방향(±30°)으로 한 번 꺾어 잇는 선
+const V1=[0.866,0.5],V2=[0.866,-0.5];
+const PAD={crowd:80,db:54,server:72,store:72,redis:72};
+function route(A,B){
+  const dx=B.x-A.x,dy=B.y-A.y,a=(dx/0.866+dy/0.5)/2,b=(dx/0.866-dy/0.5)/2;
+  // 두 꺾임 후보 중 더 긴 쪽을 먼저 가는 경로
+  const P=Math.abs(a)>=Math.abs(b)?[A.x+V1[0]*a,A.y+V1[1]*a]:[A.x+V2[0]*b,A.y+V2[1]*b];
+  const pa=PAD[A.k]||60,pb=PAD[B.k]||60;
+  const seg=(p,q)=>{const L=Math.hypot(q[0]-p[0],q[1]-p[1]);return{L,u:L?[(q[0]-p[0])/L,(q[1]-p[1])/L]:[0,0]}};
+  let s1=seg([A.x,A.y],P),s2=seg(P,[B.x,B.y]);
+  if(s1.L<pa+18||s2.L<pb+18){const s=seg([A.x,A.y],[B.x,B.y]);return `M${A.x+s.u[0]*pa},${A.y+s.u[1]*pa}L${B.x-s.u[0]*pb},${B.y-s.u[1]*pb}`}
+  const st=[A.x+s1.u[0]*pa,A.y+s1.u[1]*pa],en=[B.x-s2.u[0]*pb,B.y-s2.u[1]*pb],r=16;
+  const c1=[P[0]-s1.u[0]*r,P[1]-s1.u[1]*r],c2=[P[0]+s2.u[0]*r,P[1]+s2.u[1]*r];
+  return `M${st[0].toFixed(1)},${st[1].toFixed(1)}L${c1[0].toFixed(1)},${c1[1].toFixed(1)}Q${P[0].toFixed(1)},${P[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)}L${en[0].toFixed(1)},${en[1].toFixed(1)}`;
+}
+if(!document.getElementById('bp-arr')){const d=E('defs',{}),m=E('marker',{id:'bp-arr',viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:7,markerHeight:7,orient:'auto'},d);E('path',{d:'M1,1L9,5L1,9',fill:'none',stroke:'var(--ink)','stroke-width':1.9,'stroke-linecap':'round','stroke-linejoin':'round'},m);d.id='bp-arr-defs'}
+
+function draw(){
+  const st=STAGES[cur];
+  linkL.textContent='';nodeL.textContent='';
+  const NN={};st.nodes.forEach(k=>NN[k]=nodeOf(k,cur));
+  links=st.links.map(([a,b,kind])=>{
+    const p=E('path',{d:route(NN[a],NN[b]),fill:'none',stroke:'var(--ink)','stroke-width':1.7,'stroke-linejoin':'round','marker-end':'url(#bp-arr)'},linkL);
+    return{p,L:p.getTotalLength(),kind};
+  });
+  const prevNodes=prev>=0?STAGES[prev].nodes:st.nodes;
+  // 뒤쪽(위)부터 그려서 겹침 순서를 자연스럽게
+  const order=[...st.nodes].sort((a,b)=>NN[a].y-NN[b].y);
+  for(const k of order){
+    const n=NN[k],g=E('g',{class:'nd',tabindex:0,role:'button','aria-label':n.label.replace('\n',' ')+' 설명 보기'},nodeL);
+    E('ellipse',{class:'sel',cx:n.x,cy:n.y+8,rx:n.k==='crowd'?112:86,ry:n.k==='crowd'?56:50,fill:'none',stroke:'var(--acc)','stroke-width':2.5,'stroke-dasharray':'7 6',opacity:sel===k?1:0},g);
+    DR.node(E,T,n,g);
+    if(prev>=0&&prev<cur&&!prevNodes.includes(k)&&!reduce){g.style.opacity=0;g.style.transition='opacity .5s';requestAnimationFrame(()=>requestAnimationFrame(()=>g.style.opacity=1))}
+    const pick=()=>{sel=k;draw();renderPanel(true)};
+    g.addEventListener('click',pick);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}});
+  }
+  // 단계마다 지금 있는 부품만 보이게 자동 확대 (부품이 적은 초기 단계일수록 크게)
+  fitBoxes=st.nodes.map(k=>DR.box(NN[k]));fit();
+}
+// 실제 그림 영역의 가로세로 비율에 맞춰 확대 (svg 높이가 화면 높이에 따라 바뀜)
+let fitBoxes=[];
+function fit(instant){const r=svg.getBoundingClientRect();DR.fit(svg,fitBoxes,{W:1040,H:r.width?1040*r.height/r.width:600,minW:640,instant})}
+addEventListener('resize',()=>fit(true));
+
+function frame(now){
+  dotL.textContent='';
+  const t=(now-t0)/1000,per=2.8,many=1+Math.floor(cur/2);
+  links.forEach((l,i)=>{
+    for(let m=0;m<many;m++){
+      let p=((t+i*0.41+m*per/many)%per)/per,col=COL[l.kind];
+      if(l.kind==='req'){if(p<.5){p=p*2}else{p=1-(p-.5)*2;col=COL.res}}
+      const pt=l.p.getPointAtLength(p*l.L);
+      E('circle',{cx:pt.x,cy:pt.y,r:5.5,fill:col,stroke:'var(--ink)','stroke-width':1.3},dotL);
+    }
+  });
+  raf=requestAnimationFrame(frame);
+}
+function play(){cancelAnimationFrame(raf);dotL.textContent='';paused=false;$('pause').textContent='❚❚';t0=performance.now();if(!reduce)raf=requestAnimationFrame(frame)}
+function pause(){if(reduce)return;if(paused){t0+=performance.now()-pAt;paused=false;$('pause').textContent='❚❚';raf=requestAnimationFrame(frame)}else{pAt=performance.now();paused=true;cancelAnimationFrame(raf);$('pause').textContent='▶'}}
+
+function lessonChip(id){
+  const l=id&&AB.find(id);if(!l)return'';
+  return l.href?`<a class="lk" href="${l.href}">▶ ${l.name} · ${l.sec.no}</a>`:`<span class="lk soon">${l.name} · 준비 중</span>`;
+}
+function renderPanel(scroll){
+  const st=STAGES[cur];
+  $('sn').textContent=`6단계 중 ${cur+1}단계 · 사용자 ${USERS[cur]}`;
+  $('st').textContent=st.t;
+  $('sp').innerHTML=st.p.map(x=>`<p>${x}</p>`).join('');
+  const prevNodes=cur>0?STAGES[cur-1].nodes:[];
+  const prevLabels=cur>0?STAGES[cur-1].labels||{}:{};
+  $('opsn').textContent=`${st.nodes.length}개`;
+  const order=[...st.nodes].sort((a,b)=>(prevNodes.includes(a)&&prevLabels[a]===(st.labels||{})[a])-(prevNodes.includes(b)&&prevLabels[b]===(st.labels||{})[b]));
+  $('comps').innerHTML=order.map(k=>{
+    const n=nodeOf(k,cur),c=info(k,cur),isNew=cur>0&&(!prevNodes.includes(k)||prevLabels[k]!==(st.labels||{})[k]);
+    return `<div class="comp${sel===k?' sel':''}" id="c-${k}"><div class="ch"><i style="background:${k==='db'||k==='replica'?'#ebe4f8':k==='users'?'#efe6d8':TONECOL[n.tone]||'#dbe7f6'}"></i><b>${n.label}${n.count>1?` ×${n.count}`:''}</b>${isNew?'<span class="new">새로</span>':''}</div><p>${c.d}</p>${lessonChip(c.lesson)}</div>`;
+  }).join('');
+  if(scroll&&sel){const el=$('c-'+sel);if(el)el.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})}
+  $('n-prev').disabled=cur===0;$('b-prev').disabled=cur===0;
+  $('n-next').disabled=cur===5;$('b-next').disabled=cur===5;
+  $('n-lbl').textContent=cur<5?`사용자 ${USERS[cur+1]}으로 키우기`:'가장 큰 규모예요';
+}
+function renderChips(){
+  const st=STAGES[cur],pv=cur>0?STAGES[cur-1].chips:null;
+  $('chips').innerHTML=CHIPS.map(([lb],i)=>`<div class="chip${pv&&pv[i]!==st.chips[i]&&prev<cur?' up':''}"><small>${lb}</small><b>${st.chips[i]}</b></div>`).join('');
+  $('ticks').innerHTML=STOPS.map((s,i)=>`<span class="${i===cur?'on':''}">${s}</span>`).join('');
+}
+function go(i){
+  i=Math.max(0,Math.min(5,i));prev=cur===i?prev:cur;cur=i;
+  if(sel&&!STAGES[cur].nodes.includes(sel))sel=null;
+  $('rng').value=cur;
+  draw();renderChips();renderPanel(false);play();
+  try{history.replaceState(null,'','#s'+(cur+1))}catch(e){}
+}
+$('rng').addEventListener('input',e=>go(+e.target.value));
+$('b-prev').onclick=$('n-prev').onclick=()=>go(cur-1);
+$('b-next').onclick=$('n-next').onclick=()=>go(cur+1);
+$('replay').onclick=play;$('pause').onclick=pause;
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,[role=button]'))return;
+  if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1);
+  else if(e.key===' '){e.preventDefault();pause()}
+});
+const h=/^#s([1-6])$/.exec(location.hash);
+prev=-1;cur=h?+h[1]-1:0;go(cur);
+addEventListener('hashchange',()=>{const m=/^#s([1-6])$/.exec(location.hash);if(m&&+m[1]-1!==cur)go(+m[1]-1)});
+}
+</script>
+</body>
+</html>
