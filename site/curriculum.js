@@ -4,6 +4,7 @@
     { no: '01', name: '기초', color: '#6f9c91', desc: '요청 하나가 브라우저를 떠나 돌아오기까지의 큰 그림.', lessons: [
       { id: 'http-flow', name: '요청의 흐름 (HTTP)', href: 'http-flow.html', steps: 8, min: 12, level: '입문' },
       { id: 'rest-status', name: 'REST API와 상태 코드', href: 'rest-status.html', steps: 8, min: 12, level: '입문' },
+      { id: 'controller', name: '@Controller와 @RestController', href: 'controller.html', steps: 8, min: 12, level: '입문' },
       { id: 'browser-render', name: '브라우저가 화면을 그리기까지', href: 'browser-render.html', steps: 8, min: 12, level: '입문' } ] },
     { no: '02', name: '인증과 보안', color: '#5f7fa6', desc: '로그인 버튼 뒤에서 서버가 나를 기억하고 지키는 방법.', lessons: [
       { id: 'session-cookie', name: '세션과 쿠키', href: 'session-cookie.html', steps: 10, min: 12, level: '입문' },

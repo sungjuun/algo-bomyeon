@@ -15,7 +15,7 @@ site/                    배포되는 정적 사이트 (이 폴더만 올리면 
   index.html             메인 (질문 카드, 이어서 보기, 섹션 카드)
   curriculum.js          window.AB: 커리큘럼 데이터, 진행률, 헤더·사이드바 마운트
   draw.js                window.DR: 아이소메트릭 블록·연결선·자동 확대 그리기
-  <lesson>.html          레슨 24개 (대부분 생성됨 — 직접 고치지 말 것, 아래 참고)
+  <lesson>.html          레슨 25개 (대부분 생성됨 — 직접 고치지 말 것, 아래 참고)
   jwt.html, session-cookie.html, oauth.html   손으로 만든 레슨 (생성기 대상 아님)
   blueprints.html        설계도 목록
   bp-shop.html           설계도 원본(쇼핑몰) — 다른 설계도의 템플릿 역할
