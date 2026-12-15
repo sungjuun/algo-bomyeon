@@ -3,7 +3,9 @@
 입문자와 현업 1~3년 차 개발자를 위한 **단계형 인터랙티브 개발 강의 사이트**.
 빌드 도구 없이 정적 HTML/JS로 동작한다. 로그인 없음, 진행률은 브라우저 `localStorage`에 저장.
 
-- 원래 배포처: claude.ai 아티팩트 (https://claude.ai/artifact/TTt1xcRYyCt2ZEe5cEf31Y)
+- 배포처: Vercel (https://algo-bomyeon.vercel.app), Root Directory = `site`, `main`에 push하면 자동 배포
+- 소스: https://github.com/sungjuun/algo-bomyeon
+- 예전 배포처: claude.ai 아티팩트 (https://claude.ai/artifact/TTt1xcRYyCt2ZEe5cEf31Y, 지금은 갱신 안 함)
 - 참고한 사이트(디자인·내용 복제 금지, "틀"만 참고): designed-to-scale.vercel.app, well-kept-secrets.vercel.app
 
 ## 폴더 구조
@@ -84,4 +86,4 @@ const LEARN=[['배울 내용', 체크되는 단계 idx]];
 1. ~~치트시트에 새 레슨 12개 반영~~ (완료: `SH` 데이터의 `['#','레슨명']`은 소제목, `flow`는 `[['이름',[...]], ...]`로 여러 개 가능)
 2. 실험실 탭: 선착순 전략을 골라 직접 요청을 보내 보는 체험형 페이지
 3. ~~설계도에도 단계별 자동 확대(DR.fit) 적용~~ (완료: `bp-shop.html`의 `fit()`이 실제 svg 가로세로 비율로 계산, 창 크기 바뀌면 다시 맞춤)
-4. 배포: `site/` 폴더를 Vercel·Netlify·GitHub Pages에 그대로 올리면 된다
+4. ~~배포~~ (완료: Vercel)
