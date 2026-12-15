@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>선착순 직접 해 보기 · 실험실 · 알고 보면</title>
+<meta name="claude:search" content="알고 보면 실험실. 정원 100명 선착순에 200건을 동시에 보내 보는 체험. 락 없음, Atomic Update, 비관적 락, 낙관적 락, Redis 카운터 전략을 골라 Lost Update와 초과 성공이 생기는지, 불변식을 지키는지 확인하고 실제 k6 측정값과 비교한다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef1ed;--card:#fafbf9;--ink:#2f3833;--mute:#6f7a74;--line:#d3dad4;--l:#e3e9e4;--grid:#cdd5ce;--p:#e6edf2;--pB:#4f7290;--acc:#6f9c91;--accD:#4f7a70;--accI:#fff;--red:#c4654f;--redS:#f5e4de;--amb:#b7862b;--ambS:#f6ecd6;--goodS:#e1efe9;--soft:0 1px 2px rgba(40,50,45,.05),0 4px 14px rgba(40,50,45,.05)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#181d1b;--card:#1f2523;--ink:#dce3de;--mute:#93a09a;--line:#323b37;--l:#252c29;--grid:#303935;--p:#232d35;--pB:#9db8cf;--acc:#7faea3;--accD:#9fc9be;--accI:#141917;--red:#d98a76;--redS:#3a2723;--amb:#d8b062;--ambS:#352d1d;--goodS:#1f2f2a;--soft:none}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.7 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;overflow-x:clip}
+h1,h2,h3,p{margin:0}a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--pB);outline-offset:2px}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:8px;box-shadow:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.mono{font-family:"JetBrains Mono",monospace}
+
+.play{padding:18px 22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,420px);gap:18px;align-items:stretch;min-height:calc(100vh - 60px)}
+@media(max-width:1000px){.play{grid-template-columns:minmax(0,1fr);min-height:0;padding:14px}}
+.left{display:flex;flex-direction:column;gap:14px}
+.head{padding:16px 18px}
+.crumb{font-size:12px;color:var(--mute)}.crumb a{color:inherit}
+.head h1{font-size:clamp(24px,2.4vw,34px);font-weight:800;letter-spacing:-.02em;line-height:1.2;margin:4px 0 6px}
+.head p{color:var(--mute);font-size:14.5px}
+.stage{flex:1;display:flex;flex-direction:column;padding:12px;gap:10px}
+.cnt{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+@media(max-width:700px){.cnt{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cnt div{border:1.5px solid var(--line);border-radius:6px;padding:5px 12px;background:var(--card);box-shadow:inset 4px 0 0 var(--line)}
+.cnt small{display:block;font-size:12px;color:var(--mute)}
+.cnt b{font:700 18px "JetBrains Mono",monospace}
+.cnt .g{box-shadow:inset 4px 0 0 var(--acc)}.cnt .r{box-shadow:inset 4px 0 0 var(--red)}.cnt .a{box-shadow:inset 4px 0 0 var(--amb)}.cnt .n{box-shadow:inset 4px 0 0 var(--mute)}
+.cnt .bad{border-color:var(--red);background:var(--redS)}
+.mid{flex:1;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px;min-height:340px}
+@media(max-width:1300px){.mid{grid-template-columns:minmax(0,1fr)}}
+svg#d{display:block;width:100%;height:100%;min-height:320px}
+.dots{align-self:center}
+.dots h3{font-size:13px;font-weight:700;color:var(--mute);margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px}
+.grid i{aspect-ratio:1;border-radius:3px;background:var(--l);transition:background .15s}
+.grid i.run{background:var(--pB);opacity:.55}
+.grid i.wait{background:var(--amb);opacity:.6}
+.grid i.ok{background:var(--acc)}
+.grid i.over{background:var(--red)}
+.grid i.rej{background:var(--mute);opacity:.45}
+.grid i.err{background:var(--ink)}
+.lg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:12px;color:var(--mute)}
+.lg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.fine{font-size:11.5px;color:var(--mute)}
+
+.right{display:flex;flex-direction:column;padding:18px 20px;gap:14px}
+.right h2{font-size:15px;font-weight:800}
+.st{display:flex;flex-direction:column;gap:6px}
+.st button{text-align:left;border:1.5px solid var(--line);border-radius:8px;background:var(--card);padding:9px 13px;font-size:14px;line-height:1.5}
+.st button b{display:block;font-size:14.5px}
+.st button span{font-size:12.5px;color:var(--mute)}
+.st button:hover{border-color:var(--ink)}
+.st button[aria-pressed=true]{border-color:var(--acc);background:var(--goodS);box-shadow:inset 4px 0 0 var(--acc)}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button{border:1.5px solid var(--line);border-radius:999px;background:var(--card);padding:3px 13px;font-size:13px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px}
+.row>span{color:var(--mute);white-space:nowrap}
+.go{display:flex;gap:8px}
+.go button{min-height:48px;border-radius:6px;border:1.5px solid var(--line);background:var(--card);padding:0 16px;font-weight:700;font-size:14.5px}
+.go .pri{flex:1;background:var(--acc);border-color:var(--acc);color:var(--accI)}
+.go .pri:disabled{opacity:.5;cursor:default}
+.res{border-top:1.5px solid var(--line);padding-top:14px;flex:1}
+.res .empty{font-size:13.5px;color:var(--mute)}
+.inv{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:6px}
+.inv li{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;padding:7px 11px;border-radius:6px;background:var(--goodS)}
+.inv li.x{background:var(--redS)}
+.inv li b{font-family:"JetBrains Mono",monospace;flex:none}
+.say{font-size:14px;margin-bottom:12px}
+.bench{font-size:13px}
+.bench h3{font-size:13px;font-weight:800;margin-bottom:6px}
+.bench table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.bench td,.bench th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right}
+.bench th{font-size:11.5px;color:var(--mute);font-weight:600}
+.bench td:first-child,.bench th:first-child{text-align:left}
+.bench tr.on td{font-weight:800;background:var(--l)}
+.bench td.mono{font-size:12.5px}
+.bench p{font-size:11.5px;color:var(--mute);margin-top:6px}
+.lks{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.lks a{font-size:12.5px;font-weight:700;padding:3px 11px;border-radius:999px;border:1.5px solid var(--ink);text-decoration:none;background:var(--card)}
+.lks a:hover{background:var(--l)}
+</style>
+</head>
+<body>
+<header id="hdr" class="ab-hdr"></header>
+<main class="play">
+  <section class="left">
+    <div class="panel head">
+      <div class="crumb"><a href="lab.html">실험실</a> / 직접 해 보기</div>
+      <h1>선착순 100명에 200건 보내 보기</h1>
+      <p>전략을 고르고 요청을 보내 보세요. 정확히 100명만 성공하는지, 신청 내역과 카운트가 맞는지 직접 확인할 수 있어요.</p>
+    </div>
+    <div class="panel stage">
+      <div class="cnt" id="cnt"></div>
+      <div class="mid">
+        <svg id="d" viewBox="0 0 800 460" role="img" aria-label="요청이 API 서버를 거쳐 DB나 Redis로 가는 구조"></svg>
+        <div class="dots">
+          <h3>요청 200건 (먼저 끝난 순서)</h3>
+          <div class="grid" id="grid" aria-hidden="true"></div>
+          <div class="lg">
+            <span style="--c:var(--acc)">성공</span><span style="--c:var(--red)">정원 초과 성공</span><span style="--c:var(--mute)">정상 거절</span><span style="--c:var(--ink)">실패</span><span style="--c:var(--amb)">락 대기·재시도</span><span style="--c:var(--pB)">처리 중</span>
+          </div>
+        </div>
+      </div>
+      <p class="fine">브라우저 안에서 돌리는 단순화한 시뮬레이션이에요. 결과는 실행할 때마다 조금씩 달라져요. 실제 속도는 오른쪽 측정값을 보세요.</p>
+    </div>
+  </section>
+  <aside class="panel right">
+    <div>
+      <h2>1. 전략 고르기</h2>
+      <div class="st" id="st" style="margin-top:8px"></div>
+    </div>
+    <div>
+      <h2>2. 조건</h2>
+      <div class="row" style="margin-top:8px"><span>동시 사용자</span><div class="seg" id="vu"></div></div>
+      <div class="row" style="margin-top:6px"><span>재생 속도</span><div class="seg" id="sp"></div></div>
+    </div>
+    <div class="go"><button id="reset">초기화</button><button class="pri" id="run">요청 200건 보내기</button></div>
+    <div class="res" id="res" aria-live="polite"><p class="empty">보내기를 누르면 결과와 함께 불변식 세 가지를 점검해 드려요.</p></div>
+  </aside>
+</main>
+
+<script src="draw.js"></script>
+<script src="curriculum.js"></script>
+<script>
+{
+AB.mount({page:'lab'});
+const $=id=>document.getElementById(id);
+const TOTAL=200,CAP=100;
+/* 실제 측정값: 선착순 프로젝트 k6 (평균 ms, p95 ms, req/s) */
+const BENCH={atomic:[82.40,128.95,370.47],pess:[79.07,138.40,385.32],opt:[106.13,367.16,295.46],redis:[20.29,30.36,1390.39]};
+const ST=[
+  {id:'none',name:'락 없음',sub:'읽고 → 계산하고 → 저장',store:'db',lesson:'seonchaksun'},
+  {id:'atomic',name:'Atomic Update',sub:'UPDATE … SET count = count + 1 WHERE count < 100',store:'db',lesson:'atomic-mvcc'},
+  {id:'pess',name:'비관적 락',sub:'SELECT … FOR UPDATE로 줄 세우기',store:'db',lesson:'locks'},
+  {id:'opt',name:'낙관적 락',sub:'version이 바뀌었으면 다시 시도',store:'db',lesson:'locks'},
+  {id:'redis',name:'Redis 카운터',sub:'Lua 스크립트로 확인과 증가를 한 번에',store:'redis',lesson:'redis-lua'}
+];
+let cfg={st:'none',vu:32,sp:3};
+
+/* ---------- 조작 ---------- */
+$('st').innerHTML=ST.map(s=>`<button data-id="${s.id}" aria-pressed="${s.id===cfg.st}"><b>${s.name}</b><span>${s.sub}</span></button>`).join('');
+$('st').onclick=e=>{const b=e.target.closest('button');if(!b||sim)return;cfg.st=b.dataset.id;$('st').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));reset()};
+function seg(el,list,key){$(el).innerHTML=list.map(([v,t])=>`<button data-v="${v}" aria-pressed="${cfg[key]===v}">${t}</button>`).join('');
+  $(el).onclick=e=>{const b=e.target.closest('button');if(!b)return;if(key==='vu'&&sim)return;cfg[key]=+b.dataset.v;$(el).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(key==='vu')reset()}}
+seg('vu',[[1,'1명씩'],[8,'8'],[32,'32']],'vu');
+seg('sp',[[1,'천천히'],[3,'보통'],[10,'빠르게']],'sp');
+
+/* ---------- 그림 ---------- */
+const svg=$('d'),NS='http://www.w3.org/2000/svg';
+const E=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
+const T=(g,x,y,s,o)=>{const t=E('text',Object.assign({x,y,'text-anchor':'middle','font-size':12,fill:'var(--ink)','font-family':'Pretendard Variable, Pretendard, system-ui, sans-serif'},o||{}),g);t.textContent=s;return t};
+const N={
+  users:{x:110,y:345,label:'200명',k:'crowd'},
+  api:{x:320,y:230,label:'API 서버',sub:'Spring Boot',k:'server',tone:'blue',icon:'api'},
+  redis:{x:530,y:115,label:'Redis',sub:'재고 카운터',k:'redis'},
+  db:{x:530,y:345,label:'MySQL',k:'db'}
+};
+let L,notes={},boxes=[];
+function draw(){
+  svg.textContent='';DR.grid(E,svg);
+  L=DR.links(E,N,[['users','api'],['api','db'],['api','redis']]);
+  boxes=[];
+  for(const k of Object.keys(N).sort((a,b)=>N[a].y-N[b].y)){const n=N[k];n.face=1;const g=E('g',{});n.g=g;DR.node(E,T,n,g);boxes.push(DR.box(n))}
+  const ny={api:N.api.y+74,db:N.db.y+54,redis:N.redis.y+60};
+  for(const k in ny){const g=E('g',{});const r0=E('rect',{y:ny[k]+2,height:30,rx:8,fill:'var(--ink)'},g),r=E('rect',{y:ny[k],height:30,rx:8,'stroke-width':2},g),t=T(g,N[k].x,ny[k]+20,'',{'font-size':13,'font-weight':700,'font-family':'JetBrains Mono, Pretendard Variable, monospace'});
+    notes[k]={g,r0,r,t,x:N[k].x};boxes.push([N[k].x-130,ny[k],N[k].x+130,ny[k]+32])}
+  fit(true);
+}
+function note(k,txt,tone){const n=notes[k];if(!txt){n.g.style.display='none';return}n.g.style.display='';n.t.textContent=txt;
+  const w=[...txt].reduce((s,c)=>s+(c.charCodeAt(0)>255?14:8),0)+22;
+  n.r0.setAttribute('x',n.x-w/2+1.5);n.r0.setAttribute('width',w);n.r.setAttribute('x',n.x-w/2);n.r.setAttribute('width',w);
+  n.r.setAttribute('fill',tone==='bad'?'var(--redS)':tone==='ok'?'var(--goodS)':'var(--card)');n.r.setAttribute('stroke',tone==='bad'?'var(--red)':tone==='ok'?'var(--acc)':'var(--ink)')}
+function fit(instant){const r=svg.getBoundingClientRect();if(r.width)DR.fit(svg,boxes,{W:800,H:800*r.height/r.width,minW:600,instant})}
+addEventListener('resize',()=>fit(true));
+function paths(){const s=ST.find(x=>x.id===cfg.st);
+  L['apiredis'].setAttribute('opacity',s.store==='redis'?1:.18);N.redis.g.style.opacity=s.store==='redis'?1:.3;
+  L['apidb'].setAttribute('opacity',1);L['usersapi'].setAttribute('opacity',1)}
+
+/* ---------- 시뮬레이션 ----------
+   요청 하나 = 제너레이터. yield n: n틱 동안 일함, yield 'lock': 행 락을 기다림.
+   틱 사이에 다른 요청이 끼어들 수 있어서 읽기와 쓰기 사이의 틈이 그대로 재현돼요. */
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const READ=()=>rnd(1,3),WRITE=()=>rnd(2,4);
+let S,sim=null,cells=[];
+function fresh(){return{count:0,ver:0,entries:0,rcount:0,ok:0,rej:0,err:0,over:0,retry:0,lockBy:null,lockQ:[],done:0,tick:0,order:[]}}
+const FN={
+  *none(r){yield READ();const c=S.count;if(c>=CAP)return 'rej';yield WRITE();S.entries++;S.count=c+1;return 'ok'},
+  *atomic(r){yield 'lock';yield WRITE();if(S.count>=CAP){unlock(r);return 'rej'}S.count++;yield WRITE();S.entries++;unlock(r);return 'ok'},
+  *pess(r){yield 'lock';yield READ();const c=S.count;if(c>=CAP){unlock(r);return 'rej'}yield WRITE();S.count=c+1;yield WRITE();S.entries++;unlock(r);return 'ok'},
+  *opt(r){for(;;){yield READ();const c=S.count,v=S.ver;if(c>=CAP)return 'rej';yield WRITE();
+    if(S.ver===v){S.ver++;S.count=c+1;S.entries++;return 'ok'}
+    r.tries++;S.retry++;r.wait=true;yield rnd(1,4)*r.tries;r.wait=false}},
+  *redis(r){yield 1;if(S.rcount>=CAP)return 'rej';S.rcount++;yield WRITE();S.entries++;S.count++;return 'ok'}
+};
+function unlock(r){if(S.lockBy===r)S.lockBy=null}
+function reset(){
+  if(sim){cancelAnimationFrame(sim.raf);sim=null}
+  S=fresh();$('run').disabled=false;$('run').textContent='요청 200건 보내기';
+  $('grid').innerHTML='<i></i>'.repeat(TOTAL);cells=[...$('grid').children];
+  $('res').innerHTML='<p class="empty">보내기를 누르면 결과와 함께 불변식 세 가지를 점검해 드려요.</p>';
+  paths();show();
+}
+function run(){
+  reset();$('run').disabled=true;$('run').textContent='보내는 중…';
+  const reqs=[...Array(TOTAL)].map((_,i)=>({i,tries:0,gen:null,until:0,res:null,wait:false,lockWait:false}));
+  const queue=reqs.slice(),act=[];
+  sim={reqs,act,queue,raf:0};
+  const step=()=>{
+    S.tick++;
+    while(act.length<cfg.vu&&queue.length){const r=queue.shift();r.gen=FN[cfg.st](r);r.until=S.tick;act.push(r)}
+    for(const r of act.slice()){
+      if(r.lockWait){if(S.lockBy===null&&S.lockQ[0]===r){S.lockQ.shift();S.lockBy=r;r.lockWait=false;r.until=S.tick}else continue}
+      if(r.until>S.tick)continue;
+      const o=r.gen.next();
+      if(o.done){r.res=o.value;act.splice(act.indexOf(r),1);S.done++;
+        if(r.res==='ok'){S.ok++;if(S.ok>CAP)S.over++;r.res=S.ok>CAP?'over':'ok'}else if(r.res==='rej')S.rej++;else S.err++;
+        S.order.push(r);continue}
+      if(o.value==='lock'){if(S.lockBy===null&&!S.lockQ.length){S.lockBy=r;r.until=S.tick}else{r.lockWait=true;S.lockQ.push(r)}}
+      else r.until=S.tick+o.value;
+    }
+  };
+  const frame=()=>{for(let k=0;k<cfg.sp&&S.done<TOTAL;k++)step();show();
+    if(S.done<TOTAL)sim.raf=requestAnimationFrame(frame);else finish()};
+  sim.raf=requestAnimationFrame(frame);
+}
+function show(){
+  const s=ST.find(x=>x.id===cfg.st),act=sim?sim.act:[];
+  const box=(cls,k,v,bad)=>`<div class="${cls}${bad?' bad':''}"><small>${k}</small><b>${v}</b></div>`;
+  const mismatch=S.done===TOTAL&&S.count!==S.entries;
+  $('cnt').innerHTML=box('g','성공',S.ok,S.ok>CAP)+box('n','정상 거절',S.rej)+box('r','실패',S.err,S.err>0)+
+    box('a',cfg.st==='opt'?'재시도':'락 대기',cfg.st==='opt'?S.retry:S.lockQ.length)+
+    box('n','신청 내역 / 카운트',`${S.entries} / ${s.store==='redis'?S.rcount:S.count}`,mismatch||S.entries>CAP);
+  // 칸 색
+  S.order.forEach((r,j)=>{cells[j].className=r.res});
+  for(let j=S.order.length;j<TOTAL;j++){const r=act[j-S.order.length];cells[j].className=r?(r.lockWait||r.wait?'wait':'run'):''}
+  // 꼬리표
+  const busy=act.length;
+  note('api',busy?`처리 중 ${busy}`+(S.lockQ.length?` · 락 대기 ${S.lockQ.length}`:cfg.st==='opt'&&S.retry?` · 재시도 ${S.retry}`:''):S.done?'완료':'대기 중',null);
+  const bad=S.entries>CAP||S.count!==S.entries&&S.done===TOTAL;
+  note('db',`count ${S.count} · 내역 ${S.entries}`,S.done===TOTAL?(bad?'bad':'ok'):(S.entries>S.count+3&&cfg.st==='none'?'bad':null));
+  note('redis',s.store==='redis'?`남은 자리 ${CAP-S.rcount}`:'',S.done===TOTAL?'ok':null);
+}
+function finish(){
+  sim=null;$('run').disabled=false;$('run').textContent='다시 보내기';
+  const s=ST.find(x=>x.id===cfg.st),cnt=s.store==='redis'?S.rcount:S.count;
+  const inv=[[S.ok<=CAP,`① 성공 ≤ 정원`,`성공 ${S.ok}명`+(S.ok>CAP?`, ${S.ok-CAP}명 초과`:'')],
+    [cnt===S.entries,`② 카운트 = 신청 내역`,`카운트 ${cnt}, 내역 ${S.entries}`+(cnt!==S.entries?`, ${S.entries-cnt}건 사라짐 (Lost Update)`:'')],
+    [S.err===0,`③ 예상 못한 실패 0`,`실패 ${S.err}건`]];
+  const pass=inv.every(x=>x[0]);
+  const say={
+    none:cfg.vu===1?'한 명씩 오면 락이 없어도 멀쩡해요. 이 코드가 개발할 때는 통과하는 이유예요. 동시 사용자를 32로 바꿔 다시 보내 보세요.':'여러 요청이 같은 카운트를 읽고 각자 +1을 저장하면서 증가분이 사라졌어요. 카운트가 정원보다 한참 낮으니 검사를 계속 통과해서 정원보다 훨씬 많이 성공했어요.',
+    atomic:'확인과 증가를 SQL 한 문장으로 하니 DB가 행을 잠근 채 처리해서 틈이 없어요. 코드도 가장 단순해요.',
+    pess:'요청들이 락 앞에 줄을 서서 하나씩 읽고 써요. 정확하지만 락을 쥐는 시간이 길어지면 대기 줄도 길어져요.',
+    opt:`부딪힌 요청은 version이 바뀐 걸 보고 다시 시도했어요. 재시도 ${S.retry}번. 경쟁이 심할수록 재시도가 늘어 응답 시간의 꼬리가 길어져요.`,
+    redis:'메모리 위에서 확인과 증가를 한 번에 해서 가장 빨라요. 대신 Redis와 DB 사이가 어긋날 때를 대비한 보상 처리가 필요해요.'
+  }[cfg.st];
+  const rows=[['atomic','Atomic'],['pess','비관적 락'],['opt','낙관적 락'],['redis','Redis']].map(([k,n])=>{const b=BENCH[k];return `<tr class="${k===cfg.st?'on':''}"><td>${n}</td><td class="mono">${b[0].toFixed(1)}</td><td class="mono">${b[1].toFixed(1)}</td><td class="mono">${Math.round(b[2]).toLocaleString()}</td></tr>`}).join('');
+  const l=AB.find(s.lesson);
+  $('res').innerHTML=`<ul class="inv">${inv.map(([ok,k,v])=>`<li class="${ok?'':'x'}"><b>${ok?'✓':'✗'}</b><span><b style="font-family:inherit">${k}</b> · ${v}</span></li>`).join('')}</ul>
+    <p class="say">${pass?'':'<b>불변식이 깨졌어요.</b> '}${say}</p>
+    <div class="bench"><h3>실제 측정값 (선착순 프로젝트)</h3>
+    <table><tr><th>전략</th><th>평균 ms</th><th>p95 ms</th><th>처리량 req/s</th></tr>${rows}</table>
+    <p>k6 32 VUs · 정원 100 · 요청 200 · 워밍업 1회 제외 5회 평균. 네 전략 모두 성공 100, 거절 100, 실패 0을 확인했어요.${cfg.st==='none'?' 락 없음은 정합성이 깨져서 측정 대상에서 뺐어요.':''}</p></div>
+    ${l&&l.href?`<div class="lks"><a href="${l.href}">▶ ${l.name} 레슨</a></div>`:''}`;
+  show();
+}
+$('run').onclick=run;$('reset').onclick=reset;
+draw();reset();
+}
+</script>
+</body>
+</html>

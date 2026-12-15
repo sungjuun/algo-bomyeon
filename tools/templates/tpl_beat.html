@@ -214,7 +214,7 @@ const benchG=E('g',{opacity:0});benchG.style.transition='opacity .4s';
     T(benchG,760,y+21,Math.round(rps).toLocaleString()+' req/s',{'text-anchor':'end','font-size':13,'font-family':'JetBrains Mono, monospace',fill:name==='Redis'?'var(--acc)':'var(--ink)','font-weight':name==='Redis'?700:400});
     T(benchG,x0,y+46,'평균 '+avg.toFixed(1)+'ms',{'text-anchor':'start','font-size':11,fill:'var(--mute)'});
   });
-  T(benchG,40,448,'조건: 정원 100 · 요청 200 · k6 32 VUs · 워밍업 1회 제외, 5회 평균',{'text-anchor':'start','font-size':11,fill:'var(--mute)'});
+  T(benchG,40,448,'출처: 선착순 프로젝트 k6 측정 · 정원 100 · 요청 200 · 32 VUs · 워밍업 1회 제외, 5회 평균',{'text-anchor':'start','font-size':11,fill:'var(--mute)'});
 }
 const pk=E('g',{}),bub=E('g',{});
 
