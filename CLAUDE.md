@@ -21,6 +21,7 @@ site/                    배포되는 정적 사이트 (이 폴더만 올리면 
   bp-shop.html           설계도 원본(쇼핑몰) — 다른 설계도의 템플릿 역할
   bp-*.html              생성된 설계도 5개
   cheatsheet.html        섹션별 치트시트
+  lab.html, lab-data.js  실험실: 장애 해결 시나리오 (목록 + #id로 풀이 화면)
 content/lessons/         레슨 데이터: <id>.js (N 노드, S 단계, LEGEND/LEARN 등) + meta.json
 content/blueprints/      설계도 데이터: rush, board, chat, video, ticket
 tools/templates/         tpl_seq.html (순차 흐름 엔진), tpl_beat.html (동시 요청 엔진)
@@ -51,7 +52,7 @@ python3 tools/tests/shoot_blueprints.py rush board
 
 - PC 사용자 우선. 차분하고 눈이 편한 톤: 세이지 배경, 틸 포인트 색. 다크 모드 지원.
 - 글꼴: Pretendard (본문), JetBrains Mono (코드·숫자).
-- 레이아웃: 3단(왼쪽 사이드바 트리·가운데 레슨·오른쪽 설명), 상단 탭 학습 / 설계도 / 치트시트 / 실험실(준비 중).
+- 레이아웃: 3단(왼쪽 사이드바 트리·가운데 레슨·오른쪽 설명), 상단 탭 학습 / 설계도 / 치트시트 / 실험실.
 - 등장인물 이름은 **성준**.
 - 강좌명은 한글·영어 혼용 가능.
 - **모든 그림은 같은 스타일**(지금 것도, 앞으로 만들 것도):
@@ -84,6 +85,6 @@ const LEARN=[['배울 내용', 체크되는 단계 idx]];
 ## 남은 아이디어
 
 1. ~~치트시트에 새 레슨 12개 반영~~ (완료: `SH` 데이터의 `['#','레슨명']`은 소제목, `flow`는 `[['이름',[...]], ...]`로 여러 개 가능)
-2. 실험실 탭: 선착순 전략을 골라 직접 요청을 보내 보는 체험형 페이지
+2. ~~실험실 탭~~ (장애 해결 6개 완료: `site/lab.html` + 데이터 `site/lab-data.js`, 추가는 데이터에 항목만 넣으면 됨. 다음 후보: 선착순 전략을 골라 직접 요청을 보내 보는 체험)
 3. ~~설계도에도 단계별 자동 확대(DR.fit) 적용~~ (완료: `bp-shop.html`의 `fit()`이 실제 svg 가로세로 비율로 계산, 창 크기 바뀌면 다시 맞춤)
 4. ~~배포~~ (완료: Vercel)

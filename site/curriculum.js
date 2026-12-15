@@ -108,7 +108,7 @@
         <a class="${ctx.page === 'home' || ctx.page === 'lesson' ? 'on' : ''}" href="index.html"${ctx.page === 'home' ? ' aria-current="page"' : ''}>${ICON.book}학습</a>
         <a class="${ctx.page === 'blueprints' ? 'on' : ''}" href="blueprints.html"${ctx.page === 'blueprints' ? ' aria-current="page"' : ''}>${ICON.plan}설계도</a>
         <a class="${ctx.page === 'cheatsheet' ? 'on' : ''}" href="cheatsheet.html"${ctx.page === 'cheatsheet' ? ' aria-current="page"' : ''}>${ICON.sheet}치트시트</a>
-        <span aria-disabled="true" title="준비 중">${ICON.flask}실험실</span>
+        <a class="${ctx.page === 'lab' ? 'on' : ''}" href="lab.html"${ctx.page === 'lab' ? ' aria-current="page"' : ''}>${ICON.flask}실험실</a>
       </nav>
       <div class="ab-tools">
         <label class="ab-search">${ICON.search}<input id="q" placeholder="${ctx.page === 'lesson' ? '이 레슨의 단계 검색…' : '레슨과 개념 검색…'}" aria-label="검색"><kbd>Ctrl K</kbd></label>
@@ -130,7 +130,7 @@
     const th = get('lt', null); if (th) document.documentElement.dataset.theme = th;
     const tb = document.getElementById('themeBtn');
     if (tb) tb.onclick = () => { const r = document.documentElement, d = r.dataset.theme === 'dark'; r.dataset.theme = d ? 'light' : 'dark'; set('lt', r.dataset.theme); };
-    if (ctx.page === 'blueprints' || ctx.page === 'cheatsheet') {
+    if (ctx.page === 'blueprints' || ctx.page === 'cheatsheet' || ctx.page === 'lab') {
       const q = document.getElementById('q');
       if (q) q.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const v = q.value.trim().toLowerCase(); const l = v && AB.all().find(l => l.href && (l.name + ' ' + l.sec.name).toLowerCase().includes(v)); if (l) location.href = l.href; });
     }
