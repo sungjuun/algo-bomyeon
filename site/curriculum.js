@@ -168,7 +168,7 @@
 .ab-sec li>a svg{color:var(--acc);flex:none}.ab-sec li>span.soon{color:var(--mute);opacity:.75}.ab-sec li>span svg{flex:none}
 .ab-sec li span{flex:1}.ab-sec em{font-style:normal;font-size:11px;font-weight:600;color:var(--mute);white-space:nowrap}.ab-sec a.done em{color:var(--acc)}
 .ab-none{color:var(--mute);font-size:14px;padding:12px 8px}
-.ab-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0;padding:12px 18px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}.ab-foot a{color:var(--mute);white-space:nowrap}.ab-foot a:hover{color:var(--ink)}
+.ab-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0;padding:16px 18px 18px;line-height:1.4;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}.ab-foot a{color:var(--mute);white-space:nowrap}.ab-foot a:hover{color:var(--ink)}
 
 .ab-body{min-width:0}
 @media(max-width:1100px){.ab-hdr{grid-template-columns:auto 1fr auto}.ab-tabs span{display:none}}
