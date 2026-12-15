@@ -53,7 +53,9 @@
     savedStep(id) { const v = AB.progress()[id]; return v ? v.s : 0; },
     status(id) { const v = AB.progress()[id]; return !v ? 'none' : v.d ? 'done' : 'doing'; },
     secDone(s) { return s.lessons.filter(l => AB.status(l.id) === 'done').length; },
-    doneCount() { return AB.all().filter(l => AB.status(l.id) === 'done').length; }
+    doneCount() { return AB.all().filter(l => AB.status(l.id) === 'done').length; },
+    hasProgress() { return Object.keys(AB.progress()).length > 0; },
+    reset() { try { [KEY, LAST, OPEN].forEach(k => localStorage.removeItem(k)); } catch (e) {} }
   };
 
   const ICON = {
@@ -79,7 +81,7 @@
       const ls = s.lessons.filter(l => !f || (l.name + ' ' + s.name).toLowerCase().includes(f));
       if (!ls.length) return '';
       const isOpen = f || (ctx.id && s === curSec) ? true : open && s.no in open ? open[s.no] : s === curSec;
-      return `<details class="ab-sec" data-no="${s.no}"${isOpen ? ' open' : ''}><summary>${ICON.chev}${ICON.folder(s.color)}<span>${s.no}. ${s.name}</span><small>${AB.secDone(s)}/${s.lessons.length}</small></summary><ul>` +
+      return `<details class="ab-sec" data-no="${s.no}"${isOpen ? ' open' : ''}><summary>${ICON.chev}${ICON.folder(s.color)}<span>${s.no}. ${s.name}</span></summary><ul>` +
         ls.map(l => {
           const v = p[l.id], st = v ? (v.d ? '완료' : (v.s + 1) + '/' + v.t) : '';
           const cur = l.id === ctx.id;
@@ -93,7 +95,7 @@
   AB.refresh = function () {
     const t = document.getElementById('ab-tree'); if (!t) return;
     const sc = t.scrollTop; t.innerHTML = tree(); t.scrollTop = sc;
-    const n = document.getElementById('ab-done'); if (n) n.textContent = `${AB.doneCount()} / ${AB.all().length}`;
+    const n = document.getElementById('ab-done'); if (n) n.hidden = !AB.hasProgress();
   };
   AB.filter = function (v) { ctx.filter = v || ''; AB.refresh(); };
 
@@ -116,7 +118,7 @@
       side.innerHTML =
         `<div class="ab-st"><span>${ICON.folder('var(--ink)')}코스</span><small>레슨 ${AB.all().length}개</small></div>
         <div class="ab-tree" id="ab-tree"></div>
-        <a class="ab-foot" href="index.html#courses"><span>진행률</span><span><b class="mono" id="ab-done"></b> ›</span></a>`;
+        <p class="ab-foot">본 레슨은 이 브라우저에만 기록돼요<a id="ab-done" href="index.html#reset" hidden>기록 지우기</a></p>`;
       side.addEventListener('click', e => {
         const sm = e.target.closest('summary'); if (!sm || ctx.filter) return;
         const d = sm.parentElement;
@@ -166,8 +168,8 @@
 .ab-sec li>a svg{color:var(--acc);flex:none}.ab-sec li>span.soon{color:var(--mute);opacity:.75}.ab-sec li>span svg{flex:none}
 .ab-sec li span{flex:1}.ab-sec em{font-style:normal;font-size:11px;font-weight:600;color:var(--mute);white-space:nowrap}.ab-sec a.done em{color:var(--acc)}
 .ab-none{color:var(--mute);font-size:14px;padding:12px 8px}
-.ab-foot{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-top:1px solid var(--line);font-weight:700;font-size:14px;text-decoration:none;color:var(--ink)}
-.ab-foot:hover{background:var(--l)}.ab-foot .mono{font-family:"JetBrains Mono",monospace}
+.ab-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0;padding:12px 18px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}.ab-foot a{color:var(--mute);white-space:nowrap}.ab-foot a:hover{color:var(--ink)}
+
 .ab-body{min-width:0}
 @media(max-width:1100px){.ab-hdr{grid-template-columns:auto 1fr auto}.ab-tabs span{display:none}}
 @media(max-width:900px){.ab-layout{grid-template-columns:minmax(0,1fr)}.ab-side{display:none}.ab-search{display:none}}`;

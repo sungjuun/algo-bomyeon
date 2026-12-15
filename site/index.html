@@ -63,20 +63,16 @@ div.q{opacity:.7}
 .row{display:flex;gap:16px;flex-wrap:wrap}
 .cont{flex:2 1 440px;display:flex;gap:18px;align-items:center;padding:18px 22px;text-decoration:none}
 .cont:hover{border-color:var(--acc)}
-.cont small,.me small{font-size:12px;color:var(--mute)}
+.cont small{font-size:12px;color:var(--mute)}
 .cont b{display:block;font-size:19px;font-weight:800;margin-top:2px}
 .bar{height:6px;border-radius:3px;background:var(--l);margin-top:10px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
 .arrow{width:44px;height:44px;flex:none;border-radius:50%;background:var(--acc);color:var(--accI);display:grid;place-items:center;font-size:18px}
-.me{flex:1 1 260px;padding:18px 22px}
-.me .big{display:flex;align-items:baseline;gap:6px;margin-top:2px}.me .big b{font-size:30px}.me .big span{color:var(--mute)}
-.segs{display:flex;gap:3px;margin-top:8px}.segs i{flex:1;height:8px;border-radius:2px;background:var(--l)}.segs i.d{background:var(--acc)}.segs i.g{background:color-mix(in srgb,var(--acc) 40%,var(--l))}
 </style>
 <section class="row">
   <a class="card cont" id="cont" href="session-cookie.html">
     <div style="flex:1"><small id="contK">처음이라면 여기부터 · 02. 인증과 보안</small><b id="contT">세션과 쿠키</b><div class="bar"><i id="contBar" style="width:0%"></i></div><small id="contS" style="display:block;margin-top:6px">10단계 · 약 12분</small></div>
     <span class="arrow" aria-hidden="true">→</span>
   </a>
-  <div class="card me"><small>내 진행</small><div class="big"><b class="mono" id="doneN">0</b><span id="doneT">/ 24 레슨 완료</span></div><div class="segs" id="segs"></div></div>
 </section>
 
 <style>
@@ -89,7 +85,7 @@ a.sc:hover{border-color:var(--acc)}
 .sc .t{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mute)}.sc .t span:nth-child(3){flex:1}
 .sc b{font-size:18px;font-weight:800}
 .sc p{font-size:13.5px;color:var(--mute);line-height:1.55;flex:1}
-.sc .pr{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mute)}.sc .pr .bar{flex:1;margin:0}
+.sc .pr{font-size:12px;color:var(--mute)}
 .sc .ready{font-size:12px;color:var(--accD);font-weight:600}
 </style>
 <section id="courses">
@@ -99,7 +95,7 @@ a.sc:hover{border-color:var(--acc)}
 
 <footer style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--mute);padding-top:10px;border-top:1px solid var(--line)">
   <span>알고 보면 · 매일 쓰는 기술의 속을 한 단계씩</span>
-  <span>진행 상황은 이 브라우저에만 저장돼요</span>
+  <span>본 레슨은 로그인 없이 이 브라우저에만 기록돼요 <button id="reset" type="button" hidden style="margin-left:8px;font:inherit;color:var(--ink);background:none;border:1.5px solid var(--line);border-radius:999px;padding:1px 10px;cursor:pointer">기록 지우기</button></span>
 </footer>
 </main>
 </div></div>
@@ -140,10 +136,9 @@ $('contS').textContent=tp?(tp.d?'완료한 레슨':`${tp.t}단계 중 ${tp.s+1}�
 const firstReady=ready.find(l=>AB.status(l.id)!=='done');
 if(firstReady)$('startBtn').href=firstReady.href;
 
-// 내 진행
-const done=all.filter(l=>AB.status(l.id)==='done').length;
-$('doneN').textContent=done;$('doneT').textContent=`/ ${all.length} 레슨 완료`;
-$('segs').innerHTML=all.map(l=>{const s=AB.status(l.id);return `<i class="${s==='done'?'d':s==='doing'?'g':''}" title="${l.name}"></i>`}).join('');
+// 기록 지우기 (기록이 있을 때만)
+if(AB.hasProgress()){const r=$('reset');r.hidden=false;r.onclick=()=>{if(confirm('이 브라우저에 남은 레슨 기록을 모두 지울까요?')){AB.reset();location.replace('index.html')}}}
+if(location.hash==='#reset'&&AB.hasProgress())$('reset').focus();
 
 // 섹션 카드
 $('secInfo').textContent=`섹션 ${AB.CURR.length}개 · 지금 볼 수 있는 레슨 ${ready.length}개`;
@@ -151,7 +146,7 @@ $('grid').innerHTML=AB.CURR.map(s=>{
   const r=s.lessons.find(l=>l.href),d=AB.secDone(s),n=s.lessons.length;
   const inner=`<div class="t"><svg width="26" height="21" viewBox="0 0 20 16" aria-hidden="true"><path d="M1 3a2 2 0 0 1 2-2h4.5l2 2H17a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2z" fill="${s.color}"/></svg><span class="mono">${s.no}</span><span></span><span>레슨 ${n}개</span></div>
   <b>${s.name}</b><p>${s.desc}</p>${r?`<span class="ready">지금 볼 수 있어요 · ${r.name} →</span>`:'<span class="ready" style="color:var(--mute)">준비 중</span>'}
-  <div class="pr"><div class="bar"><i style="width:${Math.round(d/n*100)}%;background:${s.color}"></i></div><span class="mono">${d}/${n}</span></div>`;
+  ${d?`<span class="pr">✓ ${d}개 봤어요</span>`:''}`;
   return r?`<a class="card sc" href="${r.href}">${inner}</a>`:`<div class="card sc">${inner}</div>`;
 }).join('');
 
