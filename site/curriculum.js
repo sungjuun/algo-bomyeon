@@ -317,7 +317,7 @@
   const REPO = 'https://github.com/sungjuun/algo-bomyeon/blob/main/examples/';
   const EXAMPLES = {
     'variables-types': ['java/VariablesTypes.java'], 'control-flow': ['java/ControlFlow.java'],
-    'functions-stack': ['java/FunctionsStack.java'], 'binary': ['java/Binary.java'], 'java-oop': ['java/JavaOop.java'],
+    'functions-stack': ['java/FunctionsStack.java'], 'binary': ['java/Binary.java'], 'java-oop': ['java/JavaOop.java', 'spring-shop/src/main/java/shop/domain/Order.java'],
     'array-list': ['java/ArrayListDemo.java'], 'stack-queue': ['java/StackQueue.java'], 'hash-table': ['java/HashTable.java'],
     'tree-heap': ['java/TreeHeap.java'], 'big-o': ['java/BigO.java'], 'recursion': ['java/Recursion.java'],
     'sorting': ['java/Sorting.java'], 'binary-search': ['java/BinarySearch.java'],
@@ -326,18 +326,38 @@
     'greedy': ['java/GreedyBacktracking.java'], 'backtracking': ['java/GreedyBacktracking.java'],
     'dp-basics': ['java/DynamicProgramming.java'], 'dp-apply': ['java/DynamicProgramming.java'], 'lru-cache': ['java/LruCache.java'],
     'process-thread': ['java/Concurrency.java'], 'sync': ['java/Concurrency.java'],
-    'seonchaksun': ['java/Concurrency.java', 'sql/transactions.sql'],
+    'seonchaksun': ['java/Concurrency.java', 'sql/transactions.sql', 'spring-shop/src/main/java/shop/repository/ProductRepository.java', 'spring-shop/src/test/java/shop/ConcurrencyTest.java'],
     'sql-basics': ['sql/sql-basics.sql'], 'join-plan': ['sql/sql-basics.sql'], 'normalize': ['sql/01-schema.sql'],
-    'index': ['sql/index.sql'], 'isolation': ['sql/transactions.sql'], 'atomic-mvcc': ['sql/transactions.sql'], 'dedupe': ['sql/transactions.sql']
+    'index': ['sql/index.sql'], 'isolation': ['sql/transactions.sql'], 'atomic-mvcc': ['sql/transactions.sql'], 'dedupe': ['sql/transactions.sql'],
+    // spring-shop: Spring Boot로 실행하는 쇼핑몰 예제 (examples/spring-shop)
+    'java-exception': ['spring-shop/src/main/java/shop/service/BusinessException.java', 'spring-shop/src/main/java/shop/service/ErrorCode.java'],
+    'spring-di': ['spring-shop/src/main/java/shop/service/OrderService.java', 'spring-shop/src/test/java/shop/OrderServiceTest.java'],
+    'controller': ['spring-shop/src/main/java/shop/web/OrderController.java', 'spring-shop/src/main/java/shop/web/ProductController.java'],
+    'rest-status': ['spring-shop/src/main/java/shop/web/ProductController.java', 'spring-shop/requests.http'],
+    'validation': ['spring-shop/src/main/java/shop/web/Dtos.java'],
+    'error-response': ['spring-shop/src/main/java/shop/web/GlobalExceptionHandler.java', 'spring-shop/src/main/java/shop/service/ErrorCode.java'],
+    'jpa-basics': ['spring-shop/src/main/java/shop/domain/Order.java', 'spring-shop/src/main/java/shop/repository/OrderRepository.java'],
+    'transactional': ['spring-shop/src/main/java/shop/service/OrderService.java', 'spring-shop/src/test/java/shop/ApiTest.java'],
+    'n-plus-one': ['spring-shop/src/main/java/shop/repository/OrderRepository.java', 'spring-shop/src/test/java/shop/NPlusOneTest.java'],
+    'locks': ['spring-shop/src/main/java/shop/repository/ProductRepository.java', 'spring-shop/src/test/java/shop/ConcurrencyTest.java'],
+    'password-hash': ['spring-shop/src/main/java/shop/config/SecurityConfig.java'],
+    'jwt': ['spring-shop/src/main/java/shop/security/TokenService.java', 'spring-shop/src/test/java/shop/TokenServiceTest.java'],
+    'spring-security': ['spring-shop/src/main/java/shop/security/JwtFilter.java', 'spring-shop/src/main/java/shop/config/SecurityConfig.java'],
+    'unit-test': ['spring-shop/src/test/java/shop/OrderTest.java', 'spring-shop/src/test/java/shop/OrderServiceTest.java', 'spring-shop/src/test/java/shop/TokenServiceTest.java'],
+    'integration-test': ['spring-shop/src/test/java/shop/ApiTest.java'],
+    'docker': ['spring-shop/Dockerfile'],
+    'k8s-basics': ['spring-shop/src/main/resources/application.yml']
   };
   function examplesBox(id) {
     const ex = EXAMPLES[id], learn = document.querySelector('.panel.learn');
     if (!ex || !learn || document.getElementById('ab-ex')) return;
     const box = document.createElement('div'); box.className = 'panel ab-ex'; box.id = 'ab-ex';
-    const java = ex.some(f => f.startsWith('java/')), sql = ex.some(f => f.startsWith('sql/'));
-    box.innerHTML = `<h3>따라 해 보기</h3><p>그대로 실행되는 전체 코드예요. 결과를 스스로 확인하고 맞으면 "통과"를 출력해요.</p>` +
-      ex.map(f => `<a href="${REPO}${f}" target="_blank" rel="noopener"><code>${f.split('/')[1]}</code><span aria-hidden="true">↗</span></a>`).join('') +
+    const java = ex.some(f => f.startsWith('java/')), sql = ex.some(f => f.startsWith('sql/')),
+      spring = ex.some(f => f.startsWith('spring-shop/'));
+    box.innerHTML = `<h3>따라 해 보기</h3><p>${java || sql ? '그대로 실행되는 전체 코드예요. 결과를 스스로 확인하고 맞으면 "통과"를 출력해요.' : '레슨 내용을 실제 Spring Boot 프로젝트에 옮긴 코드예요. 테스트로 동작을 확인할 수 있어요.'}</p>` +
+      ex.map(f => `<a href="${REPO}${f}" target="_blank" rel="noopener"><code>${f.split('/').pop()}</code><span aria-hidden="true">↗</span></a>`).join('') +
       (java ? `<small>Java 17+: <code>java -Dfile.encoding=UTF-8 ${ex.find(f => f.startsWith('java/')).split('/')[1]}</code></small>` : '') +
+      (spring ? `<small>Spring Boot 쇼핑몰: <code>examples/spring-shop</code>에서 <code>./gradlew test</code> (<a href="${REPO}spring-shop/README.md" target="_blank" rel="noopener">방법</a>)</small>` : '') +
       (sql ? `<small>MySQL: <code>examples/sql/compose.yml</code>로 띄운 뒤 실행 (<a href="${REPO}README.md" target="_blank" rel="noopener">방법</a>)</small>` : '');
     learn.after(box);
   }

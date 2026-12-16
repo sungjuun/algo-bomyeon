@@ -12,7 +12,7 @@
 ![레슨 화면: 요청의 흐름(HTTP) 4단계, TLS 핸드셰이크](docs/images/lesson.png)
 
 <p align="center">
-  <b>레슨 90개</b> · <b>레슨 끝 퀴즈 270문제</b> · <b>실행 예제 23개</b> · <b>설계도 6개</b> · <b>장애 해결 시나리오 20개</b> · <b>면접 질문 97개</b> · <b>용어 풀이 137개</b><br>
+  <b>레슨 90개</b> · <b>레슨 끝 퀴즈 270문제</b> · <b>실행 예제 23개 + Spring Boot 쇼핑몰</b> · <b>설계도 6개</b> · <b>장애 해결 시나리오 20개</b> · <b>면접 질문 97개</b> · <b>용어 풀이 137개</b><br>
   로그인 없이, 빌드 도구 없이, 정적 HTML/JS만으로
 </p>
 
@@ -109,7 +109,7 @@ site/                 배포되는 정적 사이트 (Vercel Root Directory)
   lab.html, lab-data.js, lab-rush.html   실험실
   interview.html      면접 질문 (interview-data.js)
   quiz-data.js        레슨 끝 퀴즈
-examples/             직접 실행하는 Java 예제와 SQL 예제(MySQL docker compose)
+examples/             직접 실행하는 Java 예제, SQL 예제(MySQL docker compose), Spring Boot 쇼핑몰(spring-shop, 테스트 21개)
 content/              레슨·설계도 데이터
 docs/images/          README 화면 캡처
 tools/                생성기, 템플릿, 검사

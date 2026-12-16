@@ -3,6 +3,19 @@
 레슨에 나오는 코드를 **그대로 붙여 넣어 실행할 수 있는** 전체 예제예요. 각 예제는 결과를 스스로 확인하고, 모두 맞으면 마지막 줄에 `통과`를 출력해요.
 레슨 화면 오른쪽 "따라 해 보기" 상자에서 해당 파일로 바로 갈 수 있어요.
 
+## Spring Boot 쇼핑몰 (`spring-shop/`)
+
+2·3단계 레슨(컨트롤러, 검증, 에러 응답, JPA, @Transactional, N+1, 선착순, JWT, Spring Security, 테스트, Docker)을
+한 프로젝트로 모은 쇼핑몰이에요. JDK 17만 있으면 설치 없이 실행돼요(메모리 DB).
+
+```bash
+cd examples/spring-shop
+./gradlew test       # 테스트 21개 (Windows: gradlew.bat test)
+./gradlew bootRun    # http://localhost:8080/api/products
+```
+
+레슨과 코드의 연결, 직접 바꿔 보는 실험은 [spring-shop/README.md](spring-shop/README.md)에 있어요.
+
 ## Java (`java/`)
 
 JDK 17 이상만 있으면 돼요. 빌드 도구 없이 파일 하나를 바로 실행해요.

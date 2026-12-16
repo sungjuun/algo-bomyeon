@@ -29,8 +29,10 @@ site/                    배포되는 정적 사이트 (이 폴더만 올리면 
   glossary.js            용어 풀이: GLOSS 데이터 + 레슨·실험실 본문(#sBody, #sIns, #pWhen)에 밑줄과 풀이 상자. AB.mount가 불러옴
   lab.html, lab-data.js  실험실: 장애 해결 시나리오 20개 (목록 + #id로 풀이 화면)
   lab-rush.html          실험실: 선착순 직접 해 보기 (브라우저 안 시뮬레이션 + 실제 k6 측정값)
-examples/java/           직접 실행하는 예제(파일 하나 = 레슨 하나 이상, 마지막 줄 "통과"). 레슨 연결은 curriculum.js EXAMPLES
+examples/java/           직접 실행하는 예제(파일 하나 = 레슨 하나 이상, 마지막 줄 "통과"). 레슨 연결은 curriculum.js EXAMPLES (spring-shop 파일도 같은 맵)
 examples/sql/            MySQL 예제(compose.yml + 01-schema.sql). 로컬 도커가 없으면 CI(examples job)에서만 검사
+examples/spring-shop/    Spring Boot 4 쇼핑몰(H2 기본, mysql 프로필). 테스트 21개, CI에서 test와 docker build.
+                         이 PC에서는 Claude의 Bash 안에서 Gradle 데몬 연결이 막혀 터미널 탭에서 gradlew.bat --no-daemon 실행
 content/lessons/         레슨 데이터: <id>.js (N 노드, S 단계, LEGEND/LEARN 등) + meta.json
 content/blueprints/      설계도 데이터: rush, board, chat, video, ticket
 tools/templates/         tpl_seq.html (순차 흐름 엔진), tpl_beat.html (동시 요청 엔진)

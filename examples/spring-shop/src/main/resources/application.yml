@@ -1,0 +1,36 @@
+# 기본: 설치 없이 바로 실행되는 메모리 DB(H2). 끄면 데이터가 사라져요.
+spring:
+  autoconfigure:
+    # 로그인은 JWT 필터가 맡으니, 스프링이 만드는 기본 사용자(임시 비밀번호)는 끄기
+    exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
+  datasource:
+    url: jdbc:h2:mem:shop;MODE=MySQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false   # 레슨: N+1 — 트랜잭션 밖에서 지연 로딩이 몰래 일어나지 않게
+    properties:
+      hibernate:
+        format_sql: true
+
+shop:
+  jwt:
+    # 예제용 값이에요. 운영에서는 환경 변수 SHOP_JWT_SECRET으로 바꿔 넣으세요.
+    secret: ${SHOP_JWT_SECRET:local-example-secret-change-me-0123456789}
+    ttl: 30m
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true   # /actuator/health/liveness, /readiness (Kubernetes 기초 레슨)
+
+logging:
+  level:
+    org.hibernate.SQL: debug   # 실행되는 SQL을 로그로 보기

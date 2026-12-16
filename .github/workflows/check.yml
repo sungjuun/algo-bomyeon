@@ -54,9 +54,10 @@ jobs:
         run: python tools/tests/check_lab.py
 
   examples:
-    # examples/의 실행 예제: Java는 실행해서 "통과"인지, SQL은 MySQL 8.0에서 실행하고 결과 값 확인
+    # examples/의 실행 예제: Java는 실행해서 "통과"인지, SQL은 MySQL 8.0에서 실행하고 결과 값 확인,
+    # spring-shop은 테스트 21개와 Docker 이미지 빌드
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       PYTHONUTF8: '1'
     services:
@@ -74,6 +75,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
+          cache-dependency-path: examples/spring-shop/build.gradle
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -83,3 +86,9 @@ jobs:
           MYSQL_PORT: '3306'
           MYSQL_PWD: algo
         run: python tools/tests/check_examples.py --sql
+      - name: Spring Boot 쇼핑몰 테스트 (examples/spring-shop)
+        working-directory: examples/spring-shop
+        run: chmod +x gradlew && ./gradlew --no-daemon test
+      - name: Spring Boot 쇼핑몰 Docker 이미지 빌드
+        working-directory: examples/spring-shop
+        run: docker build -t spring-shop .

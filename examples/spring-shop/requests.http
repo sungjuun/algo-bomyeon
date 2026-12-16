@@ -1,0 +1,48 @@
+### IntelliJ·VS Code(REST Client)에서 바로 보내 볼 수 있는 요청들
+### 1) 상품 목록 (로그인 없이)
+GET http://localhost:8080/api/products
+
+### 2) 로그인 → 응답의 token을 아래 @token에 붙여 넣기
+POST http://localhost:8080/api/login
+Content-Type: application/json
+
+{"email": "sungjun@example.com", "password": "password1"}
+
+###
+@token = 여기에_토큰
+
+### 3) 주문하기 → 201 Created, Location 헤더
+POST http://localhost:8080/api/orders
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"items": [{"productId": 1, "quantity": 2}, {"productId": 2, "quantity": 1}]}
+
+### 4) 재고보다 많이 → 409 OUT_OF_STOCK
+POST http://localhost:8080/api/orders
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"items": [{"productId": 3, "quantity": 5}]}
+
+### 5) 잘못된 입력 → 400, 어느 필드가 틀렸는지
+POST http://localhost:8080/api/orders
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"items": [{"productId": 1, "quantity": 0}]}
+
+### 6) 내 주문 목록 (fetch join으로 쿼리 한 번)
+GET http://localhost:8080/api/orders/mine
+Authorization: Bearer {{token}}
+
+### 7) 주문 취소 → 204, 재고 복구
+POST http://localhost:8080/api/orders/1/cancel
+Authorization: Bearer {{token}}
+
+### 8) 일반 회원이 관리자 API → 403
+POST http://localhost:8080/api/admin/products
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"name": "새 상품", "price": 1000, "stock": 1}
