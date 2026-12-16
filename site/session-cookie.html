@@ -100,13 +100,14 @@ main>aside{display:flex;flex-direction:column;gap:18px}
 .step{padding:18px;display:flex;flex-direction:column;min-height:420px}
 .shead{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600}
 .tag{font-size:11px;font-weight:600;padding:2px 9px;border-radius:4px;border:1.5px solid var(--line);background:var(--p)}
-.step h2{font-size:24px;line-height:1.35;margin:12px 0 10px;font-weight:600;letter-spacing:-.02em}
-.step p,.sb{font-size:15px;color:var(--ink)}
-.step pre{background:var(--l);border-radius:6px;padding:10px 12px;margin:10px 0;font:12px/1.6 "JetBrains Mono",monospace;white-space:pre;overflow-x:auto}
+.step h2{font-size:24px;line-height:1.35;margin:12px 0 16px;font-weight:600;letter-spacing:-.02em}
+.step p,.sb{font-size:15.5px;line-height:1.85;color:var(--ink)}
+.sb p{margin:0 0 12px}.sb p:last-child{margin-bottom:0}.sb b{font-weight:650}
+.step pre{background:var(--l);border-radius:6px;padding:12px;margin:14px 0;font:12px/1.6 "JetBrains Mono",monospace;white-space:pre;overflow-x:auto}
 .step pre code{background:none;padding:0}
 .step code{background:var(--l);border-radius:3px;padding:1px 5px;font-size:12.5px;font-family:"JetBrains Mono",monospace;color:inherit}
-.ins{margin-top:16px;padding:14px;border-radius:8px;background:var(--p);border:0;display:flex;gap:10px;font-size:13px}
-.ins b{display:block;font-size:11px;color:var(--pB)}
+.ins{margin-top:20px;padding:16px 18px;border-radius:8px;background:var(--p);border:0;display:flex;gap:14px;font-size:14px;line-height:1.8}
+.ins>div>b:first-child{display:block;font-size:11.5px;color:var(--pB);margin-bottom:4px;letter-spacing:.02em}
 .ins svg{flex:none}
 .grow{flex:1}
 .nav{display:flex;gap:8px;margin-top:18px}
@@ -230,12 +231,29 @@ function pause(){
 }
 const $=id=>document.getElementById(id),setT=(id,v)=>$(id).textContent=v;
 const dots=$('dots');
+// 본문을 문장 두 개씩 문단으로 나눠 읽기 쉽게 (<pre>·목록·표는 그대로, 태그 안에서는 자르지 않음)
+function paraHTML(h){
+  if(!h||/<p[ >]/.test(h)) return h;
+  return h.split(/(<pre[\s\S]*?<\/pre>|<ul[\s\S]*?<\/ul>|<ol[\s\S]*?<\/ol>|<table[\s\S]*?<\/table>)/).map(x=>{
+    if(!x.trim()) return '';
+    if(/^<(pre|ul|ol|table)/.test(x)) return x;
+    const s=[];let d=0,st=0;
+    for(let i=0;i<x.length;i++){
+      if(x[i]==='<'){ if(x[i+1]==='/') d--; else if(!/^<br/.test(x.slice(i))) d++; i=x.indexOf('>',i); continue; }
+      if(d===0&&/[.?!]/.test(x[i])&&/[가-힣)」"']/.test(x[i-1]||'')&&x[i+1]===' '){ s.push(x.slice(st,i+1)); st=i+2; }
+    }
+    s.push(x.slice(st));
+    const t=s.map(z=>z.trim()).filter(Boolean),out=[];
+    for(let i=0;i<t.length;i+=2) out.push('<p>'+t.slice(i,i+2).join(' ')+'</p>');
+    return out.join('');
+  }).join('');
+}
 dots.innerHTML=S.map((s,i)=>`<button data-i="${i}" aria-label="${i+1}단계: ${s.cap}"><i>${i+1}</i><small>${s.cap}</small></button>`).join('');
 $('learn').innerHTML=LEARN.map(l=>`<li>${l[0]}</li>`).join('');
 
 function go(i){
   cur=Math.max(0,Math.min(S.length-1,i));const s=S[cur];
-  setT('sNo',`단계 ${cur+1} / ${S.length}`);setT('sTag',s.tag);setT('sTitle',s.t);$('sBody').innerHTML=s.b;$('sIns').innerHTML=s.i;
+  setT('sNo',`단계 ${cur+1} / ${S.length}`);setT('sTag',s.tag);setT('sTitle',s.t);$('sBody').innerHTML=paraHTML(s.b);$('sIns').innerHTML=s.i;
   setT('trc',`${S.length}단계 중 ${cur+1}단계`);
   s.c.forEach((v,j)=>{const c=$('c'+j);c.querySelector('b').textContent=v;c.classList.toggle('warn',s.w===j);c.classList.toggle('good',s.good===j)});
   for(const k in N)G[k].setAttribute('opacity',s.show.includes(k)?1:0);
@@ -267,7 +285,7 @@ function fitStep(){
   st.parentNode.appendChild(c);
   const tag=c.querySelector('.tag'),h=c.querySelector('h2'),b=c.querySelector('.sb'),ins=c.querySelector('.ins span'),nb=c.querySelector('.nav button:last-child');
   if(nb)nb.style.display='';
-  S.forEach(s=>{tag.textContent=s.tag;h.textContent=s.t;b.innerHTML=s.b;ins.innerHTML=s.i;mx=Math.max(mx,c.offsetHeight)});
+  S.forEach(s=>{tag.textContent=s.tag;h.textContent=s.t;b.innerHTML=paraHTML(s.b);ins.innerHTML=s.i;mx=Math.max(mx,c.offsetHeight)});
   c.remove();st.style.minHeight=Math.max(420,Math.ceil(mx))+'px';
 }
 fitStep();if(document.fonts)document.fonts.ready.then(fitStep);
