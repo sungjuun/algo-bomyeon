@@ -1,0 +1,51 @@
+# push·PR마다 사이트를 자동으로 검사해요.
+# 1) 생성된 레슨·설계도가 원본(content/, 템플릿)과 같은지  2) 메인이 멀쩡한지
+# 3) 레슨 전부(check_lessons.py)  4) 실험실 전부(check_lab.py)
+name: 사이트 검사
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Playwright 설치
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+
+      - name: 생성된 파일이 원본과 같은지
+        run: |
+          python tools/build_lessons.py > /dev/null
+          python tools/build_blueprints.py > /dev/null
+          if ! git diff --exit-code --stat -- site; then
+            echo "::error::site/의 생성된 파일이 원본과 달라요. 원본을 고친 뒤 build_lessons.py·build_blueprints.py를 다시 돌려 커밋하세요."
+            exit 1
+          fi
+
+      - name: 메인 페이지
+        run: test "$(grep -c '궁금했던' site/index.html)" = 1
+
+      - name: 레슨 검사
+        run: python tools/tests/check_lessons.py
+
+      - name: 실험실 검사
+        run: python tools/tests/check_lab.py

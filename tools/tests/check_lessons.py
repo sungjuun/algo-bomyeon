@@ -8,6 +8,7 @@
 - 그림 경로에 NaN·undefined (선이 깨짐)
 - 코드 블록(pre)이 오른쪽 설명 칸을 넘침
 - 그 단계에 보여야 할 블록이 확대된 그림 밖으로 잘림
+- 연결선이 아이소메트릭 축(±30°, 세로)을 벗어남 (DR.paths가 예비로 비스듬한 선을 그린 경우)
 - 데이터 실수: show·flow·note·LINKS가 없는 노드를 가리킴, note 노드가 그 단계 show에 없음,
   w·good이 칩 범위를 넘음, LEARN이 없는 단계를 가리킴, seq 레슨에 N.web 없음
 
@@ -106,6 +107,21 @@ STEP_CHECK = r"""([src, i]) => {
 }"""
 
 
+# 연결선(path)의 곧은 토막이 모두 ±30° 또는 세로인지. route 형식은 M L 또는 M L Q L
+AXIS_CHECK = r"""() => [...document.querySelectorAll('svg#d path[marker-end], svg#d path[stroke-dasharray]')].map((p, i) => {
+  const n = (p.getAttribute('d') || '').match(/-?[\d.]+/g);
+  if (!n) return null;
+  const m = n.map(Number), segs = m.length === 4 ? [[0, 1, 2, 3]] : [[0, 1, 2, 3], [6, 7, 8, 9]];
+  const bad = segs.map(([a, b, c, d]) => {
+    const dx = m[c] - m[a], dy = m[d] - m[b];
+    if (Math.hypot(dx, dy) < 3) return null;
+    let t = Math.abs(Math.atan2(dy, dx) * 180 / Math.PI); t = t > 90 ? 180 - t : t;
+    return Math.abs(t - 30) < 1.5 || Math.abs(t - 90) < 1.5 ? null : Math.round(t);
+  }).filter(v => v !== null);
+  return bad.length ? `${i + 1}번째 선 ${bad.join(', ')}°` : null;
+}).filter(Boolean)"""
+
+
 def check(ok, msg):
     if not ok:
         fails.append(msg)
@@ -127,6 +143,8 @@ def lesson(pg, les, errs, shots):
         check(False, f'{lid}: {m}')
     for m in d['warn']:
         warns.append(f'{lid}: {m}')
+    for m in pg.evaluate(AXIS_CHECK):
+        check(False, f'{lid}: 연결선이 격자 축을 벗어남 ({m})')
     n = pg.locator('.dots button').count()
     if les.get('steps'):
         check(n == les['steps'], f'{lid}: 단계 {n}개, 커리큘럼은 {les["steps"]}개')
