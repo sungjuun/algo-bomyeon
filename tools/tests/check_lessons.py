@@ -1,0 +1,181 @@
+"""레슨 자동 검사.
+
+커리큘럼(site/curriculum.js)에서 열린 레슨(href 있는 것)을 모두 열고 단계를 하나씩 눌러 보며 확인한다.
+
+실패로 치는 것 (exit 1)
+- 페이지 스크립트 오류, 콘솔 오류
+- 단계 수가 커리큘럼의 steps와 다름
+- 그림 경로에 NaN·undefined (선이 깨짐)
+- 코드 블록(pre)이 오른쪽 설명 칸을 넘침
+- 데이터 실수: show·flow·note·LINKS가 없는 노드를 가리킴, note 노드가 그 단계 show에 없음,
+  w·good이 칩 범위를 넘음, LEARN이 없는 단계를 가리킴, seq 레슨에 N.web 없음
+
+경고만 하는 것
+- 연결선(LINKS)이 없는 두 노드 사이의 flow: 선 없이 곡선으로 날아가서 끊겨 보일 수 있음
+
+사용법
+  pip install playwright && playwright install chromium
+  python tools/tests/check_lessons.py                 # 열린 레슨 전부
+  python tools/tests/check_lessons.py dns big-o       # 특정 레슨만 (레슨 id = 파일 이름)
+  python tools/tests/check_lessons.py --shots dns     # 단계별 그림을 모아 shots/lessons/<id>.png로 저장
+"""
+import base64
+import os
+import subprocess
+import sys
+import time
+import urllib.request
+
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+SHOTS = os.path.join(ROOT, 'shots', 'lessons')
+PORT = 8767
+BASE = f'http://localhost:{PORT}'
+
+fails = []
+warns = []
+
+# 레슨 데이터(N, LINKS, S, LEARN)는 페이지의 블록 { } 안 const라 밖에서 안 보인다.
+# 그래서 HTML에서 'const N=' 줄부터 'const LEARN=' 줄까지 잘라 따로 실행해 읽는다.
+def data_source(html):
+    lines = html.split('\n')
+    try:
+        a = next(i for i, l in enumerate(lines) if l.startswith('const N='))
+        z = next(i for i, l in enumerate(lines) if i > a and l.startswith('const LEARN='))
+    except StopIteration:
+        return None
+    return '\n'.join(lines[a:z + 1])
+
+
+DATA_CHECK = r"""(src) => {
+  const out = [], warn = [];
+  const {N, LINKS: L, S, LEARN} = new Function(src + ';return {N, LINKS: typeof LINKS === "undefined" ? [] : LINKS, S, LEARN};')();
+  const has = k => Object.prototype.hasOwnProperty.call(N, k);
+  const linked = (a, b) => L.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+  const beat = S.some(s => Array.isArray(s.flow) && Array.isArray((s.flow[0] || [])[0]));
+  if (!beat && !has('web')) out.push('N.web이 없음 (seq 템플릿이 요구함)');
+  L.forEach(([a, b]) => { if (!has(a) || !has(b)) out.push(`LINKS [${a}, ${b}]: 없는 노드`); });
+  S.forEach((s, i) => {
+    const tag = `단계 ${i + 1}`;
+    const show = s.show || Object.keys(N);
+    show.forEach(k => { if (!has(k)) out.push(`${tag}: show의 '${k}'가 N에 없음`); });
+    const legs = beat ? (s.flow || []).flat() : (s.flow || []);
+    legs.forEach(([a, b]) => {
+      if (!has(a) || !has(b)) { out.push(`${tag}: flow [${a}, ${b}]에 없는 노드`); return; }
+      if (s.show && (!show.includes(a) || !show.includes(b))) out.push(`${tag}: flow [${a}, ${b}]의 노드가 show에 없음`);
+      if (a !== b && !linked(a, b)) warn.push(`${tag}: flow [${a}, ${b}]에 연결선이 없음`);
+    });
+    if (s.note) {
+      if (!has(s.note[0])) out.push(`${tag}: note의 '${s.note[0]}'가 N에 없음`);
+      else if (s.show && !show.includes(s.note[0])) out.push(`${tag}: note의 '${s.note[0]}'가 show에 없음`);
+    }
+    const nc = (s.c || []).length;
+    ['w', 'good'].forEach(f => { if (s[f] !== undefined && (s[f] < 0 || s[f] >= nc)) out.push(`${tag}: ${f}=${s[f]}가 칩 ${nc}개 범위 밖`); });
+  });
+  LEARN.forEach(([t, i]) => { if (i < 0 || i >= S.length) out.push(`LEARN '${t}': 없는 단계 ${i}`); });
+  return {out, warn};
+}"""
+
+STEP_CHECK = r"""(() => ({
+  bad: [...document.querySelectorAll('svg path')].filter(p => /NaN|undefined/.test(p.getAttribute('d') || '')).length,
+  over: [...document.querySelectorAll('pre')].filter(p => p.offsetParent && p.scrollWidth > p.clientWidth + 2).length
+}))()"""
+
+
+def check(ok, msg):
+    if not ok:
+        fails.append(msg)
+        print('  ✗', msg)
+
+
+def lesson(pg, les, errs, shots):
+    lid, href = les['id'], les['href']
+    errs.clear()
+    pg.goto(f'{BASE}/{href}')
+    pg.wait_for_timeout(300)
+    src = data_source(urllib.request.urlopen(f'{BASE}/{href}').read().decode('utf-8'))
+    if src is None:
+        check(False, f'{lid}: 레슨 데이터(const N= ~ const LEARN=)를 찾지 못함')
+        d = {'out': [], 'warn': []}
+    else:
+        d = pg.evaluate(DATA_CHECK, src)
+    for m in d['out']:
+        check(False, f'{lid}: {m}')
+    for m in d['warn']:
+        warns.append(f'{lid}: {m}')
+    n = pg.locator('.dots button').count()
+    if les.get('steps'):
+        check(n == les['steps'], f'{lid}: 단계 {n}개, 커리큘럼은 {les["steps"]}개')
+    imgs = []
+    for i in range(n):
+        pg.click(f'.dots button >> nth={i}')
+        pg.wait_for_timeout(2300 if shots else 350)
+        r = pg.evaluate(STEP_CHECK)
+        check(r['bad'] == 0, f'{lid}: 단계 {i + 1} 그림 경로에 NaN')
+        check(r['over'] == 0, f'{lid}: 단계 {i + 1} 코드 블록 넘침')
+        if shots and pg.locator('svg#d').count():
+            imgs.append(base64.b64encode(pg.locator('svg#d').screenshot()).decode())
+    for e in errs:
+        check(False, f'{lid}: 오류 {e}')
+    if shots and imgs:
+        vp = pg.viewport_size
+        pg.set_viewport_size({'width': 1640, 'height': 400})
+        cells = ''.join(f'<div><div>{lid} {i + 1}</div><img style="width:100%" src="data:image/png;base64,{b}"></div>'
+                        for i, b in enumerate(imgs))
+        pg.set_content('<body style="margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:3px;'
+                       f'font:12px sans-serif">{cells}</body>')
+        pg.screenshot(path=os.path.join(SHOTS, f'{lid}.png'), full_page=True)
+        pg.set_viewport_size(vp)
+    return n
+
+
+def main():
+    args = sys.argv[1:]
+    shots = '--shots' in args
+    only = [a for a in args if not a.startswith('--')]
+    if shots:
+        os.makedirs(SHOTS, exist_ok=True)
+    srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(PORT)], cwd=os.path.join(ROOT, 'site'),
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for _ in range(50):  # 서버가 뜰 때까지 최대 10초
+        try:
+            urllib.request.urlopen(BASE + '/index.html', timeout=1)
+            break
+        except OSError:
+            time.sleep(0.2)
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch()
+            pg = b.new_page(viewport={'width': 1600, 'height': 900})
+            errs = []
+            pg.on('pageerror', lambda e: errs.append(str(e)))
+            pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
+            pg.goto(f'{BASE}/index.html')
+            pg.wait_for_timeout(300)
+            lessons = pg.evaluate("AB.CURR.flatMap(s => s.lessons.filter(l => l.href)"
+                                  ".map(l => ({id: l.href.replace(/\\.html$/, ''), href: l.href, steps: l.steps})))")
+            soon = pg.evaluate('AB.CURR.flatMap(s => s.lessons.filter(l => !l.href)).length')
+            if only:
+                lessons = [x for x in lessons if x['id'] in only]
+                check(len(lessons) == len(only), f'없는 레슨 id: {set(only) - {x["id"] for x in lessons}}')
+            total = 0
+            for les in lessons:
+                n = lesson(pg, les, errs, shots)
+                total += n
+                print(f'{les["id"]:22s} 단계 {n}')
+            pg.evaluate('localStorage.clear()')
+            b.close()
+    finally:
+        srv.terminate()
+    print(f'\n레슨 {len(lessons)}개 · 단계 {total}개 확인 (준비 중 {soon}개)')
+    if warns:
+        print(f'경고 {len(warns)}개 (연결선 없는 flow)')
+        for w in warns:
+            print('  !', w)
+    print('통과' if not fails else f'실패 {len(fails)}개')
+    sys.exit(1 if fails else 0)
+
+
+if __name__ == '__main__':
+    main()

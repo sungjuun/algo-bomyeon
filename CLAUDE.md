@@ -23,14 +23,14 @@ site/                    배포되는 정적 사이트 (이 폴더만 올리면 
   bp-shop.html           설계도 원본(쇼핑몰) — 다른 설계도의 템플릿 역할
   bp-*.html              생성된 설계도 5개
   cheatsheet.html        섹션별 치트시트
-  lab.html, lab-data.js  실험실: 장애 해결 시나리오 10개 (목록 + #id로 풀이 화면)
+  lab.html, lab-data.js  실험실: 장애 해결 시나리오 14개 (목록 + #id로 풀이 화면)
   lab-rush.html          실험실: 선착순 직접 해 보기 (브라우저 안 시뮬레이션 + 실제 k6 측정값)
 content/lessons/         레슨 데이터: <id>.js (N 노드, S 단계, LEGEND/LEARN 등) + meta.json
 content/blueprints/      설계도 데이터: rush, board, chat, video, ticket
 tools/templates/         tpl_seq.html (순차 흐름 엔진), tpl_beat.html (동시 요청 엔진)
 tools/build_lessons.py   템플릿 + meta + 데이터 → site/<file>.html
 tools/build_blueprints.py  bp-shop.html을 틀로 삼아 → site/bp-*.html
-tools/tests/             Playwright 검사 (shots/ 폴더에 이미지, check_lab.py는 실패 시 exit 1)
+tools/tests/             Playwright 검사 (shots/ 폴더에 이미지, check_*.py는 실패 시 exit 1)
 ```
 
 ## 작업 규칙
@@ -55,6 +55,8 @@ python3 -m http.server 8765 -d site         # 로컬 확인 → http://localhost
 python3 tools/tests/shoot_lessons.py http-flow.html   # pip install playwright && playwright install chromium
 python3 tools/tests/shoot_blueprints.py rush board
 python3 tools/tests/check_lab.py           # 실험실 전체 (특정만: ... deadlock rush)
+python3 tools/tests/check_lessons.py       # 열린 레슨 전부: 단계 수·스크립트 오류·깨진 선·코드 넘침·데이터 실수
+                                           # (특정만: ... dns big-o, 그림 모음: --shots → shots/lessons/<id>.png)
 ```
 
 ## 디자인 원칙 (사용자가 정한 것)
@@ -96,7 +98,8 @@ const LEARN=[['배울 내용', 체크되는 단계 idx]];
 ## 남은 아이디어
 
 1. ~~치트시트에 새 레슨 12개 반영~~ (완료: `SH` 데이터의 `['#','레슨명']`은 소제목, `flow`는 `[['이름',[...]], ...]`로 여러 개 가능)
-2. ~~실험실 탭~~ (완료: 장애 해결 10개 `site/lab-data.js`에 항목만 넣으면 추가됨, 선착순 직접 해 보기 `site/lab-rush.html`)
+2. ~~실험실 탭~~ (완료: 장애 해결 14개 `site/lab-data.js`에 항목만 넣으면 추가됨, 선착순 직접 해 보기 `site/lab-rush.html`)
 3. ~~설계도에도 단계별 자동 확대(DR.fit) 적용~~ (완료: `bp-shop.html`의 `fit()`이 실제 svg 가로세로 비율로 계산, 창 크기 바뀌면 다시 맞춤)
 4. ~~배포~~ (완료: Vercel)
 5. ~~"준비 중" 레슨 24개~~ (완료: 모든 섹션 레슨과 치트시트 반영)
+6. ~~레슨 자동 검사~~ (완료: `tools/tests/check_lessons.py`. 레슨을 고치면 빌드 후 꼭 돌릴 것. "연결선 없는 flow" 경고는 곡선으로 날아가는 의도된 이동인지 확인)
