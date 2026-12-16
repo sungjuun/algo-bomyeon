@@ -1,0 +1,29 @@
+const N={
+  minji:{x:60,y:360,label:'성준',k:'person'},
+  web:{x:255,y:250,label:'브라우저',k:'laptop'},
+  filter:{x:450,y:140,label:'Filter',sub:'서블릿 앞 · 인코딩·인증',k:'server',tone:'orange',icon:'shield'},
+  ds:{x:645,y:250,label:'Dispatcher\nServlet',sub:'Spring 입구',k:'server',tone:'lav',icon:'split'},
+  inter:{x:645,y:470,label:'Interceptor',sub:'컨트롤러 앞뒤',k:'server',tone:'amber',icon:'door'},
+  ctl:{x:840,y:360,label:'OrderController',sub:'주문 API',k:'server',tone:'blue',icon:'api'},
+  aop:{x:840,y:140,label:'OrderService',sub:'AOP 프록시로 감쌈',k:'server',tone:'green',icon:'gear'}
+};
+const LINKS=[['minji','web'],['web','filter'],['filter','ds'],['ds','inter'],['inter','ctl'],['ctl','aop']];
+const S=[
+ {note:['ctl','로그 · 인증 · 시간 재기'],t:'모든 요청에 공통으로 할 일',tag:'상황',cap:'공통 기능',b:'주문 API, 회원 API, 상품 API 모두에서 <b>요청 로그 남기기, 로그인 확인, 처리 시간 재기</b>를 해야 해요. 컨트롤러마다 같은 코드를 복사해 넣으면, 하나를 고칠 때 수십 곳을 고쳐야 하고 하나쯤은 꼭 빠뜨려요.',i:'이런 <b>공통 관심사</b>는 요청이 컨트롤러에 닿기 전후의 길목에서 한 번에 처리해요. 길목은 세 군데(Filter, Interceptor, AOP)예요.',show:['minji','web','filter','ds','inter','ctl'],
+  flow:[['minji','web','q','주문 보기'],['web','filter','q','GET /orders'],['filter','ds','q',''],['ds','inter','q',''],['inter','ctl','q','']],c:['?','?','?','컨트롤러']},
+ {note:['filter','chain.doFilter()'],t:'Filter: 스프링보다 먼저 서는 문지기',tag:'Filter',cap:'Filter',b:'필터는 서블릿 컨테이너(톰캣)가 관리하고, 요청이 <b>DispatcherServlet에 들어가기 전</b>에 실행돼요. 요청과 응답 자체를 다루기 좋아서 인코딩, CORS, 요청 로그, 인증(Spring Security)이 여기서 일해요.<pre>class LogFilter implements Filter {\n  public void doFilter(req, res, chain) {\n    long t = System.nanoTime();\n    chain.doFilter(req, res); // 다음으로\n    log(req, System.nanoTime() - t);\n  }\n}</pre>',i:'<code>chain.doFilter()</code>를 부르기 <b>전</b>은 요청이 들어갈 때, <b>후</b>는 응답이 나올 때 실행돼요. 부르지 않으면 요청은 거기서 멈춰요.',show:['web','filter','ds'],
+  flow:[['web','filter','q','요청'],['filter','ds','q','chain.doFilter()'],['ds','filter','ok','응답'],['filter','web','ok','+ 처리 시간 로그']],c:['Filter','DispatcherServlet 전','요청·응답 전체','인코딩·인증·로그']},
+ {note:['filter','토큰 없음 → 401'],t:'필터에서 막으면 스프링까지 안 가요',tag:'Filter',cap:'차단',b:'로그인 토큰이 없는 요청이 오면, 인증 필터가 <code>chain.doFilter()</code>를 부르지 않고 바로 <code>401</code>을 돌려줘요. DispatcherServlet도, 컨트롤러도 이 요청을 보지 못해요.',i:'Spring Security가 바로 이 방식이에요. 여러 보안 필터를 줄지어 세워 두고, 하나라도 통과하지 못하면 그 자리에서 응답해요.',show:['minji','web','filter','ds'],
+  flow:[['web','filter','q','토큰 없는 요청'],['filter','web','bad','401 Unauthorized']],c:['Filter','차단','컨트롤러 미도달','401'],w:3},
+ {note:['inter','preHandle → true'],t:'Interceptor: 스프링 안에서 컨트롤러 앞뒤',tag:'Interceptor',cap:'Interceptor',b:'인터셉터는 <b>DispatcherServlet이 컨트롤러를 부르기 전후</b>에 실행돼요. 스프링 안쪽이라 <b>어떤 컨트롤러 메서드가 불릴지</b> 알 수 있어요.<pre>class LoginCheck\n    implements HandlerInterceptor {\n  public boolean preHandle(req, res, h) {\n    // false를 돌려주면 여기서 중단\n    return session(req) != null;\n  }\n  public void afterCompletion(...) { }\n}</pre>',i:'<code>preHandle</code>(컨트롤러 전), <code>postHandle</code>(컨트롤러 후, 뷰 전), <code>afterCompletion</code>(응답 완료 후, 예외가 나도) 세 시점이 있어요.',show:['ds','inter','ctl'],
+  flow:[['ds','inter','q','preHandle()'],['inter','ctl','q','true → 통과'],['ctl','inter','ok','postHandle()'],['inter','ds','ok','afterCompletion()']],c:['DispatcherServlet 후','핸들러 정보 앎','preHandle','컨트롤러 앞뒤']},
+ {note:['inter','@LoginRequired 있음?'],t:'인터셉터의 장점: 어노테이션 보고 판단',tag:'Interceptor',cap:'어노테이션',b:'인터셉터는 불릴 메서드(<code>handler</code>)를 받으니, 그 메서드에 붙은 어노테이션을 보고 동작을 바꿀 수 있어요.<pre>var m = ((HandlerMethod) handler)\n  .getMethodAnnotation(LoginRequired.class);\nif (m != null && !loggedIn(req)) {\n  res.sendError(401);\n  return false;\n}</pre>',i:'"이 API만 로그인 필요", "관리자 API만 권한 확인" 같은 규칙을 컨트롤러 코드는 건드리지 않고 표시 하나로 붙일 수 있어요.',show:['ds','inter','ctl'],
+  flow:[['ds','inter','q','handler = list()'],['inter','ctl','q','@LoginRequired 확인 → 통과']],c:['Interceptor','HandlerMethod','어노테이션 확인','선택적 적용'],good:3},
+ {note:['aop','@Around 실행 시간'],t:'AOP: 메서드 단위로 감싸기',tag:'AOP',cap:'AOP',b:'필터와 인터셉터는 <b>웹 요청</b> 단위예요. 서비스 메서드 하나하나에 공통 기능을 붙이고 싶을 땐 <b>AOP</b>를 써요. 스프링이 서비스 빈을 <b>프록시 객체</b>로 감싸서, 메서드 호출 앞뒤에 코드를 끼워 넣어요.<pre>@Around("execution(* *..*Service.*(..))")\nObject time(ProceedingJoinPoint p) {\n  long t = System.nanoTime();\n  try { return p.proceed(); }\n  finally {\n    log(p, System.nanoTime() - t);\n  }\n}</pre>',i:'<code>@Transactional</code>, <code>@Cacheable</code>, <code>@Async</code>도 모두 이 프록시 방식이에요. 다음 레슨에서 @Transactional의 프록시를 자세히 봐요.',show:['ctl','aop'],
+  flow:[['ctl','aop','q','order() 호출 → 프록시'],['aop','ctl','ok','결과 + 실행 시간 기록']],c:['AOP','서비스 메서드','프록시가 감쌈','웹 요청과 무관'],good:2},
+ {note:['ds','응답은 역순'],t:'순서 한눈에',tag:'흐름',cap:'전체 순서',b:'요청은 <b>Filter → DispatcherServlet → Interceptor → Controller → (AOP 프록시) → Service</b> 순서로 들어가고, 응답은 그 <b>역순</b>으로 나와요. 문제가 어디서 생겼는지 볼 때 이 순서를 알면 범위를 좁힐 수 있어요.',i:'예: 필터에서 401이 나면 컨트롤러 로그는 아예 안 찍혀요. "컨트롤러에 로그가 없다" = "앞 단계에서 막혔다"는 뜻이에요.',show:['minji','web','filter','ds','inter','ctl','aop'],
+  flow:[['web','filter','q','①'],['filter','ds','q','②'],['ds','inter','q','③'],['inter','ctl','q','④'],['ctl','aop','q','⑤'],['aop','ctl','ok',''],['ctl','inter','ok',''],['inter','ds','ok',''],['ds','filter','ok',''],['filter','web','ok','응답']],c:['Filter','Interceptor','Controller','AOP · Service'],good:3},
+ {note:['filter','어디에 둘까'],t:'정리: 무엇을 어디에',tag:'정리',cap:'정리',b:'<b>Filter</b>: 스프링과 상관없이 모든 요청에 (인코딩, CORS, 보안, 요청 ID 붙이기). <b>Interceptor</b>: 컨트롤러 정보가 필요한 웹 공통 기능 (로그인 체크, 권한, API 사용량). <b>AOP</b>: 웹이 아닌 메서드 단위 (트랜잭션, 실행 시간, 재시도).',i:'면접에서는 "필터와 인터셉터의 차이"를 자주 물어요. 핵심은 <b>실행 위치</b>(서블릿 앞 vs 스프링 안)와 <b>알 수 있는 정보</b>(요청 자체 vs 핸들러까지)예요.',show:['minji','web','filter','ds','inter','ctl','aop'],
+  flow:[],c:['요청 전체 → Filter','핸들러 → Interceptor','메서드 → AOP','위치와 정보'],good:3}
+];
+const LEARN=[['공통 관심사를 한곳에',0],['Filter와 chain.doFilter',1],['Filter에서 차단하기',2],['Interceptor의 세 시점',3],['AOP와 프록시',5],['전체 순서와 선택 기준',6]];

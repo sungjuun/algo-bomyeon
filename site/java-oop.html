@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>객체지향: 클래스, 객체, 인터페이스 · 알고 보면</title>
+<meta name="claude:search" content="자바 객체지향 입문 인터랙티브 강의. 클래스와 객체, new, 캡슐화와 private, 인터페이스와 구현체, implements, 다형성, OCP와 SOLID, 상속보다 조합을 주문 결제 수단 예시 다이어그램으로 보여준다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef1ed;--card:#fafbf9;--ink:#2f3833;--mute:#6f7a74;--line:#d3dad4;--top:#ffffff;--l:#e3e9e4;--r:#d2dad4;--grid:#cdd5ce;--o:#f2e7c6;--oB:#2f3833;--g:#f2e7c6;--gB:#2f3833;--p:#e6edf2;--pB:#4f7290;--red:#c4654f;--redS:#f5e4de;--acc:#6f9c91;--accI:#fff;--soft:0 1px 2px rgba(40,50,45,.05),0 4px 14px rgba(40,50,45,.05)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#181d1b;--card:#1f2523;--ink:#dce3de;--mute:#93a09a;--line:#323b37;--top:#2a322e;--l:#252c29;--r:#1d2321;--grid:#303935;--o:#3d3826;--oB:#dce3de;--g:#3d3826;--gB:#dce3de;--p:#232d35;--pB:#9db8cf;--red:#d98a76;--redS:#3a2723;--acc:#7faea3;--accI:#141917;--soft:none}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.7 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+h1,h2,h3,p{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--pB);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header id="hdr" class="ab-hdr"></header>
+<div class="ab-layout"><aside id="side" class="ab-side" aria-label="전체 목차"></aside><div class="ab-body">
+
+<style>
+main{padding:18px 22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,390px);gap:18px;align-items:stretch;min-height:calc(100vh - 60px)}
+main>section{display:flex;flex-direction:column}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);min-height:0}svg#d{flex:none;height:clamp(340px,60vh,560px)}}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:8px;box-shadow:var(--soft)}
+.lesson{padding:16px 18px;flex:1;display:flex;flex-direction:column}
+.crumb{font-size:12px;color:var(--mute)}
+.thead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:4px}
+.thead h1{font-size:clamp(30px,3.6vw,40px);line-height:1.1;font-weight:600;letter-spacing:-.02em;flex:1 1 auto}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:12px;font-weight:600;padding:3px 9px;border-radius:4px;border:1.5px solid var(--line)}
+.p1{background:var(--o)}.p2{background:var(--p)}.p3{background:var(--l)}
+.sub{color:var(--mute);font-size:13px;margin-top:6px}
+.stage{flex:1;display:flex;flex-direction:column;margin-top:14px;border:1.5px solid var(--line);border-radius:6px;position:relative;overflow:hidden;background:var(--bg)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:10px 10px 0}
+.chip{background:var(--card);border:1.5px solid color-mix(in srgb,var(--ink) 35%,var(--line));border-radius:6px;padding:5px 12px;min-width:92px;transition:border-color .3s,background .3s}
+.chip small{display:block;font-size:12px;color:var(--mute)}
+.chip b{font-size:16px;font-weight:800;font-family:"JetBrains Mono",monospace}
+@media(max-width:600px){.chips{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px 8px 0}.chip{min-width:0}}
+.chip.warn{background:var(--redS);border-color:var(--red);box-shadow:inset 4px 0 0 var(--red)}
+.chip.good{background:var(--p);border-color:var(--pB);box-shadow:inset 4px 0 0 var(--pB)}
+svg#d{display:block;width:100%;flex:1 1 0;height:0;min-height:340px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);padding:8px 12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ink);vertical-align:-2px;margin-right:5px}
+.ctl{position:absolute;right:10px;bottom:8px;display:flex;gap:6px}
+.ctl button{width:38px;height:38px;border:1.5px solid var(--line);border-radius:5px;background:var(--card)}
+.track{margin-top:16px;padding:12px 16px}
+.trhead{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+.trhead span{color:var(--mute);font-weight:400}
+.dots{display:flex;align-items:flex-start;margin-top:12px;position:relative}
+.dots::before{content:"";position:absolute;left:3%;right:3%;top:16px;height:2px;background:var(--line)}
+.dots button{position:relative;flex:1 1 0;min-width:0;background:none;border:0;padding:0 2px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;cursor:pointer}
+.dots i{width:32px;height:32px;border-radius:50%;border:2px solid color-mix(in srgb,var(--ink) 30%,var(--line));background:var(--card);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;font-family:"JetBrains Mono",monospace;transition:background .2s}
+.dots .done i{border-color:var(--acc);color:var(--acc)}
+.dots .on i{background:var(--acc);color:var(--accI);border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 22%,transparent)}
+.dots small{font-size:12.5px;line-height:1.3;color:var(--mute);text-align:center;word-break:keep-all}
+.dots .on small{color:var(--ink);font-weight:700}
+</style>
+<main>
+<section>
+  <div class="panel lesson">
+    <div class="crumb">알고 보면</div>
+    <div class="thead">
+      <h1>객체지향: 클래스, 객체, 인터페이스</h1>
+      <div class="pills"><span class="pill p1">◷ 13분</span><span class="pill p2">▮ 입문</span><span class="pill p3">≡ 8단계</span></div>
+    </div>
+    <p class="sub">주문과 결제 수단을 예로, 클래스와 객체, 캡슐화, 인터페이스와 다형성이 왜 필요한지 따라가 봅니다.</p>
+    <div class="stage">
+      <div class="chips">
+        <div class="chip" id="c0"><small>객체</small><b>–</b></div>
+        <div class="chip" id="c1"><small>숨긴 것</small><b>–</b></div>
+        <div class="chip" id="c2"><small>동작</small><b>–</b></div>
+        <div class="chip" id="c3"><small>효과</small><b>–</b></div>
+      </div>
+      <svg id="d" viewBox="0 0 800 480" role="img" aria-label="Order 클래스, 주문 객체, OrderService, PaymentMethod 인터페이스와 결제 구현체들 사이의 다이어그램"></svg>
+      <div class="legend">
+        <span><i style="background:var(--pB)"></i>요청·호출</span>
+        <span><i style="background:var(--acc)"></i>응답·결과</span>
+        <span><i style="background:var(--red)"></i>실패·위험</span>
+      </div>
+      <div class="ctl"><button id="replay" aria-label="다시 보기">↻</button><button id="pause" aria-label="일시정지">❚❚</button></div>
+    </div>
+  </div>
+  <div class="panel track">
+    <div class="trhead">이번 강의<span id="trc"></span></div>
+    <div class="dots" id="dots"></div>
+  </div>
+</section>
+
+<style>
+main>aside{display:flex;flex-direction:column;gap:18px}
+.step{padding:18px;display:flex;flex-direction:column;min-height:420px}
+.shead{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600}
+.tag{font-size:11px;font-weight:600;padding:2px 9px;border-radius:4px;border:1.5px solid var(--line);background:var(--p)}
+.step h2{font-size:24px;line-height:1.35;margin:12px 0 10px;font-weight:600;letter-spacing:-.02em}
+.step p,.sb{font-size:15px;color:var(--ink)}
+.step pre{background:var(--l);border-radius:6px;padding:10px 12px;margin:10px 0;font:12px/1.6 "JetBrains Mono",monospace;white-space:pre;overflow-x:auto}
+.step pre code{background:none;padding:0}
+.step code{background:var(--l);border-radius:3px;padding:1px 5px;font-size:12.5px;font-family:"JetBrains Mono",monospace;color:inherit}
+.ins{margin-top:16px;padding:14px;border-radius:8px;background:var(--p);border:0;display:flex;gap:10px;font-size:13px}
+.ins b{display:block;font-size:11px;color:var(--pB)}
+.ins svg{flex:none}
+.grow{flex:1}
+.nav{display:flex;gap:8px;margin-top:18px}
+.nav button{min-height:48px;border-radius:6px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;font-weight:600;font-size:14px}
+.nav #next{flex:1;background:var(--acc);color:var(--accI);display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px;border-color:var(--acc)}
+.nav #next:hover{filter:brightness(1.05)}
+.nav button:disabled{opacity:.4;cursor:default;box-shadow:none}
+.keys{margin-top:10px;font-size:11px;color:var(--mute)}
+kbd{border:1px solid var(--line);border-radius:4px;padding:0 4px;font:inherit}
+.learn{padding:16px 18px;flex:1}
+.learn h3{font-size:14px;margin-bottom:8px}
+.learn ul{list-style:none;margin:0;padding:0}
+.learn li{display:flex;gap:10px;padding:6px 0;font-size:13px}
+.learn li::before{content:"";flex:none;width:16px;height:16px;border:1.5px solid var(--line);border-radius:3px;margin-top:3px;background:var(--card)}
+.learn li.ok::before{background:var(--o) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6l3 3 5-6' fill='none' stroke='%232e2924' stroke-width='2'/%3E%3C/svg%3E") center/10px no-repeat}
+</style>
+<aside>
+  <div class="panel step" aria-live="polite">
+    <div class="shead"><span id="sNo"></span><span class="tag" id="sTag"></span></div>
+    <h2 id="sTitle"></h2>
+    <div id="sBody" class="sb"></div>
+    <div class="ins"><svg width="28" height="28" viewBox="0 0 28 28"><rect x="1" y="1" width="26" height="26" rx="7" fill="var(--card)" stroke="currentColor" stroke-width="1.5"/><path d="M14 6v4M14 18v4M6 14h4M18 14h4M9 9l2 2M17 17l2 2M19 9l-2 2M11 17l-2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><div><b>핵심</b><span id="sIns"></span></div></div>
+    <div class="grow"></div>
+    <div class="nav"><button id="prev">← 이전</button><button id="next"><span id="nextLbl"></span><span>→</span></button></div>
+    <div class="keys"><kbd>←</kbd> <kbd>→</kbd> 단계 · <kbd>R</kbd> 다시 보기 · <kbd>Space</kbd> 일시정지</div>
+  </div>
+  <div class="panel learn"><h3>배울 내용</h3><ul id="learn"></ul></div>
+</aside>
+</main>
+
+</div></div>
+
+<script src="draw.js"></script>
+<script src="curriculum.js"></script>
+<script>
+{
+const LID='java-oop';
+AB.mount({page:'lesson',id:LID});
+const N={
+  web:{x:20,y:250,label:'Order 클래스',sub:'설계도',k:'store',tone:'lav',icon:'gear'},
+  o1:{x:215,y:140,label:'주문 #7',sub:'객체 · CREATED',k:'store',tone:'amber',icon:'store'},
+  o2:{x:215,y:360,label:'주문 #8',sub:'객체 · PAID',k:'store',tone:'amber',icon:'store'},
+  svc:{x:410,y:250,label:'OrderService',sub:'결제 요청',k:'server',tone:'blue',icon:'server'},
+  pay:{x:605,y:140,label:'PaymentMethod',sub:'인터페이스 · 약속',k:'server',tone:'orange',icon:'api'},
+  card:{x:605,y:360,label:'CardPay',sub:'카드 결제',k:'server',tone:'green',icon:'key'},
+  kakao:{x:800,y:250,label:'KakaoPay',sub:'간편 결제',k:'server',tone:'kakao',icon:'chat'},
+  np:{x:800,y:30,label:'NaverPay',sub:'새로 추가',k:'server',tone:'green',icon:'bolt'}
+};
+const LINKS=[['web','o1'],['web','o2'],['o1','svc'],['svc','pay'],['pay','card'],['pay','kakao'],['pay','np']];
+const S=[
+ {note:['web','필드 + 메서드'],t:'클래스는 설계도, 객체는 실제 물건',tag:'클래스',cap:'클래스와 객체',b:'쇼핑몰의 주문은 모두 <b>번호, 상태, 금액</b>을 가지고 <b>결제하기, 취소하기</b>를 할 수 있어요. 이 공통 모양을 적어 둔 것이 <b>클래스</b>, 그 모양대로 실제로 만든 주문 하나하나가 <b>객체</b>예요.<pre>class Order {\n  long id;\n  Status status;\n  int amount;\n  void pay() { ... }\n}\nOrder a = new Order(7, 30000);\nOrder b = new Order(8, 12000);</pre>',i:'설계도(클래스) 하나로 물건(객체)을 몇 개든 찍어 낼 수 있어요. 주문 #7과 #8은 모양은 같지만 <b>각자 자기 값</b>을 가져요.',show:['web','o1','o2'],
+  flow:[['web','o1','ok','new Order(7)'],['web','o2','ok','new Order(8)']],c:['Order 객체 2개','–','–','–']},
+ {note:['o1','status는 private'],t:'캡슐화: 상태는 숨기고 행동으로만 바꾸기',tag:'캡슐화',cap:'캡슐화',b:'누구나 <code>order.status = PAID</code>로 상태를 바꿀 수 있다면, 결제가 안 된 주문도 PAID가 될 수 있어요. 그래서 필드는 <code>private</code>으로 숨기고, 규칙을 지키는 <b>메서드로만</b> 바꾸게 해요.<pre>class Order {\n  private Status status;\n  void pay() {\n    if (status != CREATED)\n      throw new IllegalStateException();\n    status = PAID;\n  }\n}</pre>',i:'규칙이 <b>객체 안에 한 번만</b> 있으니, 주문 상태를 바꾸는 코드가 여기저기 흩어져 서로 어긋날 일이 없어요.',show:['o1','svc'],
+  flow:[['svc','o1','q','order.pay()'],['o1','svc','ok','PAID로 변경']],c:['주문 #7','status 숨김','pay()로만 변경','규칙 한곳'],good:3},
+ {note:['svc','if-else가 계속 늘어남'],t:'결제 수단이 늘어나면',tag:'문제',cap:'if-else',b:'처음엔 카드 결제만 있었는데, 카카오페이와 네이버페이가 추가될 때마다 <code>OrderService</code>를 열어 분기를 늘려야 해요.<pre>if (type == CARD) {\n  // 카드사 API 호출\n} else if (type == KAKAO) {\n  // 카카오 API 호출\n} else if (type == NAVER) {\n  ...\n}</pre>',i:'결제 수단 하나를 고치다가 다른 결제 수단을 망가뜨리기 쉽고, 주문 로직과 결제 로직이 <b>한 덩어리</b>로 엉켜요.',show:['svc'],
+  flow:[],c:['OrderService','분기 3개','계속 늘어남','고칠 때마다 위험'],w:3},
+ {note:['pay','pay(order)만 약속'],t:'인터페이스: 무엇을 할지만 약속하기',tag:'인터페이스',cap:'인터페이스',b:'"결제할 수 있다"는 <b>약속</b>만 인터페이스로 정해요. 어떻게 결제하는지는 적지 않아요.<pre>interface PaymentMethod {\n  PayResult pay(Order order);\n}</pre><code>OrderService</code>는 이제 카드인지 카카오인지 몰라도, <code>PaymentMethod</code>의 <code>pay()</code>만 부르면 돼요.',i:'호출하는 쪽은 <b>약속(인터페이스)</b>에만 기대고, 구체적인 방법은 모르는 상태가 돼요. 이걸 "추상화에 의존한다"고 해요.',show:['svc','pay'],
+  flow:[['svc','pay','q','pay(order)']],c:['OrderService','PaymentMethod','–','약속에만 의존']},
+ {note:['pay','구현체 2개'],t:'구현체: 약속을 지키는 진짜 방법',tag:'구현',cap:'구현체',b:'카드 결제와 카카오페이가 각각 약속을 <b>구현</b>해요. 결제 방법의 세부 사항은 각 클래스 안에만 있어요.<pre>class CardPay implements PaymentMethod {\n  public PayResult pay(Order o) {\n    return cardApi.approve(o.amount());\n  }\n}\nclass KakaoPay implements PaymentMethod {\n  public PayResult pay(Order o) { ... }\n}</pre>',i:'카카오페이 API가 바뀌어도 <code>KakaoPay</code> 한 파일만 고치면 돼요. 주문 로직은 건드리지 않아요.',show:['pay','card','kakao'],
+  flow:[['pay','card','code','implements'],['pay','kakao','code','implements']],c:['–','PaymentMethod','CardPay · KakaoPay','파일별로 분리'],good:3},
+ {note:['kakao','이번엔 카카오페이'],t:'다형성: 같은 호출, 다른 동작',tag:'다형성',cap:'다형성',b:'<code>method.pay(order)</code>라는 <b>같은 코드</b>가 들어온 객체에 따라 카드 결제가 되기도, 카카오페이가 되기도 해요. 이걸 <b>다형성</b>이라고 해요.<pre>PaymentMethod method =\n    methods.get(request.type());\nmethod.pay(order);  // 실제 객체의 pay()</pre>',i:'어떤 구현체를 쓸지는 실행할 때 정해져요. 호출하는 쪽 코드는 <b>한 줄도 바뀌지 않아요</b>.',show:['svc','pay','card','kakao'],
+  flow:[['svc','pay','q','method.pay(order)'],['pay','kakao','q','KakaoPay.pay()'],['kakao','pay','ok','승인'],['pay','svc','ok','PayResult']],c:['OrderService','같은 호출','KakaoPay 실행','코드 변경 없음'],good:3},
+ {note:['np','파일 하나만 추가'],t:'새 결제 수단은 추가만 하면 돼요',tag:'OCP',cap:'확장',b:'네이버페이가 생기면 <code>NaverPay implements PaymentMethod</code> 클래스를 <b>새로 만들기만</b> 하면 돼요. <code>OrderService</code>도, 카드 결제 코드도 열지 않아요.',i:'"확장에는 열려 있고, 변경에는 닫혀 있다(OCP)". 객체지향 설계 원칙(SOLID) 중 하나예요. 이미 잘 도는 코드를 건드리지 않으니 버그가 생길 곳이 줄어요.',show:['svc','pay','card','kakao','np'],
+  flow:[['pay','np','code','implements'],['svc','pay','q','pay(order)'],['pay','np','q',''],['np','pay','ok','승인']],c:['OrderService','그대로','NaverPay 추가','기존 코드 0줄 변경'],good:3},
+ {note:['pay','작은 약속으로 나누기'],t:'정리: 객체지향의 네 가지 기둥',tag:'정리',cap:'정리',b:'<b>캡슐화</b>: 상태를 숨기고 규칙은 객체 안에. <b>추상화</b>: 핵심 약속만 드러내기. <b>다형성</b>: 같은 호출로 다른 동작. <b>상속</b>: 공통 코드를 물려받기. 다만 상속은 부모가 바뀌면 자식이 모두 흔들려서, 요즘은 <b>인터페이스 + 조합</b>을 더 자주 써요.',i:'스프링의 DI도 이 생각 위에 있어요. 서비스가 인터페이스에만 기대면, 어떤 구현체를 넣을지는 스프링이 정해 줘요. 다음 레슨 "IoC와 DI"로 이어져요.',show:['web','o1','o2','svc','pay','card','kakao','np'],
+  flow:[['web','o1','ok',''],['o1','svc','q','pay()'],['svc','pay','q',''],['pay','card','q','']],c:['캡슐화 · 추상화','다형성','상속보다 조합','SOLID'],good:2}
+];
+const LEARN=[['클래스와 객체의 차이',0],['캡슐화로 규칙 지키기',1],['인터페이스로 약속 정하기',3],['다형성: 같은 호출, 다른 동작',5],['OCP: 추가만으로 확장',6],['상속보다 조합',7]];
+const svg=document.getElementById('d'),NS='http://www.w3.org/2000/svg';
+DR.snap(N,typeof LINKS==='undefined'?[]:LINKS);  // 블록 자리를 배경 격자 교차점에 맞춤
+const E=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
+const ST={stroke:'var(--ink)','stroke-width':1.4,'stroke-linejoin':'round'};
+const T=(g,x,y,s,o)=>{const t=E('text',Object.assign({x,y,'text-anchor':'middle','font-size':12,fill:'var(--ink)','font-family':'Pretendard Variable, Pretendard, system-ui, sans-serif'},o||{}),g);t.textContent=s;return t};
+
+DR.grid(E,svg);
+const linkEl=DR.links(E,N,LINKS);
+const G={},hot={};
+for(const k of Object.keys(N).sort((a,b)=>N[a].y-N[b].y)){N[k].face=1;const g=E('g',{opacity:0});g.style.transition='opacity .45s';G[k]=g;hot[k]=DR.node(E,T,N[k],g)}
+// persistent props: note (노드 아래 메모), hold (브라우저가 들고 있는 것)
+const noteG=E('g',{opacity:0});noteG.style.transition='opacity .4s';
+const noteR=E('rect',Object.assign({x:0,y:0,width:10,height:30,rx:8,fill:'var(--card)'},ST,{'stroke-width':2}),noteG);
+const noteT=T(noteG,0,0,'',{'font-size':13,'font-weight':700,'font-family':'JetBrains Mono, Pretendard Variable, monospace'});
+function setNote(nt){noteG.setAttribute('opacity',nt?1:0);if(!nt)return;const n=N[nt[0]],w=[...nt[1]].reduce((s,c)=>s+(c.charCodeAt(0)>255?14:8),0)+20,ly=(n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.y+58)+16,cx=n.x+(n.k==='laptop'?Math.max(0,w/2-60):0);noteR.setAttribute('x',cx-w/2);noteR.setAttribute('y',ly);noteR.setAttribute('width',w);noteT.setAttribute('x',cx);noteT.setAttribute('y',ly+16);noteT.textContent=nt[1]}
+const holdG=E('g',{opacity:0});holdG.style.transition='opacity .4s';
+const holdR=E('rect',Object.assign({x:0,y:N.web.y-42,width:10,height:22,rx:5,fill:'#efd9a8'},ST),holdG);
+const holdT=T(holdG,0,N.web.y-27,'',{'font-size':11,'font-weight':700,'font-family':'JetBrains Mono, monospace'});
+function setHold(h){holdG.setAttribute('opacity',h?1:0);if(!h)return;const w=h.length*7+18;holdR.setAttribute('x',N.web.x+22);holdR.setAttribute('width',w);holdT.setAttribute('x',N.web.x+22+w/2);holdT.textContent=h}
+const pk=E('g',{}),bub=E('g',{});
+
+const COL={cred:'#f6efe2',cookie:'#c4955f',q:'var(--pB)',bad:'var(--red)',ok:'var(--acc)',wait:'#e3c37a',jwt:'#efd9a8',code:'#d9cdea',token:'#efd9a8'};
+function token(x,y,kind){
+  if(kind==='cred'){E('rect',Object.assign({x:x-11,y:y-8,width:22,height:16,rx:2,fill:COL.cred},ST),pk);E('path',{d:`M${x-11},${y-8} l11,8 l11,-8`,fill:'none',stroke:'var(--ink)','stroke-width':1.3},pk);return}
+  if(kind==='jwt'||kind==='token'||kind==='code'){const lb=kind==='jwt'?'JWT':kind==='token'?'TOKEN':'CODE',w=lb.length*7+12;E('rect',Object.assign({x:x-w/2,y:y-9,width:w,height:18,rx:4,fill:COL[kind]},ST),pk);T(pk,x,y+4,lb,{'font-size':10,'font-weight':700,'font-family':'JetBrains Mono, monospace'});return}
+  E('circle',Object.assign({cx:x,cy:y,r:9,fill:COL[kind]},ST),pk);
+  if(kind==='cookie')[[-3,-2],[3,2],[-1,4]].forEach(([a,b])=>E('circle',{cx:x+a,cy:y+b,r:1.4,fill:'#5a3a1f'},pk));
+}
+function bubble(k,txt,kind,j){
+  if(!txt)return;const n=N[k];j=j||0;
+  const w=[...txt].reduce((s,c)=>s+(c.charCodeAt(0)>255?14.5:8.2),0)+24;
+  const y=n.y-(n.k==='server'||n.k==='store'?92:n.k==='db'?66:n.k==='laptop'?78:56)-j*28;
+  const g=E('g',{},bub);
+  E('rect',Object.assign({x:n.x-w/2,y:y-18,width:w,height:27,rx:13,fill:kind==='bad'?'var(--redS)':'var(--card)'},ST,{'stroke-width':1.8,stroke:kind==='bad'?'var(--red)':'var(--ink)'}),g);
+  E('path',{d:`M${n.x-5},${y+8} l5,6 l5,-6`,fill:kind==='bad'?'var(--redS)':'var(--card)',stroke:kind==='bad'?'var(--red)':'var(--ink)','stroke-width':1.8},g);
+  T(g,n.x,y+1,txt,{'font-weight':700,'font-size':13.5});
+}
+
+let cur=0,raf=0,t0=0,paused=false,pAt=0;const LEG=900,HOLD=1300;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(now){
+  const f=S[cur].flow,tot=f.length*LEG+HOLD,el=Math.max(0,now-t0)%tot,leg=Math.floor(el/LEG);
+  pk.textContent='';bub.textContent='';
+  {const m=Math.min(leg,f.length),sh=f.slice(Math.max(0,m-(leg>=f.length?3:2)),m).filter(x=>x[3]),cnt={};sh.reverse().forEach(x=>{const j=cnt[x[1]]=(cnt[x[1]]??-1)+1;bubble(x[1],x[3],x[2],j)})}
+  if(leg<f.length){
+    const [a,b,k]=f[leg],p=(el-leg*LEG)/LEG,e=p<.5?2*p*p:1-((-2*p+2)**2)/2,A=N[a],B=N[b];
+    const q=DR.along(linkEl,a,b,e);let x=q?q[0]:A.x+(B.x-A.x)*e,y=q?q[1]:A.y-10+(B.y-A.y)*e-Math.sin(p*Math.PI)*30;
+    if(a===b){x=A.x+Math.cos(p*6.28)*26;y=A.y-(A.k==='laptop'?62:A.k==='person'?40:74)+Math.sin(p*6.28)*8}
+    token(x,y,k);
+  }
+  raf=requestAnimationFrame(frame);
+}
+function replay(){
+  cancelAnimationFrame(raf);pk.textContent='';bub.textContent='';paused=false;setT('pause','❚❚');t0=performance.now();
+  if(reduce){S[cur].flow.slice(-2).forEach(f=>bubble(f[1],f[3],f[2]));return}
+  raf=requestAnimationFrame(frame);
+}
+function pause(){
+  if(reduce)return;
+  if(paused){t0+=performance.now()-pAt;paused=false;setT('pause','❚❚');raf=requestAnimationFrame(frame)}
+  else{pAt=performance.now();paused=true;cancelAnimationFrame(raf);setT('pause','▶')}
+}
+const $=id=>document.getElementById(id),setT=(id,v)=>$(id).textContent=v;
+const dots=$('dots');
+dots.innerHTML=S.map((s,i)=>`<button data-i="${i}" aria-label="${i+1}단계: ${s.cap}"><i>${i+1}</i><small>${s.cap}</small></button>`).join('');
+$('learn').innerHTML=LEARN.map(l=>`<li>${l[0]}</li>`).join('');
+
+function go(i){
+  cur=Math.max(0,Math.min(S.length-1,i));const s=S[cur];
+  setT('sNo',`단계 ${cur+1} / ${S.length}`);setT('sTag',s.tag);setT('sTitle',s.t);$('sBody').innerHTML=s.b;$('sIns').innerHTML=s.i;
+  setT('trc',`${S.length}단계 중 ${cur+1}단계`);
+  s.c.forEach((v,j)=>{const c=$('c'+j);c.querySelector('b').textContent=v;c.classList.toggle('warn',s.w===j);c.classList.toggle('good',s.good===j)});
+  for(const k in N)G[k].setAttribute('opacity',s.show.includes(k)?1:0);
+  for(const [a,b] of LINKS)linkEl[a+b].setAttribute('opacity',s.show.includes(a)&&s.show.includes(b)&&!(a==='eve'&&!s.flow.some(f=>f.includes('eve')))?1:0);
+  setNote(s.note);setHold(s.hold);
+  const rb=el=>{const x=+el.getAttribute('x'),y=+el.getAttribute('y');return[x,y,x+ +el.getAttribute('width'),y+ +el.getAttribute('height')]};
+  DR.fit(svg,s.show.map(k=>DR.box(N[k])).concat(s.note?[rb(noteR)]:[],s.hold?[rb(holdR)]:[]),s.zoom===false?{minW:800}:{});
+  [...dots.children].forEach((b,j)=>{b.className=j===cur?'on':j<cur?'done':'';b.toggleAttribute('aria-current',j===cur)});
+  [...$('learn').children].forEach((li,j)=>li.classList.toggle('ok',cur>=LEARN[j][1]));
+  $('prev').disabled=cur===0;AB.save(LID,cur,S.length);
+  if(cur<S.length-1)setT('nextLbl','다음: '+S[cur+1].cap);
+  {const nx=$('next'),end=cur===S.length-1;if(end&&document.activeElement===nx)$('prev').focus();nx.style.display=end?'none':''}
+  replay();
+}
+dots.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);$('replay').onclick=replay;$('pause').onclick=pause;
+const q=$('q');
+q.addEventListener('keydown',e=>{if(e.key==='Enter'){const v=q.value.trim().toLowerCase();const i=S.findIndex(s=>(s.t+s.b+s.cap+s.tag).toLowerCase().includes(v));if(v&&i>=0){go(i);q.blur()}}});
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();q.focus();return}
+  if(e.target.closest('input'))return;
+  if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1);
+  else if(e.key==='r'||e.key==='R')replay();else if(e.key===' '){e.preventDefault();pause()}
+});
+// 설명 패널 높이를 가장 긴 단계에 맞춰 고정: 단계를 넘겨도 이전·다음 버튼 위치가 바뀌지 않게
+function fitStep(){
+  const st=document.querySelector('.step'),c=st.cloneNode(true),q=s=>c.querySelector(s);let mx=0;
+  c.removeAttribute('aria-live');c.setAttribute('aria-hidden','true');c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+  c.style.cssText=`position:absolute;visibility:hidden;left:-9999px;top:0;width:${st.offsetWidth}px;min-height:0`;
+  st.parentNode.appendChild(c);
+  const tag=c.querySelector('.tag'),h=c.querySelector('h2'),b=c.querySelector('.sb'),ins=c.querySelector('.ins span'),nb=c.querySelector('.nav button:last-child');
+  if(nb)nb.style.display='';
+  S.forEach(s=>{tag.textContent=s.tag;h.textContent=s.t;b.innerHTML=s.b;ins.innerHTML=s.i;mx=Math.max(mx,c.offsetHeight)});
+  c.remove();st.style.minHeight=Math.max(420,Math.ceil(mx))+'px';
+}
+fitStep();if(document.fonts)document.fonts.ready.then(fitStep);
+let fitT;addEventListener('resize',()=>{clearTimeout(fitT);fitT=setTimeout(fitStep,120)});
+go(AB.status(LID)==='done'?0:Math.min(AB.savedStep(LID),S.length-1));
+}
+</script>
+</body>
+</html>

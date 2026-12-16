@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>클라우드 기초: 서버를 빌려 쓰기 · 알고 보면</title>
+<meta name="claude:search" content="클라우드와 AWS 기초 인터랙티브 강의. 리전과 가용 영역, EC2 가상 서버, RDS 관리형 DB와 자동 백업, VPC와 보안 그룹, 로드 밸런서와 여러 가용 영역, 오토 스케일링, S3 파일 저장, 접근 키와 예산 관리를 다이어그램으로 보여준다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef1ed;--card:#fafbf9;--ink:#2f3833;--mute:#6f7a74;--line:#d3dad4;--top:#ffffff;--l:#e3e9e4;--r:#d2dad4;--grid:#cdd5ce;--o:#f2e7c6;--oB:#2f3833;--g:#f2e7c6;--gB:#2f3833;--p:#e6edf2;--pB:#4f7290;--red:#c4654f;--redS:#f5e4de;--acc:#6f9c91;--accI:#fff;--soft:0 1px 2px rgba(40,50,45,.05),0 4px 14px rgba(40,50,45,.05)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#181d1b;--card:#1f2523;--ink:#dce3de;--mute:#93a09a;--line:#323b37;--top:#2a322e;--l:#252c29;--r:#1d2321;--grid:#303935;--o:#3d3826;--oB:#dce3de;--g:#3d3826;--gB:#dce3de;--p:#232d35;--pB:#9db8cf;--red:#d98a76;--redS:#3a2723;--acc:#7faea3;--accI:#141917;--soft:none}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.7 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+h1,h2,h3,p{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--pB);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header id="hdr" class="ab-hdr"></header>
+<div class="ab-layout"><aside id="side" class="ab-side" aria-label="전체 목차"></aside><div class="ab-body">
+
+<style>
+main{padding:18px 22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,390px);gap:18px;align-items:stretch;min-height:calc(100vh - 60px)}
+main>section{display:flex;flex-direction:column}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);min-height:0}svg#d{flex:none;height:clamp(340px,60vh,560px)}}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:8px;box-shadow:var(--soft)}
+.lesson{padding:16px 18px;flex:1;display:flex;flex-direction:column}
+.crumb{font-size:12px;color:var(--mute)}
+.thead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:4px}
+.thead h1{font-size:clamp(30px,3.6vw,40px);line-height:1.1;font-weight:600;letter-spacing:-.02em;flex:1 1 auto}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:12px;font-weight:600;padding:3px 9px;border-radius:4px;border:1.5px solid var(--line)}
+.p1{background:var(--o)}.p2{background:var(--p)}.p3{background:var(--l)}
+.sub{color:var(--mute);font-size:13px;margin-top:6px}
+.stage{flex:1;display:flex;flex-direction:column;margin-top:14px;border:1.5px solid var(--line);border-radius:6px;position:relative;overflow:hidden;background:var(--bg)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:10px 10px 0}
+.chip{background:var(--card);border:1.5px solid color-mix(in srgb,var(--ink) 35%,var(--line));border-radius:6px;padding:5px 12px;min-width:92px;transition:border-color .3s,background .3s}
+.chip small{display:block;font-size:12px;color:var(--mute)}
+.chip b{font-size:16px;font-weight:800;font-family:"JetBrains Mono",monospace}
+@media(max-width:600px){.chips{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px 8px 0}.chip{min-width:0}}
+.chip.warn{background:var(--redS);border-color:var(--red);box-shadow:inset 4px 0 0 var(--red)}
+.chip.good{background:var(--p);border-color:var(--pB);box-shadow:inset 4px 0 0 var(--pB)}
+svg#d{display:block;width:100%;flex:1 1 0;height:0;min-height:340px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);padding:8px 12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ink);vertical-align:-2px;margin-right:5px}
+.ctl{position:absolute;right:10px;bottom:8px;display:flex;gap:6px}
+.ctl button{width:38px;height:38px;border:1.5px solid var(--line);border-radius:5px;background:var(--card)}
+.track{margin-top:16px;padding:12px 16px}
+.trhead{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+.trhead span{color:var(--mute);font-weight:400}
+.dots{display:flex;align-items:flex-start;margin-top:12px;position:relative}
+.dots::before{content:"";position:absolute;left:3%;right:3%;top:16px;height:2px;background:var(--line)}
+.dots button{position:relative;flex:1 1 0;min-width:0;background:none;border:0;padding:0 2px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;cursor:pointer}
+.dots i{width:32px;height:32px;border-radius:50%;border:2px solid color-mix(in srgb,var(--ink) 30%,var(--line));background:var(--card);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;font-family:"JetBrains Mono",monospace;transition:background .2s}
+.dots .done i{border-color:var(--acc);color:var(--acc)}
+.dots .on i{background:var(--acc);color:var(--accI);border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 22%,transparent)}
+.dots small{font-size:12.5px;line-height:1.3;color:var(--mute);text-align:center;word-break:keep-all}
+.dots .on small{color:var(--ink);font-weight:700}
+</style>
+<main>
+<section>
+  <div class="panel lesson">
+    <div class="crumb">알고 보면</div>
+    <div class="thead">
+      <h1>클라우드 기초: 서버를 빌려 쓰기</h1>
+      <div class="pills"><span class="pill p1">◷ 13분</span><span class="pill p2">▮ 입문</span><span class="pill p3">≡ 8단계</span></div>
+    </div>
+    <p class="sub">노트북 대신 클라우드에 서비스를 올리면 무엇이 달라질까. EC2, RDS, S3, VPC와 보안 그룹, 가용 영역을 쇼핑몰 배치도로 봅니다.</p>
+    <div class="stage">
+      <div class="chips">
+        <div class="chip" id="c0"><small>구성</small><b>–</b></div>
+        <div class="chip" id="c1"><small>위치</small><b>–</b></div>
+        <div class="chip" id="c2"><small>보안</small><b>–</b></div>
+        <div class="chip" id="c3"><small>핵심</small><b>–</b></div>
+      </div>
+      <svg id="d" viewBox="0 0 800 480" role="img" aria-label="사용자들, 로드 밸런서, EC2 서버 두 대, RDS, S3 사이의 다이어그램"></svg>
+      <div class="legend">
+        <span><i style="background:var(--pB)"></i>요청·호출</span>
+        <span><i style="background:var(--acc)"></i>응답·결과</span>
+        <span><i style="background:var(--red)"></i>실패·위험</span>
+      </div>
+      <div class="ctl"><button id="replay" aria-label="다시 보기">↻</button><button id="pause" aria-label="일시정지">❚❚</button></div>
+    </div>
+  </div>
+  <div class="panel track">
+    <div class="trhead">이번 강의<span id="trc"></span></div>
+    <div class="dots" id="dots"></div>
+  </div>
+</section>
+
+<style>
+main>aside{display:flex;flex-direction:column;gap:18px}
+.step{padding:18px;display:flex;flex-direction:column;min-height:420px}
+.shead{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600}
+.tag{font-size:11px;font-weight:600;padding:2px 9px;border-radius:4px;border:1.5px solid var(--line);background:var(--p)}
+.step h2{font-size:24px;line-height:1.35;margin:12px 0 10px;font-weight:600;letter-spacing:-.02em}
+.step p,.sb{font-size:15px;color:var(--ink)}
+.step pre{background:var(--l);border-radius:6px;padding:10px 12px;margin:10px 0;font:12px/1.6 "JetBrains Mono",monospace;white-space:pre;overflow-x:auto}
+.step pre code{background:none;padding:0}
+.step code{background:var(--l);border-radius:3px;padding:1px 5px;font-size:12.5px;font-family:"JetBrains Mono",monospace;color:inherit}
+.ins{margin-top:16px;padding:14px;border-radius:8px;background:var(--p);border:0;display:flex;gap:10px;font-size:13px}
+.ins b{display:block;font-size:11px;color:var(--pB)}
+.ins svg{flex:none}
+.grow{flex:1}
+.nav{display:flex;gap:8px;margin-top:18px}
+.nav button{min-height:48px;border-radius:6px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;font-weight:600;font-size:14px}
+.nav #next{flex:1;background:var(--acc);color:var(--accI);display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px;border-color:var(--acc)}
+.nav #next:hover{filter:brightness(1.05)}
+.nav button:disabled{opacity:.4;cursor:default;box-shadow:none}
+.keys{margin-top:10px;font-size:11px;color:var(--mute)}
+kbd{border:1px solid var(--line);border-radius:4px;padding:0 4px;font:inherit}
+.learn{padding:16px 18px;flex:1}
+.learn h3{font-size:14px;margin-bottom:8px}
+.learn ul{list-style:none;margin:0;padding:0}
+.learn li{display:flex;gap:10px;padding:6px 0;font-size:13px}
+.learn li::before{content:"";flex:none;width:16px;height:16px;border:1.5px solid var(--line);border-radius:3px;margin-top:3px;background:var(--card)}
+.learn li.ok::before{background:var(--o) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6l3 3 5-6' fill='none' stroke='%232e2924' stroke-width='2'/%3E%3C/svg%3E") center/10px no-repeat}
+</style>
+<aside>
+  <div class="panel step" aria-live="polite">
+    <div class="shead"><span id="sNo"></span><span class="tag" id="sTag"></span></div>
+    <h2 id="sTitle"></h2>
+    <div id="sBody" class="sb"></div>
+    <div class="ins"><svg width="28" height="28" viewBox="0 0 28 28"><rect x="1" y="1" width="26" height="26" rx="7" fill="var(--card)" stroke="currentColor" stroke-width="1.5"/><path d="M14 6v4M14 18v4M6 14h4M18 14h4M9 9l2 2M17 17l2 2M19 9l-2 2M11 17l-2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><div><b>핵심</b><span id="sIns"></span></div></div>
+    <div class="grow"></div>
+    <div class="nav"><button id="prev">← 이전</button><button id="next"><span id="nextLbl"></span><span>→</span></button></div>
+    <div class="keys"><kbd>←</kbd> <kbd>→</kbd> 단계 · <kbd>R</kbd> 다시 보기 · <kbd>Space</kbd> 일시정지</div>
+  </div>
+  <div class="panel learn"><h3>배울 내용</h3><ul id="learn"></ul></div>
+</aside>
+</main>
+
+</div></div>
+
+<script src="draw.js"></script>
+<script src="curriculum.js"></script>
+<script>
+{
+const LID='cloud-basics';
+AB.mount({page:'lesson',id:LID});
+const N={
+  minji:{x:60,y:410,label:'사용자들',k:'crowd'},
+  web:{x:235,y:309,label:'로드 밸런서',sub:'ALB · 공개 주소',k:'server',tone:'orange',icon:'split'},
+  ec2a:{x:410,y:208,label:'EC2 서버 1',sub:'가용 영역 A',k:'server',tone:'blue',icon:'server'},
+  ec2b:{x:410,y:410,label:'EC2 서버 2',sub:'가용 영역 C',k:'server',tone:'blue',icon:'server'},
+  rds:{x:585,y:309,label:'RDS MySQL',sub:'관리형 DB · 비공개',k:'db',tone:'cream'},
+  home:{x:410,y:208,label:'내 노트북',sub:'집 인터넷 · 꺼지면 끝',k:'laptop'},
+  s3:{x:585,y:107,label:'S3',sub:'이미지 · 파일',k:'store',tone:'green',icon:'image'}
+};
+const LINKS=[['minji','home'],['minji','web'],['web','ec2a'],['web','ec2b'],['ec2a','rds'],['ec2b','rds'],['ec2a','s3']];
+const S=[
+ {note:['home','닫으면 사이트도 꺼짐'],t:'내 컴퓨터로 서비스를 열면',tag:'문제',cap:'문제',b:'만든 쇼핑몰을 내 노트북에서 띄우고 친구들에게 주소를 알려 줬어요. 그런데 노트북을 닫으면 사이트가 꺼지고, 집 인터넷 주소는 가끔 바뀌고, 친구 100명이 동시에 들어오면 느려져요. 디스크가 고장 나면 주문 데이터도 함께 사라져요.',i:'서비스는 <b>24시간 켜져 있고, 고정된 주소가 있고, 필요하면 늘릴 수 있는</b> 컴퓨터에서 돌아가야 해요. 그런 컴퓨터를 직접 사서 관리하는 대신 빌리는 것이 클라우드예요.',show:['minji','home'],
+  flow:[['minji','home','q','접속'],['home','minji','bad','응답 없음']],c:['노트북 서버','꺼지면 끝','늘리기 어려움','데이터 위험'],w:1},
+ {note:['web','쓰는 만큼 결제'],t:'클라우드: 데이터 센터의 컴퓨터를 빌려 쓰기',tag:'클라우드',cap:'클라우드',b:'AWS, Google Cloud, Azure 같은 회사가 전 세계에 거대한 데이터 센터를 두고, 그 안의 컴퓨터를 <b>몇 분 만에 빌려주고 쓴 만큼 돈을 받아요</b>. 서울에도 데이터 센터 묶음(<b>리전</b>)이 있고, 리전 안에는 서로 떨어진 건물 묶음(<b>가용 영역</b>, AZ)이 여러 개 있어요.',i:'전기, 냉방, 고장 난 부품 교체는 클라우드 회사가 해요. 우리는 "어떤 서버를 몇 대"만 정하면 돼요. 이 레슨은 AWS 이름으로 설명하지만 다른 클라우드도 구조는 같아요.',show:['minji','web','ec2a','ec2b','rds'],
+  flow:[['minji','web','q','접속'],['web','ec2a','q',''],['ec2a','rds','q','']],c:['리전 · 서울','가용 영역 여러 개','몇 분 만에 생성','쓴 만큼 결제']},
+ {note:['ec2a','t3.small · Ubuntu'],t:'EC2: 빌려 쓰는 가상 서버',tag:'EC2',cap:'EC2',b:'<b>EC2</b>는 가상 서버 한 대예요. CPU·메모리 크기(인스턴스 타입)와 운영체제를 고르면 몇 분 만에 생기고, SSH로 접속해 우리 애플리케이션을 띄워요.<pre>$ ssh ubuntu@3.35.xx.xx\n$ docker run -d -p 8080:8080 shop:1.4</pre>',i:'필요 없으면 지우고, 사양이 부족하면 큰 타입으로 바꿔요. 다만 서버 안에 직접 저장한 파일은 서버를 지우면 함께 사라져요.',show:['ec2a'],
+  flow:[['ec2a','ec2a','ok','docker run shop:1.4']],c:['가상 서버','사양 선택','몇 분 만에','지우면 디스크도 사라짐']},
+ {note:['rds','백업 · 패치는 AWS가'],t:'RDS: 관리를 맡기는 DB',tag:'RDS',cap:'RDS',b:'EC2에 MySQL을 직접 설치할 수도 있지만, 백업, 보안 패치, 장애 시 교체를 모두 직접 해야 해요. <b>RDS</b>는 이런 일을 AWS가 대신해 주는 <b>관리형 DB</b>예요. 매일 자동 백업, 원하는 시점으로 복원, 다른 가용 영역에 대기 DB를 두는 설정(Multi-AZ)을 클릭 몇 번으로 해요.',i:'서버 비용은 조금 더 들지만, DB를 지키는 데 드는 사람의 시간과 실수 위험을 줄여요. 작은 팀일수록 관리형 서비스를 쓰는 게 유리해요.',show:['ec2a','rds'],
+  flow:[['ec2a','rds','q','SELECT · INSERT'],['rds','ec2a','ok',''],['rds','rds','ok','자동 백업']],c:['관리형 DB','자동 백업','시점 복원','Multi-AZ']},
+ {note:['rds','EC2에서 오는 3306만 허용'],t:'VPC와 보안 그룹: 내 네트워크의 울타리',tag:'보안',cap:'보안 그룹',b:'<b>VPC</b>는 클라우드 안의 나만의 네트워크예요. 인터넷에서 들어올 수 있는 <b>공개 구역</b>에는 로드 밸런서만 두고, 서버와 DB는 <b>비공개 구역</b>에 둬요. <b>보안 그룹</b>은 서버마다 붙이는 방화벽 규칙이에요.<pre>로드 밸런서  443 ← 인터넷 전체\nEC2          8080 ← 로드 밸런서만\nRDS          3306 ← EC2만</pre>',i:'DB 포트(3306)를 인터넷 전체(<code>0.0.0.0/0</code>)에 열어 두는 실수가 가장 흔하고 위험해요. 자동으로 비밀번호를 대입하는 공격이 몇 분 안에 들어와요.',show:['minji','web','ec2a','rds'],
+  flow:[['minji','web','q','443 HTTPS'],['web','ec2a','q','8080'],['ec2a','rds','q','3306'],['minji','rds','bad','3306 직접 접속 차단']],c:['공개: LB만','비공개: EC2 · DB','보안 그룹','DB 포트 공개 금지'],good:2},
+ {note:['web','한 건물이 멈춰도'],t:'두 가용 영역에 나눠 두기',tag:'가용성',cap:'가용 영역',b:'서버를 <b>서로 다른 가용 영역</b>에 한 대씩 두고, 앞에 <b>로드 밸런서</b>를 세워요. 로드 밸런서는 요청을 나눠 보내다가, 헬스 체크에 실패한 서버로는 보내지 않아요. 한 건물에 정전이 나도 서비스는 계속돼요.',i:'트래픽에 따라 서버 수를 자동으로 늘리고 줄이는 <b>오토 스케일링</b>을 붙이면, 이벤트 날 몰려도 버티고 새벽엔 비용을 아껴요. 3단계 "수평 확장과 로드 밸런서"와 이어져요.',show:['minji','web','ec2a','ec2b','rds'],
+  flow:[['minji','web','q','요청'],['web','ec2a','bad','AZ-A 장애'],['web','ec2b','q','AZ-C로'],['ec2b','rds','q',''],['ec2b','web','ok','응답']],c:['AZ-A · AZ-C','헬스 체크','장애 서버 제외','서비스 계속'],good:3},
+ {note:['s3','서버 디스크 대신'],t:'S3: 파일은 따로 저장하기',tag:'S3',cap:'S3',b:'상품 이미지를 EC2 서버의 디스크에 저장하면, 서버가 두 대일 때 <b>다른 서버에는 그 파일이 없어요</b>. 서버를 바꾸면 사라지기도 해요. 파일은 <b>S3</b> 같은 객체 저장소에 올리고 주소만 DB에 저장해요.<pre>s3://shop-images/items/7.jpg\n→ DB: items.image_url</pre>',i:'S3는 사실상 용량 제한이 없고, 여러 곳에 복제해 잘 잃어버리지 않아요. 앞에 CDN(CloudFront)을 두면 사용자와 가까운 곳에서 이미지가 빠르게 내려가요.',show:['ec2a','ec2b','s3','rds'],
+  flow:[['ec2a','s3','ok','이미지 업로드'],['ec2a','rds','ok','URL 저장'],['ec2b','rds','q','URL 조회']],c:['서버 디스크 X','S3에 파일','DB엔 주소만','어느 서버든 같은 파일'],good:3},
+ {note:['minji','예산 알림 켜기'],t:'정리: 처음 쓸 때 꼭 지킬 것',tag:'정리',cap:'정리',b:'<b>EC2</b> 서버, <b>RDS</b> DB, <b>S3</b> 파일, <b>VPC·보안 그룹</b> 울타리, <b>로드 밸런서</b> + 여러 가용 영역. 처음 쓸 때 꼭 지킬 것: ① 접근 키(Access Key)를 코드나 GitHub에 올리지 않기 ② <b>예산 알림</b> 설정하기 ③ 실습이 끝나면 자원 지우기 ④ 관리자 계정 대신 권한을 줄인 계정(IAM) 쓰기.',i:'공개 저장소에 올라간 클라우드 키는 몇 분 안에 자동으로 수집돼 채굴 서버를 띄우는 데 쓰이고, 요금 폭탄으로 돌아와요. 키는 환경 변수나 비밀 관리 서비스에 둬요.',show:['minji','web','ec2a','ec2b','rds','s3'],
+  flow:[['minji','web','q',''],['web','ec2a','q',''],['web','ec2b','q',''],['ec2a','rds','q',''],['ec2a','s3','q','']],c:['EC2 · RDS · S3','VPC · 보안 그룹','여러 가용 영역','키 · 예산 관리'],good:3}
+];
+const LEARN=[['클라우드를 쓰는 이유',0],['리전과 가용 영역',1],['EC2와 RDS',3],['VPC와 보안 그룹',4],['로드 밸런서와 여러 가용 영역',5],['S3와 처음 쓸 때 주의할 점',7]];
+const svg=document.getElementById('d'),NS='http://www.w3.org/2000/svg';
+DR.snap(N,typeof LINKS==='undefined'?[]:LINKS);  // 블록 자리를 배경 격자 교차점에 맞춤
+const E=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
+const ST={stroke:'var(--ink)','stroke-width':1.4,'stroke-linejoin':'round'};
+const T=(g,x,y,s,o)=>{const t=E('text',Object.assign({x,y,'text-anchor':'middle','font-size':12,fill:'var(--ink)','font-family':'Pretendard Variable, Pretendard, system-ui, sans-serif'},o||{}),g);t.textContent=s;return t};
+
+DR.grid(E,svg);
+const linkEl=DR.links(E,N,LINKS);
+const G={},hot={};
+for(const k of Object.keys(N).sort((a,b)=>N[a].y-N[b].y)){N[k].face=1;const g=E('g',{opacity:0});g.style.transition='opacity .45s';G[k]=g;hot[k]=DR.node(E,T,N[k],g)}
+// persistent props: note (노드 아래 메모), hold (브라우저가 들고 있는 것)
+const noteG=E('g',{opacity:0});noteG.style.transition='opacity .4s';
+const noteR=E('rect',Object.assign({x:0,y:0,width:10,height:30,rx:8,fill:'var(--card)'},ST,{'stroke-width':2}),noteG);
+const noteT=T(noteG,0,0,'',{'font-size':13,'font-weight':700,'font-family':'JetBrains Mono, Pretendard Variable, monospace'});
+function setNote(nt){noteG.setAttribute('opacity',nt?1:0);if(!nt)return;const n=N[nt[0]],w=[...nt[1]].reduce((s,c)=>s+(c.charCodeAt(0)>255?14:8),0)+20,ly=(n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.y+58)+16,cx=n.x+(n.k==='laptop'?Math.max(0,w/2-60):0);noteR.setAttribute('x',cx-w/2);noteR.setAttribute('y',ly);noteR.setAttribute('width',w);noteT.setAttribute('x',cx);noteT.setAttribute('y',ly+16);noteT.textContent=nt[1]}
+const holdG=E('g',{opacity:0});holdG.style.transition='opacity .4s';
+const holdR=E('rect',Object.assign({x:0,y:N.web.y-42,width:10,height:22,rx:5,fill:'#efd9a8'},ST),holdG);
+const holdT=T(holdG,0,N.web.y-27,'',{'font-size':11,'font-weight':700,'font-family':'JetBrains Mono, monospace'});
+function setHold(h){holdG.setAttribute('opacity',h?1:0);if(!h)return;const w=h.length*7+18;holdR.setAttribute('x',N.web.x+22);holdR.setAttribute('width',w);holdT.setAttribute('x',N.web.x+22+w/2);holdT.textContent=h}
+const pk=E('g',{}),bub=E('g',{});
+
+const COL={cred:'#f6efe2',cookie:'#c4955f',q:'var(--pB)',bad:'var(--red)',ok:'var(--acc)',wait:'#e3c37a',jwt:'#efd9a8',code:'#d9cdea',token:'#efd9a8'};
+function token(x,y,kind){
+  if(kind==='cred'){E('rect',Object.assign({x:x-11,y:y-8,width:22,height:16,rx:2,fill:COL.cred},ST),pk);E('path',{d:`M${x-11},${y-8} l11,8 l11,-8`,fill:'none',stroke:'var(--ink)','stroke-width':1.3},pk);return}
+  if(kind==='jwt'||kind==='token'||kind==='code'){const lb=kind==='jwt'?'JWT':kind==='token'?'TOKEN':'CODE',w=lb.length*7+12;E('rect',Object.assign({x:x-w/2,y:y-9,width:w,height:18,rx:4,fill:COL[kind]},ST),pk);T(pk,x,y+4,lb,{'font-size':10,'font-weight':700,'font-family':'JetBrains Mono, monospace'});return}
+  E('circle',Object.assign({cx:x,cy:y,r:9,fill:COL[kind]},ST),pk);
+  if(kind==='cookie')[[-3,-2],[3,2],[-1,4]].forEach(([a,b])=>E('circle',{cx:x+a,cy:y+b,r:1.4,fill:'#5a3a1f'},pk));
+}
+function bubble(k,txt,kind,j){
+  if(!txt)return;const n=N[k];j=j||0;
+  const w=[...txt].reduce((s,c)=>s+(c.charCodeAt(0)>255?14.5:8.2),0)+24;
+  const y=n.y-(n.k==='server'||n.k==='store'?92:n.k==='db'?66:n.k==='laptop'?78:56)-j*28;
+  const g=E('g',{},bub);
+  E('rect',Object.assign({x:n.x-w/2,y:y-18,width:w,height:27,rx:13,fill:kind==='bad'?'var(--redS)':'var(--card)'},ST,{'stroke-width':1.8,stroke:kind==='bad'?'var(--red)':'var(--ink)'}),g);
+  E('path',{d:`M${n.x-5},${y+8} l5,6 l5,-6`,fill:kind==='bad'?'var(--redS)':'var(--card)',stroke:kind==='bad'?'var(--red)':'var(--ink)','stroke-width':1.8},g);
+  T(g,n.x,y+1,txt,{'font-weight':700,'font-size':13.5});
+}
+
+let cur=0,raf=0,t0=0,paused=false,pAt=0;const LEG=900,HOLD=1300;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(now){
+  const f=S[cur].flow,tot=f.length*LEG+HOLD,el=Math.max(0,now-t0)%tot,leg=Math.floor(el/LEG);
+  pk.textContent='';bub.textContent='';
+  {const m=Math.min(leg,f.length),sh=f.slice(Math.max(0,m-(leg>=f.length?3:2)),m).filter(x=>x[3]),cnt={};sh.reverse().forEach(x=>{const j=cnt[x[1]]=(cnt[x[1]]??-1)+1;bubble(x[1],x[3],x[2],j)})}
+  if(leg<f.length){
+    const [a,b,k]=f[leg],p=(el-leg*LEG)/LEG,e=p<.5?2*p*p:1-((-2*p+2)**2)/2,A=N[a],B=N[b];
+    const q=DR.along(linkEl,a,b,e);let x=q?q[0]:A.x+(B.x-A.x)*e,y=q?q[1]:A.y-10+(B.y-A.y)*e-Math.sin(p*Math.PI)*30;
+    if(a===b){x=A.x+Math.cos(p*6.28)*26;y=A.y-(A.k==='laptop'?62:A.k==='person'?40:74)+Math.sin(p*6.28)*8}
+    token(x,y,k);
+  }
+  raf=requestAnimationFrame(frame);
+}
+function replay(){
+  cancelAnimationFrame(raf);pk.textContent='';bub.textContent='';paused=false;setT('pause','❚❚');t0=performance.now();
+  if(reduce){S[cur].flow.slice(-2).forEach(f=>bubble(f[1],f[3],f[2]));return}
+  raf=requestAnimationFrame(frame);
+}
+function pause(){
+  if(reduce)return;
+  if(paused){t0+=performance.now()-pAt;paused=false;setT('pause','❚❚');raf=requestAnimationFrame(frame)}
+  else{pAt=performance.now();paused=true;cancelAnimationFrame(raf);setT('pause','▶')}
+}
+const $=id=>document.getElementById(id),setT=(id,v)=>$(id).textContent=v;
+const dots=$('dots');
+dots.innerHTML=S.map((s,i)=>`<button data-i="${i}" aria-label="${i+1}단계: ${s.cap}"><i>${i+1}</i><small>${s.cap}</small></button>`).join('');
+$('learn').innerHTML=LEARN.map(l=>`<li>${l[0]}</li>`).join('');
+
+function go(i){
+  cur=Math.max(0,Math.min(S.length-1,i));const s=S[cur];
+  setT('sNo',`단계 ${cur+1} / ${S.length}`);setT('sTag',s.tag);setT('sTitle',s.t);$('sBody').innerHTML=s.b;$('sIns').innerHTML=s.i;
+  setT('trc',`${S.length}단계 중 ${cur+1}단계`);
+  s.c.forEach((v,j)=>{const c=$('c'+j);c.querySelector('b').textContent=v;c.classList.toggle('warn',s.w===j);c.classList.toggle('good',s.good===j)});
+  for(const k in N)G[k].setAttribute('opacity',s.show.includes(k)?1:0);
+  for(const [a,b] of LINKS)linkEl[a+b].setAttribute('opacity',s.show.includes(a)&&s.show.includes(b)&&!(a==='eve'&&!s.flow.some(f=>f.includes('eve')))?1:0);
+  setNote(s.note);setHold(s.hold);
+  const rb=el=>{const x=+el.getAttribute('x'),y=+el.getAttribute('y');return[x,y,x+ +el.getAttribute('width'),y+ +el.getAttribute('height')]};
+  DR.fit(svg,s.show.map(k=>DR.box(N[k])).concat(s.note?[rb(noteR)]:[],s.hold?[rb(holdR)]:[]),s.zoom===false?{minW:800}:{});
+  [...dots.children].forEach((b,j)=>{b.className=j===cur?'on':j<cur?'done':'';b.toggleAttribute('aria-current',j===cur)});
+  [...$('learn').children].forEach((li,j)=>li.classList.toggle('ok',cur>=LEARN[j][1]));
+  $('prev').disabled=cur===0;AB.save(LID,cur,S.length);
+  if(cur<S.length-1)setT('nextLbl','다음: '+S[cur+1].cap);
+  {const nx=$('next'),end=cur===S.length-1;if(end&&document.activeElement===nx)$('prev').focus();nx.style.display=end?'none':''}
+  replay();
+}
+dots.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);$('replay').onclick=replay;$('pause').onclick=pause;
+const q=$('q');
+q.addEventListener('keydown',e=>{if(e.key==='Enter'){const v=q.value.trim().toLowerCase();const i=S.findIndex(s=>(s.t+s.b+s.cap+s.tag).toLowerCase().includes(v));if(v&&i>=0){go(i);q.blur()}}});
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();q.focus();return}
+  if(e.target.closest('input'))return;
+  if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1);
+  else if(e.key==='r'||e.key==='R')replay();else if(e.key===' '){e.preventDefault();pause()}
+});
+// 설명 패널 높이를 가장 긴 단계에 맞춰 고정: 단계를 넘겨도 이전·다음 버튼 위치가 바뀌지 않게
+function fitStep(){
+  const st=document.querySelector('.step'),c=st.cloneNode(true),q=s=>c.querySelector(s);let mx=0;
+  c.removeAttribute('aria-live');c.setAttribute('aria-hidden','true');c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+  c.style.cssText=`position:absolute;visibility:hidden;left:-9999px;top:0;width:${st.offsetWidth}px;min-height:0`;
+  st.parentNode.appendChild(c);
+  const tag=c.querySelector('.tag'),h=c.querySelector('h2'),b=c.querySelector('.sb'),ins=c.querySelector('.ins span'),nb=c.querySelector('.nav button:last-child');
+  if(nb)nb.style.display='';
+  S.forEach(s=>{tag.textContent=s.tag;h.textContent=s.t;b.innerHTML=s.b;ins.innerHTML=s.i;mx=Math.max(mx,c.offsetHeight)});
+  c.remove();st.style.minHeight=Math.max(420,Math.ceil(mx))+'px';
+}
+fitStep();if(document.fonts)document.fonts.ready.then(fitStep);
+let fitT;addEventListener('resize',()=>{clearTimeout(fitT);fitT=setTimeout(fitStep,120)});
+go(AB.status(LID)==='done'?0:Math.min(AB.savedStep(LID),S.length-1));
+}
+</script>
+</body>
+</html>

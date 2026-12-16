@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Git과 GitHub: 커밋, 브랜치, PR · 알고 보면</title>
+<meta name="claude:search" content="Git과 GitHub 입문 인터랙티브 강의. 버전 관리의 필요성, git init과 status, add와 스테이징, commit과 커밋 메시지, 브랜치와 switch, push와 pull, Pull Request와 코드 리뷰, merge와 충돌을 다이어그램으로 보여준다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef1ed;--card:#fafbf9;--ink:#2f3833;--mute:#6f7a74;--line:#d3dad4;--top:#ffffff;--l:#e3e9e4;--r:#d2dad4;--grid:#cdd5ce;--o:#f2e7c6;--oB:#2f3833;--g:#f2e7c6;--gB:#2f3833;--p:#e6edf2;--pB:#4f7290;--red:#c4654f;--redS:#f5e4de;--acc:#6f9c91;--accI:#fff;--soft:0 1px 2px rgba(40,50,45,.05),0 4px 14px rgba(40,50,45,.05)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#181d1b;--card:#1f2523;--ink:#dce3de;--mute:#93a09a;--line:#323b37;--top:#2a322e;--l:#252c29;--r:#1d2321;--grid:#303935;--o:#3d3826;--oB:#dce3de;--g:#3d3826;--gB:#dce3de;--p:#232d35;--pB:#9db8cf;--red:#d98a76;--redS:#3a2723;--acc:#7faea3;--accI:#141917;--soft:none}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.7 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+h1,h2,h3,p{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--pB);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header id="hdr" class="ab-hdr"></header>
+<div class="ab-layout"><aside id="side" class="ab-side" aria-label="전체 목차"></aside><div class="ab-body">
+
+<style>
+main{padding:18px 22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,390px);gap:18px;align-items:stretch;min-height:calc(100vh - 60px)}
+main>section{display:flex;flex-direction:column}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);min-height:0}svg#d{flex:none;height:clamp(340px,60vh,560px)}}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:8px;box-shadow:var(--soft)}
+.lesson{padding:16px 18px;flex:1;display:flex;flex-direction:column}
+.crumb{font-size:12px;color:var(--mute)}
+.thead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:4px}
+.thead h1{font-size:clamp(30px,3.6vw,40px);line-height:1.1;font-weight:600;letter-spacing:-.02em;flex:1 1 auto}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:12px;font-weight:600;padding:3px 9px;border-radius:4px;border:1.5px solid var(--line)}
+.p1{background:var(--o)}.p2{background:var(--p)}.p3{background:var(--l)}
+.sub{color:var(--mute);font-size:13px;margin-top:6px}
+.stage{flex:1;display:flex;flex-direction:column;margin-top:14px;border:1.5px solid var(--line);border-radius:6px;position:relative;overflow:hidden;background:var(--bg)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:10px 10px 0}
+.chip{background:var(--card);border:1.5px solid color-mix(in srgb,var(--ink) 35%,var(--line));border-radius:6px;padding:5px 12px;min-width:92px;transition:border-color .3s,background .3s}
+.chip small{display:block;font-size:12px;color:var(--mute)}
+.chip b{font-size:16px;font-weight:800;font-family:"JetBrains Mono",monospace}
+@media(max-width:600px){.chips{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px 8px 0}.chip{min-width:0}}
+.chip.warn{background:var(--redS);border-color:var(--red);box-shadow:inset 4px 0 0 var(--red)}
+.chip.good{background:var(--p);border-color:var(--pB);box-shadow:inset 4px 0 0 var(--pB)}
+svg#d{display:block;width:100%;flex:1 1 0;height:0;min-height:340px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);padding:8px 12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ink);vertical-align:-2px;margin-right:5px}
+.ctl{position:absolute;right:10px;bottom:8px;display:flex;gap:6px}
+.ctl button{width:38px;height:38px;border:1.5px solid var(--line);border-radius:5px;background:var(--card)}
+.track{margin-top:16px;padding:12px 16px}
+.trhead{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+.trhead span{color:var(--mute);font-weight:400}
+.dots{display:flex;align-items:flex-start;margin-top:12px;position:relative}
+.dots::before{content:"";position:absolute;left:3%;right:3%;top:16px;height:2px;background:var(--line)}
+.dots button{position:relative;flex:1 1 0;min-width:0;background:none;border:0;padding:0 2px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;cursor:pointer}
+.dots i{width:32px;height:32px;border-radius:50%;border:2px solid color-mix(in srgb,var(--ink) 30%,var(--line));background:var(--card);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;font-family:"JetBrains Mono",monospace;transition:background .2s}
+.dots .done i{border-color:var(--acc);color:var(--acc)}
+.dots .on i{background:var(--acc);color:var(--accI);border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 22%,transparent)}
+.dots small{font-size:12.5px;line-height:1.3;color:var(--mute);text-align:center;word-break:keep-all}
+.dots .on small{color:var(--ink);font-weight:700}
+</style>
+<main>
+<section>
+  <div class="panel lesson">
+    <div class="crumb">알고 보면</div>
+    <div class="thead">
+      <h1>Git과 GitHub: 커밋, 브랜치, PR</h1>
+      <div class="pills"><span class="pill p1">◷ 13분</span><span class="pill p2">▮ 처음~입문</span><span class="pill p3">≡ 8단계</span></div>
+    </div>
+    <p class="sub">최종_진짜최종 파일과 작별하기. 변경을 기록하고, 브랜치로 따로 작업하고, GitHub에 올려 함께 리뷰하는 흐름을 따라가 봅니다.</p>
+    <div class="stage">
+      <div class="chips">
+        <div class="chip" id="c0"><small>위치</small><b>–</b></div>
+        <div class="chip" id="c1"><small>명령</small><b>–</b></div>
+        <div class="chip" id="c2"><small>결과</small><b>–</b></div>
+        <div class="chip" id="c3"><small>효과</small><b>–</b></div>
+      </div>
+      <svg id="d" viewBox="0 0 800 480" role="img" aria-label="성준, 작업 폴더, 스테이징, 로컬 저장소, GitHub, 팀원 사이의 다이어그램"></svg>
+      <div class="legend">
+        <span><i style="background:var(--pB)"></i>요청·호출</span>
+        <span><i style="background:var(--acc)"></i>응답·결과</span>
+        <span><i style="background:var(--red)"></i>실패·위험</span>
+      </div>
+      <div class="ctl"><button id="replay" aria-label="다시 보기">↻</button><button id="pause" aria-label="일시정지">❚❚</button></div>
+    </div>
+  </div>
+  <div class="panel track">
+    <div class="trhead">이번 강의<span id="trc"></span></div>
+    <div class="dots" id="dots"></div>
+  </div>
+</section>
+
+<style>
+main>aside{display:flex;flex-direction:column;gap:18px}
+.step{padding:18px;display:flex;flex-direction:column;min-height:420px}
+.shead{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600}
+.tag{font-size:11px;font-weight:600;padding:2px 9px;border-radius:4px;border:1.5px solid var(--line);background:var(--p)}
+.step h2{font-size:24px;line-height:1.35;margin:12px 0 10px;font-weight:600;letter-spacing:-.02em}
+.step p,.sb{font-size:15px;color:var(--ink)}
+.step pre{background:var(--l);border-radius:6px;padding:10px 12px;margin:10px 0;font:12px/1.6 "JetBrains Mono",monospace;white-space:pre;overflow-x:auto}
+.step pre code{background:none;padding:0}
+.step code{background:var(--l);border-radius:3px;padding:1px 5px;font-size:12.5px;font-family:"JetBrains Mono",monospace;color:inherit}
+.ins{margin-top:16px;padding:14px;border-radius:8px;background:var(--p);border:0;display:flex;gap:10px;font-size:13px}
+.ins b{display:block;font-size:11px;color:var(--pB)}
+.ins svg{flex:none}
+.grow{flex:1}
+.nav{display:flex;gap:8px;margin-top:18px}
+.nav button{min-height:48px;border-radius:6px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;font-weight:600;font-size:14px}
+.nav #next{flex:1;background:var(--acc);color:var(--accI);display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px;border-color:var(--acc)}
+.nav #next:hover{filter:brightness(1.05)}
+.nav button:disabled{opacity:.4;cursor:default;box-shadow:none}
+.keys{margin-top:10px;font-size:11px;color:var(--mute)}
+kbd{border:1px solid var(--line);border-radius:4px;padding:0 4px;font:inherit}
+.learn{padding:16px 18px;flex:1}
+.learn h3{font-size:14px;margin-bottom:8px}
+.learn ul{list-style:none;margin:0;padding:0}
+.learn li{display:flex;gap:10px;padding:6px 0;font-size:13px}
+.learn li::before{content:"";flex:none;width:16px;height:16px;border:1.5px solid var(--line);border-radius:3px;margin-top:3px;background:var(--card)}
+.learn li.ok::before{background:var(--o) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6l3 3 5-6' fill='none' stroke='%232e2924' stroke-width='2'/%3E%3C/svg%3E") center/10px no-repeat}
+</style>
+<aside>
+  <div class="panel step" aria-live="polite">
+    <div class="shead"><span id="sNo"></span><span class="tag" id="sTag"></span></div>
+    <h2 id="sTitle"></h2>
+    <div id="sBody" class="sb"></div>
+    <div class="ins"><svg width="28" height="28" viewBox="0 0 28 28"><rect x="1" y="1" width="26" height="26" rx="7" fill="var(--card)" stroke="currentColor" stroke-width="1.5"/><path d="M14 6v4M14 18v4M6 14h4M18 14h4M9 9l2 2M17 17l2 2M19 9l-2 2M11 17l-2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><div><b>핵심</b><span id="sIns"></span></div></div>
+    <div class="grow"></div>
+    <div class="nav"><button id="prev">← 이전</button><button id="next"><span id="nextLbl"></span><span>→</span></button></div>
+    <div class="keys"><kbd>←</kbd> <kbd>→</kbd> 단계 · <kbd>R</kbd> 다시 보기 · <kbd>Space</kbd> 일시정지</div>
+  </div>
+  <div class="panel learn"><h3>배울 내용</h3><ul id="learn"></ul></div>
+</aside>
+</main>
+
+</div></div>
+
+<script src="draw.js"></script>
+<script src="curriculum.js"></script>
+<script>
+{
+const LID='git-basics';
+AB.mount({page:'lesson',id:LID});
+const N={
+  minji:{x:60,y:350,label:'성준',k:'person'},
+  web:{x:235,y:249,label:'작업 폴더',sub:'지금 고치는 파일',k:'laptop'},
+  stage:{x:410,y:148,label:'스테이징',sub:'커밋할 변경 고르기',k:'store',tone:'amber',icon:'queue'},
+  local:{x:585,y:249,label:'로컬 저장소',sub:'커밋 기록 · .git',k:'store',tone:'lav',icon:'db'},
+  gh:{x:760,y:148,label:'GitHub',sub:'원격 저장소',k:'server',tone:'blue',icon:'globe'},
+  mate:{x:760,y:350,label:'팀원',sub:'리뷰 · 함께 작업',k:'person'}
+};
+const LINKS=[['minji','web'],['web','stage'],['stage','local'],['local','gh'],['gh','mate']];
+const S=[
+ {note:['web','최종_진짜최종.java'],t:'버전 관리가 없으면',tag:'문제',cap:'문제',b:'과제를 하다 보면 이런 파일이 생겨요. <code>Main.java</code>, <code>Main_수정.java</code>, <code>Main_최종.java</code>, <code>Main_진짜최종.java</code>. 어제는 됐는데 오늘 안 되면 <b>무엇을 바꿨는지</b> 알 수 없고, 친구와 같은 파일을 고치면 누구 것을 살릴지 싸워야 해요.',i:'<b>Git</b>은 파일의 변경 기록을 남겨 주는 도구예요. 언제든 과거 상태로 돌아갈 수 있고, 여러 사람이 동시에 작업한 것을 합칠 수 있어요. 거의 모든 개발 팀이 써요.',show:['minji','web'],
+  flow:[['minji','web','q','계속 고치기']],c:['파일 4개','뭘 바꿨지?','되돌리기 어려움','협업 충돌'],w:2},
+ {note:['web','변경 2개 감지'],t:'git init과 git status',tag:'시작',cap:'status',b:'폴더에서 <code>git init</code>을 한 번 하면 Git이 이 폴더를 지켜보기 시작해요(<code>.git</code> 폴더가 생겨요). 파일을 고친 뒤 <code>git status</code>로 무엇이 바뀌었는지 봐요.<pre>$ git init\n$ git status\nmodified:   Main.java\nuntracked:  Coupon.java</pre>',i:'<code>git status</code>는 언제 쳐도 안전해요. 지금 상태가 헷갈리면 가장 먼저 쳐 보는 명령이에요.',show:['minji','web','local'],
+  flow:[['minji','web','q','파일 수정'],['web','web','q','git status']],c:['수정 1','새 파일 1','–','status로 확인']},
+ {note:['stage','이번에 담을 것'],t:'git add: 이번 기록에 담을 변경 고르기',tag:'add',cap:'add',b:'바꾼 것 중 이번 기록에 넣을 것만 골라 <b>스테이징</b>에 올려요. 쿠폰 기능과 오타 수정을 따로 기록하고 싶다면 하나씩 골라 담아요.<pre>$ git add Coupon.java Main.java\n$ git add .     # 바뀐 것 전부</pre>',i:'장바구니에 담는 것과 비슷해요. 담기만 했지 아직 결제(기록)하지는 않았어요.',show:['web','stage','local'],
+  flow:[['web','stage','q','git add']],c:['작업 폴더','스테이징에 2개','아직 기록 전','–']},
+ {note:['local','a1b2c3 · 쿠폰 할인 추가'],t:'git commit: 지금 상태를 사진 찍기',tag:'commit',cap:'commit',b:'스테이징에 담은 변경을 <b>커밋</b>으로 저장해요. 커밋은 그 순간 프로젝트의 사진(스냅샷)과 설명 메시지예요.<pre>$ git commit -m "쿠폰 할인 기능 추가"\n$ git log --oneline\na1b2c3 쿠폰 할인 기능 추가\n9f8e7d 주문 목록 화면</pre>',i:'메시지는 <b>무엇을, 왜</b> 바꿨는지 적어요. "수정", "asdf"는 한 달 뒤의 나에게 아무것도 알려 주지 않아요. 잘못되면 <code>git revert</code>로 커밋을 되돌릴 수 있어요.',show:['web','stage','local'],
+  flow:[['stage','local','ok','commit'],['local','local','ok','기록 +1']],c:['스냅샷','메시지','기록에 남음','언제든 되돌리기'],good:3},
+ {note:['local','main은 그대로'],t:'브랜치: 따로 작업하는 길',tag:'브랜치',cap:'브랜치',b:'새 기능을 만들다 망가질까 봐 걱정되면 <b>브랜치</b>를 만들어요. 기본 줄기(<code>main</code>)는 그대로 두고 옆 가지에서 작업해요.<pre>$ git switch -c feature/coupon\n# 작업하고 커밋…\n$ git switch main   # 원래 줄기로</pre>',i:'여러 사람이 각자 브랜치에서 동시에 작업하고, 완성되면 main에 합쳐요(merge). 실패한 실험은 브랜치째 버리면 돼요.',show:['web','stage','local'],
+  flow:[['local','local','q','브랜치 생성'],['web','stage','q','작업'],['stage','local','ok','feature/coupon에 커밋']],c:['main 유지','feature/coupon','따로 작업','완성되면 합치기']},
+ {note:['gh','원격 저장소에 올림'],t:'git push: GitHub에 올리기',tag:'push',cap:'push',b:'지금까지의 기록은 내 컴퓨터에만 있어요. <b>GitHub</b> 같은 원격 저장소에 올리면 백업도 되고 다른 사람과 공유할 수 있어요.<pre>$ git remote add origin https://github.com/…\n$ git push -u origin feature/coupon</pre>반대로 팀원이 올린 변경을 받아올 땐 <code>git pull</code>이에요.',i:'GitHub는 포트폴리오이기도 해요. 꾸준한 커밋 기록과 잘 정리한 README는 채용 담당자가 실제로 보는 자료예요.',show:['web','stage','local','gh'],
+  flow:[['local','gh','ok','git push'],['gh','local','q','git pull']],c:['로컬 기록','GitHub에 올림','백업 · 공유','pull로 받아오기'],good:2},
+ {note:['mate','리뷰: 좋아요!'],t:'Pull Request: 합치기 전에 함께 보기',tag:'PR',cap:'Pull Request',b:'브랜치를 main에 합치고 싶으면 GitHub에서 <b>Pull Request(PR)</b>를 열어요. 팀원이 바뀐 코드를 보고 의견을 남기고(코드 리뷰), 자동 검사(CI)가 테스트를 돌려요. 승인되면 main에 합쳐요(merge).',i:'같은 줄을 두 사람이 다르게 고쳤으면 <b>충돌(conflict)</b>이 나요. Git이 두 내용을 나란히 보여 주면, 둘 중 무엇을 남길지 사람이 정해요.',show:['local','gh','mate'],
+  flow:[['local','gh','q','PR 열기'],['gh','mate','q','리뷰 요청'],['mate','gh','ok','승인'],['gh','gh','ok','main에 merge']],c:['PR','코드 리뷰','CI 검사','merge'],good:3},
+ {note:['minji','매일 하는 흐름'],t:'정리: 하루의 Git 흐름',tag:'정리',cap:'정리',b:'<pre>git pull                 최신 받기\ngit switch -c feature/x  브랜치 만들기\n# 코드 고치기\ngit status               확인\ngit add .                담기\ngit commit -m "…"        기록\ngit push                 올리기\n# GitHub에서 PR → 리뷰 → merge</pre>',i:'이 사이트도 이 흐름으로 만들어요. main에 합쳐지면 GitHub Actions가 검사하고 자동으로 배포돼요. 그 과정은 2단계 "CI/CD" 레슨에서 볼 수 있어요.',show:['minji','web','stage','local','gh','mate'],
+  flow:[['minji','web','q','고치기'],['web','stage','q','add'],['stage','local','ok','commit'],['local','gh','ok','push'],['gh','mate','q','PR']],c:['pull','add · commit','push','PR · merge'],good:3}
+];
+const LEARN=[['버전 관리가 필요한 이유',0],['status로 확인하기',1],['add와 스테이징',2],['commit과 좋은 메시지',3],['브랜치',4],['push, pull, Pull Request',6]];
+const svg=document.getElementById('d'),NS='http://www.w3.org/2000/svg';
+DR.snap(N,typeof LINKS==='undefined'?[]:LINKS);  // 블록 자리를 배경 격자 교차점에 맞춤
+const E=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
+const ST={stroke:'var(--ink)','stroke-width':1.4,'stroke-linejoin':'round'};
+const T=(g,x,y,s,o)=>{const t=E('text',Object.assign({x,y,'text-anchor':'middle','font-size':12,fill:'var(--ink)','font-family':'Pretendard Variable, Pretendard, system-ui, sans-serif'},o||{}),g);t.textContent=s;return t};
+
+DR.grid(E,svg);
+const linkEl=DR.links(E,N,LINKS);
+const G={},hot={};
+for(const k of Object.keys(N).sort((a,b)=>N[a].y-N[b].y)){N[k].face=1;const g=E('g',{opacity:0});g.style.transition='opacity .45s';G[k]=g;hot[k]=DR.node(E,T,N[k],g)}
+// persistent props: note (노드 아래 메모), hold (브라우저가 들고 있는 것)
+const noteG=E('g',{opacity:0});noteG.style.transition='opacity .4s';
+const noteR=E('rect',Object.assign({x:0,y:0,width:10,height:30,rx:8,fill:'var(--card)'},ST,{'stroke-width':2}),noteG);
+const noteT=T(noteG,0,0,'',{'font-size':13,'font-weight':700,'font-family':'JetBrains Mono, Pretendard Variable, monospace'});
+function setNote(nt){noteG.setAttribute('opacity',nt?1:0);if(!nt)return;const n=N[nt[0]],w=[...nt[1]].reduce((s,c)=>s+(c.charCodeAt(0)>255?14:8),0)+20,ly=(n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.y+58)+16,cx=n.x+(n.k==='laptop'?Math.max(0,w/2-60):0);noteR.setAttribute('x',cx-w/2);noteR.setAttribute('y',ly);noteR.setAttribute('width',w);noteT.setAttribute('x',cx);noteT.setAttribute('y',ly+16);noteT.textContent=nt[1]}
+const holdG=E('g',{opacity:0});holdG.style.transition='opacity .4s';
+const holdR=E('rect',Object.assign({x:0,y:N.web.y-42,width:10,height:22,rx:5,fill:'#efd9a8'},ST),holdG);
+const holdT=T(holdG,0,N.web.y-27,'',{'font-size':11,'font-weight':700,'font-family':'JetBrains Mono, monospace'});
+function setHold(h){holdG.setAttribute('opacity',h?1:0);if(!h)return;const w=h.length*7+18;holdR.setAttribute('x',N.web.x+22);holdR.setAttribute('width',w);holdT.setAttribute('x',N.web.x+22+w/2);holdT.textContent=h}
+const pk=E('g',{}),bub=E('g',{});
+
+const COL={cred:'#f6efe2',cookie:'#c4955f',q:'var(--pB)',bad:'var(--red)',ok:'var(--acc)',wait:'#e3c37a',jwt:'#efd9a8',code:'#d9cdea',token:'#efd9a8'};
+function token(x,y,kind){
+  if(kind==='cred'){E('rect',Object.assign({x:x-11,y:y-8,width:22,height:16,rx:2,fill:COL.cred},ST),pk);E('path',{d:`M${x-11},${y-8} l11,8 l11,-8`,fill:'none',stroke:'var(--ink)','stroke-width':1.3},pk);return}
+  if(kind==='jwt'||kind==='token'||kind==='code'){const lb=kind==='jwt'?'JWT':kind==='token'?'TOKEN':'CODE',w=lb.length*7+12;E('rect',Object.assign({x:x-w/2,y:y-9,width:w,height:18,rx:4,fill:COL[kind]},ST),pk);T(pk,x,y+4,lb,{'font-size':10,'font-weight':700,'font-family':'JetBrains Mono, monospace'});return}
+  E('circle',Object.assign({cx:x,cy:y,r:9,fill:COL[kind]},ST),pk);
+  if(kind==='cookie')[[-3,-2],[3,2],[-1,4]].forEach(([a,b])=>E('circle',{cx:x+a,cy:y+b,r:1.4,fill:'#5a3a1f'},pk));
+}
+function bubble(k,txt,kind,j){
+  if(!txt)return;const n=N[k];j=j||0;
+  const w=[...txt].reduce((s,c)=>s+(c.charCodeAt(0)>255?14.5:8.2),0)+24;
+  const y=n.y-(n.k==='server'||n.k==='store'?92:n.k==='db'?66:n.k==='laptop'?78:56)-j*28;
+  const g=E('g',{},bub);
+  E('rect',Object.assign({x:n.x-w/2,y:y-18,width:w,height:27,rx:13,fill:kind==='bad'?'var(--redS)':'var(--card)'},ST,{'stroke-width':1.8,stroke:kind==='bad'?'var(--red)':'var(--ink)'}),g);
+  E('path',{d:`M${n.x-5},${y+8} l5,6 l5,-6`,fill:kind==='bad'?'var(--redS)':'var(--card)',stroke:kind==='bad'?'var(--red)':'var(--ink)','stroke-width':1.8},g);
+  T(g,n.x,y+1,txt,{'font-weight':700,'font-size':13.5});
+}
+
+let cur=0,raf=0,t0=0,paused=false,pAt=0;const LEG=900,HOLD=1300;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(now){
+  const f=S[cur].flow,tot=f.length*LEG+HOLD,el=Math.max(0,now-t0)%tot,leg=Math.floor(el/LEG);
+  pk.textContent='';bub.textContent='';
+  {const m=Math.min(leg,f.length),sh=f.slice(Math.max(0,m-(leg>=f.length?3:2)),m).filter(x=>x[3]),cnt={};sh.reverse().forEach(x=>{const j=cnt[x[1]]=(cnt[x[1]]??-1)+1;bubble(x[1],x[3],x[2],j)})}
+  if(leg<f.length){
+    const [a,b,k]=f[leg],p=(el-leg*LEG)/LEG,e=p<.5?2*p*p:1-((-2*p+2)**2)/2,A=N[a],B=N[b];
+    const q=DR.along(linkEl,a,b,e);let x=q?q[0]:A.x+(B.x-A.x)*e,y=q?q[1]:A.y-10+(B.y-A.y)*e-Math.sin(p*Math.PI)*30;
+    if(a===b){x=A.x+Math.cos(p*6.28)*26;y=A.y-(A.k==='laptop'?62:A.k==='person'?40:74)+Math.sin(p*6.28)*8}
+    token(x,y,k);
+  }
+  raf=requestAnimationFrame(frame);
+}
+function replay(){
+  cancelAnimationFrame(raf);pk.textContent='';bub.textContent='';paused=false;setT('pause','❚❚');t0=performance.now();
+  if(reduce){S[cur].flow.slice(-2).forEach(f=>bubble(f[1],f[3],f[2]));return}
+  raf=requestAnimationFrame(frame);
+}
+function pause(){
+  if(reduce)return;
+  if(paused){t0+=performance.now()-pAt;paused=false;setT('pause','❚❚');raf=requestAnimationFrame(frame)}
+  else{pAt=performance.now();paused=true;cancelAnimationFrame(raf);setT('pause','▶')}
+}
+const $=id=>document.getElementById(id),setT=(id,v)=>$(id).textContent=v;
+const dots=$('dots');
+dots.innerHTML=S.map((s,i)=>`<button data-i="${i}" aria-label="${i+1}단계: ${s.cap}"><i>${i+1}</i><small>${s.cap}</small></button>`).join('');
+$('learn').innerHTML=LEARN.map(l=>`<li>${l[0]}</li>`).join('');
+
+function go(i){
+  cur=Math.max(0,Math.min(S.length-1,i));const s=S[cur];
+  setT('sNo',`단계 ${cur+1} / ${S.length}`);setT('sTag',s.tag);setT('sTitle',s.t);$('sBody').innerHTML=s.b;$('sIns').innerHTML=s.i;
+  setT('trc',`${S.length}단계 중 ${cur+1}단계`);
+  s.c.forEach((v,j)=>{const c=$('c'+j);c.querySelector('b').textContent=v;c.classList.toggle('warn',s.w===j);c.classList.toggle('good',s.good===j)});
+  for(const k in N)G[k].setAttribute('opacity',s.show.includes(k)?1:0);
+  for(const [a,b] of LINKS)linkEl[a+b].setAttribute('opacity',s.show.includes(a)&&s.show.includes(b)&&!(a==='eve'&&!s.flow.some(f=>f.includes('eve')))?1:0);
+  setNote(s.note);setHold(s.hold);
+  const rb=el=>{const x=+el.getAttribute('x'),y=+el.getAttribute('y');return[x,y,x+ +el.getAttribute('width'),y+ +el.getAttribute('height')]};
+  DR.fit(svg,s.show.map(k=>DR.box(N[k])).concat(s.note?[rb(noteR)]:[],s.hold?[rb(holdR)]:[]),s.zoom===false?{minW:800}:{});
+  [...dots.children].forEach((b,j)=>{b.className=j===cur?'on':j<cur?'done':'';b.toggleAttribute('aria-current',j===cur)});
+  [...$('learn').children].forEach((li,j)=>li.classList.toggle('ok',cur>=LEARN[j][1]));
+  $('prev').disabled=cur===0;AB.save(LID,cur,S.length);
+  if(cur<S.length-1)setT('nextLbl','다음: '+S[cur+1].cap);
+  {const nx=$('next'),end=cur===S.length-1;if(end&&document.activeElement===nx)$('prev').focus();nx.style.display=end?'none':''}
+  replay();
+}
+dots.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);$('replay').onclick=replay;$('pause').onclick=pause;
+const q=$('q');
+q.addEventListener('keydown',e=>{if(e.key==='Enter'){const v=q.value.trim().toLowerCase();const i=S.findIndex(s=>(s.t+s.b+s.cap+s.tag).toLowerCase().includes(v));if(v&&i>=0){go(i);q.blur()}}});
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();q.focus();return}
+  if(e.target.closest('input'))return;
+  if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1);
+  else if(e.key==='r'||e.key==='R')replay();else if(e.key===' '){e.preventDefault();pause()}
+});
+// 설명 패널 높이를 가장 긴 단계에 맞춰 고정: 단계를 넘겨도 이전·다음 버튼 위치가 바뀌지 않게
+function fitStep(){
+  const st=document.querySelector('.step'),c=st.cloneNode(true),q=s=>c.querySelector(s);let mx=0;
+  c.removeAttribute('aria-live');c.setAttribute('aria-hidden','true');c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+  c.style.cssText=`position:absolute;visibility:hidden;left:-9999px;top:0;width:${st.offsetWidth}px;min-height:0`;
+  st.parentNode.appendChild(c);
+  const tag=c.querySelector('.tag'),h=c.querySelector('h2'),b=c.querySelector('.sb'),ins=c.querySelector('.ins span'),nb=c.querySelector('.nav button:last-child');
+  if(nb)nb.style.display='';
+  S.forEach(s=>{tag.textContent=s.tag;h.textContent=s.t;b.innerHTML=s.b;ins.innerHTML=s.i;mx=Math.max(mx,c.offsetHeight)});
+  c.remove();st.style.minHeight=Math.max(420,Math.ceil(mx))+'px';
+}
+fitStep();if(document.fonts)document.fonts.ready.then(fitStep);
+let fitT;addEventListener('resize',()=>{clearTimeout(fitT);fitT=setTimeout(fitStep,120)});
+go(AB.status(LID)==='done'?0:Math.min(AB.savedStep(LID),S.length-1));
+}
+</script>
+</body>
+</html>

@@ -3,42 +3,64 @@
   /* 코스 → 섹션 → 레슨. 섹션 번호(no)는 순서대로 자동으로 매겨요. 다른 파일은 섹션 id로 참조해요.
      href가 없는 레슨은 "준비 중"으로 보여요. */
   const COURSES = [
+    { id: 'start', step: '0단계', name: '처음 시작', desc: '코드를 처음 써 보는 사람을 위한 출발점. 프로그램과 웹 서비스의 모양, 첫 코드, 개발 도구.' },
     { id: 'cs', step: '1단계', name: 'CS 기초', desc: '어떤 언어와 프레임워크를 쓰든 바탕이 되는 네트워크, 운영체제, 데이터베이스, 자료구조.' },
-    { id: 'be', step: '2단계', name: '백엔드 실전', desc: 'API를 만들고, 로그인과 동시 요청을 다루고, 빠르게 만들어 배포하기까지.' },
-    { id: 'sys', step: '3단계', name: '설계와 운영', desc: '서비스가 커질 때의 구조와 장애 대응. 설계도와 실험실 탭에서 직접 다뤄 볼 수 있어요.' },
+    { id: 'be', step: '2단계', name: '백엔드 실전', desc: 'Java와 Spring으로 API를 만들고, DB를 다루고, 로그인을 지키고, 테스트하기까지.' },
+    { id: 'sys', step: '3단계', name: '설계와 운영', desc: '요청이 몰려도 정확하고 빠르게, 배포하고 운영하고, 장애를 수습하고, 커지는 서비스를 설계하기. 설계도와 실험실 탭에서 직접 다뤄 볼 수 있어요.' },
     { id: 'algo', step: '따로', name: '알고리즘', desc: '코딩 테스트에 필요한 복잡도, 정렬, 탐색, 그래프.' }
   ];
   const CURR = [
+    { id: 'intro', course: 'start', name: '컴퓨터와 웹 첫걸음', color: '#b07a9a', desc: '프로그램이 무엇이고, 웹 서비스는 어떤 부분들로 이루어져 있는지.', lessons: [
+      { id: 'what-is-program', name: '프로그램과 프로그래밍 언어', href: 'what-is-program.html', steps: 8, min: 10, level: '처음' },
+      { id: 'client-server', name: '웹 서비스의 모양: 클라이언트, 서버, DB', href: 'client-server.html', steps: 8, min: 10, level: '처음' } ] },
+    { id: 'code', course: 'start', name: '첫 코드', color: '#c28a5c', desc: '모든 언어에 공통인 변수, 조건, 반복, 함수.', lessons: [
+      { id: 'variables-types', name: '변수와 자료형', href: 'variables-types.html', steps: 8, min: 11, level: '처음' },
+      { id: 'control-flow', name: '조건과 반복', href: 'control-flow.html', steps: 8, min: 11, level: '처음' },
+      { id: 'functions-stack', name: '함수와 호출 스택', href: 'functions-stack.html', steps: 8, min: 11, level: '처음' } ] },
+    { id: 'tools', course: 'start', name: '개발 도구', color: '#7a8f9c', desc: '개발자가 매일 쓰는 터미널과 Git.', lessons: [
+      { id: 'terminal', name: '터미널과 파일 시스템', href: 'terminal.html', steps: 8, min: 10, level: '처음' },
+      { id: 'git-basics', name: 'Git과 GitHub: 커밋, 브랜치, PR', href: 'git-basics.html', steps: 8, min: 13, level: '처음~입문' } ] },
     { id: 'hw', course: 'cs', name: '컴퓨터 구조', color: '#8c7fa6', desc: '코드가 0과 1이 되어 CPU와 메모리 위에서 실행되기까지.', lessons: [
       { id: 'cpu-memory', name: '코드가 실행되기까지: CPU와 메모리', href: 'cpu-memory.html', steps: 8, min: 12, level: '입문' },
       { id: 'binary', name: '0과 1로 표현하기: 2진수와 데이터', href: 'binary.html', steps: 8, min: 12, level: '입문' },
       { id: 'memory-hierarchy', name: '메모리 계층과 캐시', href: 'memory-hierarchy.html', steps: 8, min: 12, level: '입문~중급' } ] },
+    { id: 'ds', course: 'cs', name: '자료구조', color: '#9a7a5c', desc: '데이터를 어떤 모양으로 담느냐에 따라 달라지는 속도.', lessons: [
+      { id: 'array-list', name: '배열과 연결 리스트', href: 'array-list.html', steps: 8, min: 11, level: '입문' },
+      { id: 'stack-queue', name: '스택과 큐', href: 'stack-queue.html', steps: 8, min: 10, level: '입문' },
+      { id: 'hash-table', name: '해시 테이블', href: 'hash-table.html', steps: 8, min: 11, level: '입문~중급' },
+      { id: 'tree-heap', name: '트리와 힙', href: 'tree-heap.html', steps: 8, min: 13, level: '중급' } ] },
+    { id: 'os', course: 'cs', name: '운영체제', color: '#7f8a55', desc: '프로그램이 실행되는 동안 운영체제가 CPU와 메모리를 나눠 주는 방법.', lessons: [
+      { id: 'process-thread', name: '프로세스와 스레드', href: 'process-thread.html', steps: 8, min: 13, level: '입문' },
+      { id: 'scheduling', name: '컨텍스트 스위칭과 스케줄링', href: 'scheduling.html', steps: 8, min: 12, level: '입문~중급' },
+      { id: 'sync', name: '동기화: 뮤텍스와 세마포어', href: 'sync.html', steps: 8, min: 13, level: '중급' },
+      { id: 'memory', name: '메모리와 가상 메모리', href: 'memory.html', steps: 8, min: 12, level: '중급' } ] },
     { id: 'net', course: 'cs', name: '네트워크', color: '#6f9c91', desc: '요청 하나가 브라우저를 떠나 화면이 되어 돌아오기까지.', lessons: [
       { id: 'http-flow', name: '요청의 흐름 (HTTP)', href: 'http-flow.html', steps: 8, min: 12, level: '입문' },
       { id: 'browser-render', name: '브라우저가 화면을 그리기까지', href: 'browser-render.html', steps: 8, min: 12, level: '입문' },
       { id: 'tcp-udp', name: 'TCP와 UDP', href: 'tcp-udp.html', steps: 8, min: 12, level: '입문' },
       { id: 'dns', name: 'DNS와 도메인', href: 'dns.html', steps: 8, min: 11, level: '입문' },
       { id: 'https-tls', name: 'HTTPS와 TLS', href: 'https-tls.html', steps: 8, min: 13, level: '입문~중급' } ] },
-    { id: 'os', course: 'cs', name: '운영체제', color: '#7f8a55', desc: '프로그램이 실행되는 동안 운영체제가 CPU와 메모리를 나눠 주는 방법.', lessons: [
-      { id: 'process-thread', name: '프로세스와 스레드', href: 'process-thread.html', steps: 8, min: 13, level: '입문' },
-      { id: 'scheduling', name: '컨텍스트 스위칭과 스케줄링', href: 'scheduling.html', steps: 8, min: 12, level: '입문~중급' },
-      { id: 'sync', name: '동기화: 뮤텍스와 세마포어', href: 'sync.html', steps: 8, min: 13, level: '중급' },
-      { id: 'memory', name: '메모리와 가상 메모리', href: 'memory.html', steps: 8, min: 12, level: '중급' } ] },
     { id: 'db', course: 'cs', name: '데이터베이스', color: '#b38f45', desc: '빠르게 찾고 안전하게 바꾸는 DB의 기본 동작.', lessons: [
+      { id: 'sql-basics', name: 'SQL 기초: SELECT부터 GROUP BY까지', href: 'sql-basics.html', steps: 8, min: 13, level: '입문' },
       { id: 'index', name: '인덱스', href: 'index-lesson.html', steps: 8, min: 13, level: '입문~중급' },
       { id: 'isolation', name: '트랜잭션과 격리 수준', href: 'isolation.html', steps: 8, min: 14, level: '중급' },
       { id: 'normalize', name: '정규화와 테이블 설계', href: 'normalize.html', steps: 8, min: 12, level: '입문' },
       { id: 'join-plan', name: 'JOIN과 실행 계획', href: 'join-plan.html', steps: 8, min: 13, level: '중급' } ] },
-    { id: 'ds', course: 'cs', name: '자료구조', color: '#9a7a5c', desc: '데이터를 어떤 모양으로 담느냐에 따라 달라지는 속도.', lessons: [
-      { id: 'array-list', name: '배열과 연결 리스트', href: 'array-list.html', steps: 8, min: 11, level: '입문' },
-      { id: 'stack-queue', name: '스택과 큐', href: 'stack-queue.html', steps: 8, min: 10, level: '입문' },
-      { id: 'hash-table', name: '해시 테이블', href: 'hash-table.html', steps: 8, min: 11, level: '입문~중급' },
-      { id: 'tree-heap', name: '트리와 힙', href: 'tree-heap.html', steps: 8, min: 13, level: '중급' } ] },
+    { id: 'java', course: 'be', name: 'Java와 Spring 기초', color: '#9c7a5a', desc: '객체지향, JVM 메모리, 그리고 Spring이 객체를 만들고 요청과 트랜잭션을 감싸는 방법.', lessons: [
+      { id: 'java-oop', name: '객체지향: 클래스, 객체, 인터페이스', href: 'java-oop.html', steps: 8, min: 13, level: '입문' },
+      { id: 'jvm-gc', name: 'JVM 메모리와 가비지 컬렉션', href: 'jvm-gc.html', steps: 8, min: 13, level: '입문~중급' },
+      { id: 'spring-di', name: 'IoC와 DI: 스프링이 객체를 만드는 법', href: 'spring-di.html', steps: 8, min: 12, level: '입문' },
+      { id: 'filter-interceptor', name: '필터, 인터셉터, AOP', href: 'filter-interceptor.html', steps: 8, min: 13, level: '입문~중급' },
+      { id: 'transactional', name: '@Transactional 동작 원리', href: 'transactional.html', steps: 8, min: 14, level: '중급' } ] },
     { id: 'web', course: 'be', name: '웹 API', color: '#5f9a78', desc: 'URL과 메서드로 약속하고, Spring이 그 약속을 응답으로 만드는 방법.', lessons: [
       { id: 'rest-status', name: 'REST API와 상태 코드', href: 'rest-status.html', steps: 8, min: 12, level: '입문' },
       { id: 'controller', name: '@Controller와 @RestController', href: 'controller.html', steps: 8, min: 12, level: '입문' },
       { id: 'error-response', name: '예외 처리와 에러 응답', href: 'error-response.html', steps: 8, min: 12, level: '입문~중급' },
       { id: 'validation', name: '입력값 검증', href: 'validation.html', steps: 8, min: 12, level: '입문~중급' } ] },
+    { id: 'data', course: 'be', name: '데이터 접근', color: '#a3864e', desc: '코드와 DB 사이에서 생기는 보이지 않는 쿼리와 연결 문제.', lessons: [
+      { id: 'jpa-basics', name: 'JPA와 영속성 컨텍스트', href: 'jpa-basics.html', steps: 8, min: 14, level: '입문~중급' },
+      { id: 'n-plus-one', name: 'N+1 문제', href: 'n-plus-one.html', steps: 8, min: 11, level: '입문~중급' },
+      { id: 'conn-pool', name: '커넥션 풀', href: 'conn-pool.html', steps: 8, min: 12, level: '중급' } ] },
     { id: 'auth', course: 'be', name: '인증과 보안', color: '#5f7fa6', desc: '로그인 버튼 뒤에서 서버가 나를 기억하고 지키는 방법.', lessons: [
       { id: 'session-cookie', name: '세션과 쿠키', href: 'session-cookie.html', steps: 10, min: 12, level: '입문' },
       { id: 'jwt', name: 'JWT', href: 'jwt.html', steps: 10, min: 12, level: '입문' },
@@ -47,24 +69,29 @@
       { id: 'cors', name: 'CORS', href: 'cors.html', steps: 8, min: 11, level: '입문' },
       { id: 'xss-csrf', name: 'XSS와 CSRF', href: 'xss-csrf.html', steps: 8, min: 14, level: '중급' },
       { id: 'sql-injection', name: 'SQL 인젝션', href: 'sql-injection.html', steps: 8, min: 11, level: '입문~중급' } ] },
-    { id: 'conc', course: 'be', name: '동시성', color: '#c4785f', desc: '요청이 한꺼번에 몰려도 숫자가 틀리지 않게 지키는 법.', lessons: [
+    { id: 'test', course: 'be', name: '테스트', color: '#6a8f6a', desc: '고쳐도 안전하다는 믿음을 주는 단위 테스트와 통합 테스트.', lessons: [
+      { id: 'unit-test', name: '단위 테스트와 Mock', href: 'unit-test.html', steps: 8, min: 12, level: '입문' },
+      { id: 'integration-test', name: '통합 테스트와 Testcontainers', href: 'integration-test.html', steps: 8, min: 13, level: '입문~중급' } ] },
+    { id: 'conc', course: 'sys', name: '동시성', color: '#c4785f', desc: '요청이 한꺼번에 몰려도 숫자가 틀리지 않게 지키는 법.', lessons: [
       { id: 'seonchaksun', name: '선착순과 Lost Update', href: 'seonchaksun.html', steps: 8, min: 12, level: '입문' },
       { id: 'atomic-mvcc', name: 'Atomic Update와 MVCC', href: 'atomic-mvcc.html', steps: 8, min: 13, level: '입문~중급' },
       { id: 'locks', name: '비관적 락 대 낙관적 락', href: 'locks.html', steps: 8, min: 14, level: '중급' },
       { id: 'redis-lua', name: 'Redis Lua와 보상 처리', href: 'redis-lua.html', steps: 8, min: 13, level: '중급' },
       { id: 'dedupe', name: '중복 요청 막기와 전략 비교', href: 'dedupe.html', steps: 8, min: 13, level: '입문~중급' } ] },
-    { id: 'data', course: 'be', name: '데이터 접근', color: '#a3864e', desc: '코드와 DB 사이에서 생기는 보이지 않는 쿼리와 연결 문제.', lessons: [
-      { id: 'n-plus-one', name: 'N+1 문제', href: 'n-plus-one.html', steps: 8, min: 11, level: '입문~중급' },
-      { id: 'conn-pool', name: '커넥션 풀', href: 'conn-pool.html', steps: 8, min: 12, level: '중급' } ] },
-    { id: 'perf', course: 'be', name: '캐시와 성능', color: '#8a6f9e', desc: '두 번째 요청이 빠른 이유와 성능을 재는 방법.', lessons: [
+    { id: 'perf', course: 'sys', name: '캐시와 성능', color: '#8a6f9e', desc: '두 번째 요청이 빠른 이유와 성능을 재는 방법.', lessons: [
       { id: 'cache-aside', name: 'Cache-aside 캐시', href: 'cache-aside.html', steps: 8, min: 12, level: '입문' },
       { id: 'redis', name: 'Redis 활용', href: 'redis.html', steps: 8, min: 12, level: '입문~중급' },
       { id: 'k6', name: '부하 테스트 (k6)', href: 'k6.html', steps: 8, min: 12, level: '입문~중급' },
       { id: 'monitoring', name: '모니터링 (Prometheus·Grafana)', href: 'monitoring.html', steps: 8, min: 13, level: '입문~중급' } ] },
-    { id: 'ops', course: 'be', name: '배포와 운영', color: '#5d8a8a', desc: 'git push 이후 코드가 사용자에게 닿기까지.', lessons: [
+    { id: 'ops', course: 'sys', name: '배포와 운영', color: '#5d8a8a', desc: 'git push 이후 코드가 사용자에게 닿기까지.', lessons: [
       { id: 'docker', name: 'Docker', href: 'docker.html', steps: 8, min: 12, level: '입문' },
       { id: 'cicd', name: 'CI/CD', href: 'cicd.html', steps: 8, min: 12, level: '입문' },
+      { id: 'cloud-basics', name: '클라우드 기초: 서버를 빌려 쓰기', href: 'cloud-basics.html', steps: 8, min: 13, level: '입문' },
       { id: 'zero-downtime', name: '무중단 배포', href: 'zero-downtime.html', steps: 8, min: 13, level: '중급' } ] },
+    { id: 'incident', course: 'sys', name: '로그와 장애 대응', color: '#b0675f', desc: '무슨 일이 있었는지 남기고, 어디서 느린지 찾고, 장애를 침착하게 수습하는 방법.', lessons: [
+      { id: 'logging', name: '로그 잘 남기기: 레벨, 구조화, 요청 ID', href: 'logging.html', steps: 8, min: 12, level: '입문~중급' },
+      { id: 'tracing', name: '분산 추적: 어디서 느렸을까', href: 'tracing.html', steps: 8, min: 12, level: '중급' },
+      { id: 'incident-response', name: '장애 대응: 알림부터 회고까지', href: 'incident-response.html', steps: 8, min: 13, level: '중급' } ] },
     { id: 'arch', course: 'sys', name: '시스템 설계', color: '#7a7fa6', desc: '사용자가 늘어날 때 서버, DB, 메시지를 나누고 묶는 방법.', lessons: [
       { id: 'scale-out', name: '수평 확장과 로드 밸런서', href: 'scale-out.html', steps: 8, min: 12, level: '중급' },
       { id: 'mq', name: '메시지 큐와 비동기 처리', href: 'mq.html', steps: 8, min: 13, level: '중급' },
@@ -88,7 +115,41 @@
   ];
   CURR.forEach((s, i) => { s.no = String(i + 1).padStart(2, '0'); });
 
-  const KEY = 'ab.progress', LAST = 'ab.last', OPEN = 'ab.open';
+  /* 목표별 학습 경로: 같은 레슨을 대상에 맞는 순서로 묶어요. 아직 없는(href 없는) 레슨은 건너뛰어요. */
+  const PATHS = [
+    { id: 'curious', name: '처음 시작', who: '컴퓨터에 관심이 생겨 처음 시작해요', color: '#8c7fa6',
+      desc: '코드를 한 줄도 안 써 봤어도 괜찮아요. 컴퓨터와 인터넷이 어떻게 돌아가는지부터 첫 코드, Git까지.', groups: [
+      ['컴퓨터와 친해지기', ['what-is-program', 'client-server', 'cpu-memory', 'binary']],
+      ['첫 코드', ['variables-types', 'control-flow', 'functions-stack']],
+      ['개발 도구', ['terminal', 'git-basics']],
+      ['인터넷 한 바퀴', ['http-flow', 'browser-render', 'dns']],
+      ['다음 걸음', ['array-list', 'stack-queue', 'big-o']] ] },
+    { id: 'major', name: '전공 공부', who: '컴퓨터 전공 공부를 시작했어요', color: '#6f9c91',
+      desc: '수업에서 배우는 순서대로 컴퓨터 구조, 자료구조와 알고리즘, 운영체제, 네트워크, 데이터베이스를 그림으로.', groups: [
+      ['컴퓨터 구조', ['cpu-memory', 'binary', 'memory-hierarchy']],
+      ['자료구조', ['array-list', 'stack-queue', 'hash-table', 'tree-heap']],
+      ['알고리즘 기초', ['big-o', 'recursion', 'sorting', 'binary-search', 'bfs-dfs']],
+      ['운영체제', ['process-thread', 'scheduling', 'sync', 'memory']],
+      ['네트워크', ['http-flow', 'tcp-udp', 'dns', 'https-tls']],
+      ['데이터베이스', ['sql-basics', 'normalize', 'index', 'isolation']],
+      ['객체지향', ['java-oop']] ] },
+    { id: 'job', name: '취업 준비', who: '백엔드 개발자로 취업을 준비해요', color: '#c4785f',
+      desc: '프로젝트를 만들 기본기, 포트폴리오에서 어필할 주제, 면접 단골 CS, 코딩 테스트 순서로.', groups: [
+      ['백엔드 기본기', ['java-oop', 'spring-di', 'controller', 'rest-status', 'error-response', 'validation', 'sql-basics', 'jpa-basics', 'n-plus-one', 'transactional', 'unit-test']],
+      ['로그인과 보안', ['session-cookie', 'jwt', 'password-hash', 'cors']],
+      ['프로젝트에서 어필할 주제', ['seonchaksun', 'locks', 'dedupe', 'cache-aside', 'redis', 'k6', 'docker', 'cicd']],
+      ['면접 단골 CS', ['process-thread', 'sync', 'tcp-udp', 'https-tls', 'index', 'isolation', 'hash-table', 'jvm-gc']],
+      ['코딩 테스트', ['big-o', 'sorting', 'binary-search', 'two-pointer', 'prefix-sum', 'bfs-dfs', 'greedy', 'dp-basics']] ] },
+    { id: 'junior', name: '실무 1~3년 차', who: '취업은 했는데 뭘 공부할지 모르겠어요', color: '#5f7fa6',
+      desc: '매일 쓰는 코드의 속, 운영에서 바로 쓰는 도구, 장애와 설계, 다시 다지는 기본기.', groups: [
+      ['지금 쓰는 코드 다시 보기', ['transactional', 'jpa-basics', 'n-plus-one', 'conn-pool', 'filter-interceptor', 'integration-test']],
+      ['운영에서 바로 쓰는 것', ['logging', 'tracing', 'monitoring', 'k6', 'cloud-basics', 'zero-downtime']],
+      ['장애와 설계', ['incident-response', 'resilience', 'scale-out', 'mq', 'replication', 'locks']],
+      ['기본기 다지기', ['index', 'join-plan', 'isolation', 'memory', 'jvm-gc']] ] }
+  ];
+
+
+  const KEY = 'ab.progress', LAST = 'ab.last', OPEN = 'ab.open', PATH = 'ab.path';
   const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
   const set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
@@ -107,13 +168,27 @@
       if (step >= total - 1) cur.d = true;
       p[id] = cur; set(KEY, p); set(LAST, id);
       AB.refresh();
+      const nx = document.getElementById('ab-next'); if (nx) nx.hidden = step < total - 1;
     },
     savedStep(id) { const v = AB.progress()[id]; return v ? v.s : 0; },
     status(id) { const v = AB.progress()[id]; return !v ? 'none' : v.d ? 'done' : 'doing'; },
     secDone(s) { return s.lessons.filter(l => AB.status(l.id) === 'done').length; },
     doneCount() { return AB.all().filter(l => AB.status(l.id) === 'done').length; },
     hasProgress() { return Object.keys(AB.progress()).length > 0; },
-    reset() { try { [KEY, LAST, OPEN].forEach(k => localStorage.removeItem(k)); } catch (e) {} }
+    reset() { try { [KEY, LAST, OPEN].forEach(k => localStorage.removeItem(k)); } catch (e) {} },
+    PATHS,
+    path() { const id = get(PATH, null); return PATHS.find(p => p.id === id) || null; },
+    setPath(id) { set(PATH, id); AB.refresh(); },
+    // 경로의 열린 레슨을 묶음별로: [[묶음 이름, [레슨...]], ...]
+    pathGroups(p) { return p.groups.map(([g, ids]) => [g, ids.map(AB.find).filter(l => l && l.href)]).filter(([, ls]) => ls.length); },
+    pathLessons(p) { const seen = new Set(); return AB.pathGroups(p).flatMap(([, ls]) => ls).filter(l => !seen.has(l.id) && seen.add(l.id)); },
+    // 다음에 볼 레슨: 고른 경로에 있으면 그 경로 순서, 아니면 목차 순서
+    next(id) {
+      const p = AB.path(), pl = p ? AB.pathLessons(p) : [], i = pl.findIndex(l => l.id === id);
+      if (i >= 0) return { l: pl[i + 1] || null, via: p };
+      const r = AB.ready(), j = r.findIndex(l => l.id === id);
+      return { l: j >= 0 ? r[j + 1] || null : null, via: null };
+    }
   };
 
   const ICON = {
@@ -125,6 +200,7 @@
     plan: '<svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="2.5" width="14" height="13" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2 7h14M7 7v8.5M10 11h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
     case: '<svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="5" width="14" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 5V3.5h5V5M2 9.5h14" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
     sheet: '<svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><rect x="3.5" y="2.5" width="11" height="13.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 6.5h5M6.5 9.5h5M6.5 12.5h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    chat: '<svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3.5h12a1 1 0 0 1 1 1v7.5a1 1 0 0 1-1 1H8l-4 3v-3H3a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7 6.8a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6.9v.3M9 11.4v.1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
     search: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l4 4" stroke="currentColor" stroke-width="1.6"/></svg>',
     moon: '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M15 11A7 7 0 0 1 7 3a7 7 0 1 0 8 8z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
     logo: '<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M5.5 4.5h17a2.5 2.5 0 0 1 2.5 2.5v10a2.5 2.5 0 0 1-2.5 2.5H13l-5.5 4.5v-4.5h-2A2.5 2.5 0 0 1 3 17V7a2.5 2.5 0 0 1 2.5-2.5z" fill="var(--acc)" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 8.3v5.2" stroke="var(--accI)" stroke-width="2.4" stroke-linecap="round"/><circle cx="14" cy="16.6" r="1.4" fill="var(--accI)"/></svg>'
@@ -158,6 +234,11 @@
     const t = document.getElementById('ab-tree'); if (!t) return;
     const sc = t.scrollTop; t.innerHTML = tree(); t.scrollTop = sc;
     const n = document.getElementById('ab-done'); if (n) n.hidden = !AB.hasProgress();
+    const pe = document.getElementById('ab-path');
+    if (pe) {
+      const p = AB.path(), ls = p ? AB.pathLessons(p) : [], d = ls.filter(l => AB.status(l.id) === 'done').length;
+      pe.innerHTML = p ? `<i style="background:${p.color}"></i><span>내 경로 · <b>${p.name}</b></span><em>${d}/${ls.length}</em>` : '<i></i><span>나에게 맞는 학습 경로 고르기</span><em>→</em>';
+    }
   };
   AB.filter = function (v) { ctx.filter = v || ''; AB.refresh(); };
 
@@ -170,6 +251,7 @@
         <a class="${ctx.page === 'home' || ctx.page === 'lesson' ? 'on' : ''}" href="index.html"${ctx.page === 'home' ? ' aria-current="page"' : ''}>${ICON.book}학습</a>
         <a class="${ctx.page === 'blueprints' ? 'on' : ''}" href="blueprints.html"${ctx.page === 'blueprints' ? ' aria-current="page"' : ''}>${ICON.plan}설계도</a>
         <a class="${ctx.page === 'cheatsheet' ? 'on' : ''}" href="cheatsheet.html"${ctx.page === 'cheatsheet' ? ' aria-current="page"' : ''}>${ICON.sheet}치트시트</a>
+        <a class="${ctx.page === 'interview' ? 'on' : ''}" href="interview.html"${ctx.page === 'interview' ? ' aria-current="page"' : ''}>${ICON.chat}면접 질문</a>
         <a class="${ctx.page === 'lab' ? 'on' : ''}" href="lab.html"${ctx.page === 'lab' ? ' aria-current="page"' : ''}>${ICON.flask}실험실</a>
       </nav>
       <div class="ab-tools">
@@ -179,6 +261,7 @@
     if (side) {
       side.innerHTML =
         `<div class="ab-st"><span>${ICON.folder('var(--ink)')}코스</span><small>레슨 ${AB.ready().length}개</small></div>
+        <a class="ab-path" id="ab-path" href="index.html#path"></a>
         <div class="ab-tree" id="ab-tree"></div>
         <p class="ab-foot">본 레슨은 이 브라우저에만 기록돼요<a id="ab-done" href="index.html#reset" hidden>기록 지우기</a></p>`;
       side.addEventListener('click', e => {
@@ -192,11 +275,18 @@
     if (ctx.page === 'lesson' && ctx.id) {
       const l = AB.find(ctx.id), cr = document.querySelector('.crumb');
       if (l && cr) { const r = l.sec.lessons.filter(x => x.href); cr.textContent = `${AB.course(l.sec.course).name} · ${l.sec.no}. ${l.sec.name} / 레슨 ${r.findIndex(x => x.id === l.id) + 1}/${r.length}`; }
+      const nav = document.querySelector('.step .nav'), nx = l && AB.next(l.id);
+      if (nav && nx && !document.getElementById('ab-next')) {
+        const a = document.createElement('a'); a.id = 'ab-next'; a.className = 'ab-next'; a.hidden = true;
+        if (nx.l) { a.href = nx.l.href; a.innerHTML = `<span><small>${nx.via ? '내 경로 · ' + nx.via.name : '다음 레슨'}</small>${nx.l.name}</span><span aria-hidden="true">→</span>`; }
+        else { a.innerHTML = `<span><small>${nx.via ? nx.via.name + ' 경로 끝' : '마지막 레슨'}</small>면접 질문으로 확인하기</span><span aria-hidden="true">→</span>`; a.href = 'interview.html#' + l.sec.id; }
+        nav.appendChild(a);
+      }
     }
     const th = get('lt', null); if (th) document.documentElement.dataset.theme = th;
     const tb = document.getElementById('themeBtn');
     if (tb) tb.onclick = () => { const r = document.documentElement, d = r.dataset.theme === 'dark'; r.dataset.theme = d ? 'light' : 'dark'; set('lt', r.dataset.theme); };
-    if (ctx.page === 'blueprints' || ctx.page === 'cheatsheet' || ctx.page === 'lab') {
+    if (ctx.page === 'blueprints' || ctx.page === 'cheatsheet' || ctx.page === 'lab' || ctx.page === 'interview') {
       const q = document.getElementById('q');
       if (q) q.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const v = q.value.trim().toLowerCase(); const l = v && AB.all().find(l => l.href && (l.name + ' ' + l.sec.name).toLowerCase().includes(v)); if (l) location.href = l.href; });
     }
@@ -226,6 +316,10 @@
 .ab-st{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 10px;font-weight:800;font-size:16px}
 .ab-st span{display:flex;align-items:center;gap:10px}.ab-st small{font-size:12px;color:var(--mute);font-weight:500}
 .ab-tree{flex:1;overflow-y:auto;padding:0 10px 14px}
+.ab-path{display:flex;align-items:center;gap:8px;margin:0 10px 8px;padding:8px 10px;border:1.5px solid var(--line);border-radius:6px;font-size:13px;text-decoration:none;color:var(--ink);background:var(--bg)}
+.ab-path:hover{border-color:var(--acc)}.ab-path i{flex:none;width:9px;height:9px;border-radius:2px;background:var(--acc)}.ab-path span{flex:1}.ab-path em{font-style:normal;font:600 11px "JetBrains Mono",monospace;color:var(--mute)}
+.nav .ab-next{flex:1;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;padding:6px 14px;border-radius:6px;background:var(--acc);color:var(--accI);font-weight:600;font-size:14px;text-decoration:none;line-height:1.35}
+.nav .ab-next[hidden]{display:none}.nav .ab-next small{display:block;font-size:11px;font-weight:500;opacity:.85}.nav .ab-next:hover{filter:brightness(1.05)}
 .ab-course{display:flex;align-items:baseline;gap:7px;margin:14px 8px 4px;font-size:12.5px;font-weight:800;color:var(--ink)}.ab-course:first-child{margin-top:2px}
 .ab-course small{font:600 11px "JetBrains Mono",monospace;color:var(--mute)}
 .ab-sec summary{list-style:none;display:flex;align-items:center;gap:8px;padding:8px 8px;border-radius:6px;cursor:pointer;font-weight:700;font-size:14px;min-height:40px}
