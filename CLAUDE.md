@@ -25,13 +25,15 @@ site/                    배포되는 정적 사이트 (이 폴더만 올리면 
   cheatsheet.html        섹션별 치트시트
   interview.html, interview-data.js  면접 질문: IV = [섹션, 레슨 id, 질문, 답]. 표시는 localStorage ab.iv
   glossary.js            용어 풀이: GLOSS 데이터 + 레슨·실험실 본문(#sBody, #sIns, #pWhen)에 밑줄과 풀이 상자. AB.mount가 불러옴
-  lab.html, lab-data.js  실험실: 장애 해결 시나리오 14개 (목록 + #id로 풀이 화면)
+  lab.html, lab-data.js  실험실: 장애 해결 시나리오 20개 (목록 + #id로 풀이 화면)
   lab-rush.html          실험실: 선착순 직접 해 보기 (브라우저 안 시뮬레이션 + 실제 k6 측정값)
 content/lessons/         레슨 데이터: <id>.js (N 노드, S 단계, LEGEND/LEARN 등) + meta.json
 content/blueprints/      설계도 데이터: rush, board, chat, video, ticket
 tools/templates/         tpl_seq.html (순차 흐름 엔진), tpl_beat.html (동시 요청 엔진)
 tools/build_lessons.py   템플릿 + meta + 데이터 → site/<file>.html
 tools/build_blueprints.py  bp-shop.html을 틀로 삼아 → site/bp-*.html
+  (설계도 단계의 les:[레슨 id...]는 "이 단계와 이어지는 레슨", 부품 lesson은 id 하나 또는 배열)
+tools/shoot_readme.py    README 화면 캡처 → docs/images/
 tools/tests/             Playwright 검사 (shots/ 폴더에 이미지, check_*.py는 실패 시 exit 1)
 ```
 

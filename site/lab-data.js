@@ -497,5 +497,215 @@ window.LAB = [
   wrap: 'SQL 인젝션은 "입력을 SQL에 이어 붙이는 순간" 생겨요. 바인딩은 값과 명령을 분리해서 이 문제를 구조적으로 없애요. 최소 권한은 혹시 모를 다음 구멍의 피해를 줄이는 두 번째 벽이에요.',
   prevent: ['문자열 더하기로 만든 SQL을 코드 리뷰·정적 분석으로 찾기', '앱 DB 계정은 최소 권한', '바인딩이 안 되는 자리(정렬·컬럼명)는 허용 목록으로'],
   lessons: ['sql-injection', 'validation', 'xss-csrf']
+},
+{
+  id: 'tx-self-call', title: '결제는 실패했는데 포인트만 빠졌어요', sec: 'java', level: '입문~중급', min: 6,
+  card: '주문이 실패하면 포인트 차감도 함께 취소돼야 하는데, 포인트만 사라진 고객이 하루에 수십 명. @Transactional은 분명히 붙어 있어요.',
+  when: '월요일 10:15', alert: '[CS] 주문 실패 후 포인트 미복구 문의 37건 · 주말부터 증가',
+  metrics: [['포인트만 빠진 주문', '37건/일', '0건'], ['주문 실패 시 롤백', '안 됨', '됨'], ['수동 포인트 복구', '매일 1시간', '없음']],
+  N: {
+    user: { x: 100, y: 365, label: '성준', k: 'person' },
+    ctrl: { x: 300, y: 250, label: 'OrderController', sub: 'POST /orders', k: 'server', tone: 'blue', icon: 'api' },
+    svc: { x: 500, y: 135, label: 'OrderService', sub: 'place() → doPlace()', k: 'server', tone: 'lav', icon: 'gear' },
+    db: { x: 700, y: 250, label: 'MySQL', k: 'db' }
+  },
+  LINKS: [['user', 'ctrl'], ['ctrl', 'svc'], ['svc', 'db']],
+  bad: ['svc'], noteBad: { svc: '프록시를 거치지 않는 호출', db: '포인트 차감만 커밋' }, noteOk: { svc: '프록시를 거쳐 트랜잭션 시작', db: '함께 롤백' },
+  checks: [
+    { q: 'OrderService 코드', key: true, a: '<pre>public void place(OrderReq r) {\n  validate(r);\n  this.doPlace(r);   // 같은 클래스 안 호출\n}\n\n@Transactional\npublic void doPlace(OrderReq r) {\n  points.use(r.userId(), r.point());\n  payment.pay(r);  // 여기서 예외\n}</pre><code>@Transactional</code>은 <code>doPlace</code>에 있는데, 컨트롤러는 <code>place</code>를 부르고 <code>place</code>가 <b>자기 자신의</b> <code>doPlace</code>를 불러요.' },
+    { q: '트랜잭션 로그 (DEBUG)', key: true, a: '<pre>o.s.orm.jpa.JpaTransactionManager : (아무 줄도 없음)\nHikariPool : connection acquired (auto-commit=true)</pre>트랜잭션이 <b>시작조차 되지 않았어요</b>. 쿼리 하나하나가 자동 커밋돼요.' },
+    { q: 'git 기록', a: '<pre>fix: 주문 검증을 place()로 분리 (금요일)</pre>금요일 리팩터링에서 컨트롤러가 부르는 메서드가 <code>doPlace</code>에서 <code>place</code>로 바뀌었어요. 문제가 시작된 시점과 맞아요.' },
+    { q: '결제 서비스 상태', a: '결제 실패율 2%, 평소와 같아요. 결제가 <b>실패하는 것 자체</b>는 정상적인 일이에요. 문제는 실패했을 때 되돌리지 못하는 거예요.' }
+  ],
+  causes: [
+    { t: '같은 클래스 안에서 this로 부른 메서드는 스프링 프록시를 거치지 않아 @Transactional이 적용되지 않았다', ok: true, why: '맞아요. 트랜잭션은 프록시가 메서드 호출을 가로채서 시작해요. 밖에서 들어온 place()는 트랜잭션이 없는 메서드이고, 그 안의 this.doPlace()는 프록시가 아닌 진짜 객체를 직접 불러요.' },
+    { t: '결제 예외가 체크 예외라 롤백되지 않았다', why: '그 경우에도 문제가 생길 수 있지만, 로그를 보면 트랜잭션이 아예 시작되지 않았어요. 롤백 규칙 이전의 문제예요.' },
+    { t: 'DB 격리 수준이 낮아서 차감이 먼저 반영됐다', why: '격리 수준은 트랜잭션끼리 서로 무엇을 보느냐의 문제예요. 여기엔 트랜잭션 자체가 없어요.' },
+    { t: '결제 서비스가 불안정하다', why: '결제 실패율은 평소와 같아요. 실패는 언제든 일어나고, 그때 되돌리는 게 트랜잭션의 일이에요.' }
+  ],
+  fixes: [
+    { t: '@Transactional을 외부에서 호출되는 place()에 붙이고(또는 트랜잭션 부분을 다른 빈으로 분리하고), 실패 시 롤백되는지 통합 테스트로 확인한다', v: 'best', why: '트랜잭션 경계를 프록시가 볼 수 있는 곳에 두면 돼요. 통합 테스트에 "결제 실패 시 포인트가 그대로인지"를 넣어 두면 다음 리팩터링에서도 지켜져요.' },
+    { t: '결제가 실패하면 catch에서 포인트를 다시 더해 준다', v: 'part', why: '이번 경우는 막지만, 서버가 그 사이에 죽거나 다른 단계에서 실패하면 또 어긋나요. 직접 되돌리는 코드는 빠뜨리기 쉬워요.' },
+    { t: '포인트 차감을 결제 뒤로 옮긴다', v: 'part', why: '결제 성공 후 포인트 차감이 실패하면 반대 문제(결제만 되고 포인트는 그대로)가 생겨요. 순서만으로는 묶을 수 없어요.' },
+    { t: '@Transactional(rollbackFor = Exception.class)를 doPlace에 추가한다', v: 'bad', why: '롤백 규칙을 바꿔도 트랜잭션이 시작되지 않으면 소용없어요. 근본 원인(self 호출)은 그대로예요.' }
+  ],
+  wrap: '@Transactional은 마법이 아니라 프록시예요. 프록시를 거치는 호출에만 트랜잭션이 생겨서, 같은 클래스 안의 호출이나 private 메서드에는 적용되지 않아요. "붙어 있다"와 "동작한다"는 테스트로만 구분할 수 있어요.',
+  prevent: ['실패 시 롤백을 확인하는 통합 테스트', '트랜잭션 경계는 외부에서 부르는 public 메서드에', '개발 환경에서 트랜잭션 DEBUG 로그로 시작·커밋 확인'],
+  lessons: ['transactional', 'spring-di', 'integration-test']
+},
+{
+  id: 'gc-pause', title: '몇 분마다 응답이 3초씩 멈춰요', sec: 'java', level: '중급', min: 6,
+  card: '평소엔 50ms인 API가 몇 분에 한 번씩 모든 요청이 3초 동안 멈춰요. CPU도 DB도 그때만 조용해요.',
+  when: '목요일 16:20', alert: '[알림] product-api p99 3.2초 (평소 120ms) · 서버 재시작 후 이틀째부터',
+  metrics: [['p99 응답 시간', '3.2초', '110ms'], ['Full GC', '4분마다 2.9초', '없음'], ['Old 영역 사용률', '97%', '35%']],
+  N: {
+    user: { x: 100, y: 365, label: '사용자', k: 'crowd' },
+    app: { x: 340, y: 250, label: 'product-api', sub: 'JVM 힙 2GB', k: 'server', tone: 'blue', icon: 'server' },
+    heap: { x: 560, y: 135, label: 'Old 영역', sub: 'static 캐시 Map', k: 'store', tone: 'amber', icon: 'db' },
+    db: { x: 600, y: 365, label: 'MySQL', k: 'db' }
+  },
+  LINKS: [['user', 'app'], ['app', 'heap'], ['app', 'db']],
+  bad: ['app', 'heap'], noteBad: { app: 'Stop-the-world 2.9초', heap: '계속 쌓이기만 함' }, noteOk: { app: 'Minor GC만 · 짧게', heap: '크기 제한 + 만료' },
+  checks: [
+    { q: 'GC 로그', key: true, a: '<pre>[GC (Allocation Failure) 12ms]\n[Full GC (Ergonomics) Old: 1.94G->1.91G 2.91s]\n[Full GC (Ergonomics) Old: 1.95G->1.92G 2.88s]</pre>Full GC가 3초 가까이 걸리는데, 끝나도 Old 영역이 <b>거의 줄지 않아요</b>. 치울 게 없다는 뜻이에요.' },
+    { q: 'JVM 메모리 그래프', key: true, a: '재시작 직후 Old 영역 300MB에서 시작해 <b>계단처럼 계속 올라가요</b>. 이틀 만에 2GB 한계에 닿았고, 그때부터 응답 멈춤이 시작됐어요.' },
+    { q: '힙 덤프 분석', key: true, a: '<pre>ProductCache.CACHE (static HashMap)\n  1,820,442 entries  1.6GB</pre>상품 조회 결과를 <code>static Map</code>에 넣기만 하고 <b>지우는 코드가 없어요</b>. 검색 조건마다 새 키가 생겨요.' },
+    { q: 'DB 지표', a: '멈춘 순간엔 오히려 쿼리가 0건이에요. 애플리케이션 전체가 멈췄으니 DB로 가는 요청도 없어요. <b>DB는 원인이 아니에요.</b>' }
+  ],
+  causes: [
+    { t: 'static Map 캐시가 계속 커져 GC가 치울 수 없는 객체가 Old 영역을 채웠고, 반복되는 Full GC가 모든 스레드를 멈췄다', ok: true, why: '맞아요. GC는 참조가 남은 객체를 치우지 못해요. 자바에도 메모리 누수가 있고, 그 증상이 "주기적인 멈춤"으로 나타났어요.' },
+    { t: '힙 크기가 너무 작다', why: '힙을 늘리면 멈춤 시작이 며칠 늦춰질 뿐, 캐시는 계속 커져요. 오히려 한 번의 Full GC가 더 길어질 수 있어요.' },
+    { t: 'DB 쿼리가 주기적으로 느려진다', why: '멈춘 동안 쿼리가 0건이에요. 느린 쿼리라면 DB 쪽에 흔적이 남아야 해요.' },
+    { t: '트래픽이 몇 분마다 몰린다', why: '트래픽 그래프는 평평해요. 그리고 Full GC 시각과 멈춤 시각이 정확히 겹쳐요.' }
+  ],
+  fixes: [
+    { t: '직접 만든 static Map 대신 크기 제한과 만료가 있는 캐시(Caffeine, Redis)를 쓰고, Old 영역 사용률과 GC 시간에 알림을 건다', v: 'best', why: '캐시는 "언제 지우는가"가 함께 있어야 해요. 지표 알림을 걸어 두면 다음 누수는 사용자가 겪기 전에 보여요.' },
+    { t: '서버를 매일 새벽에 재시작한다', v: 'part', why: '증상은 사라지지만 누수는 그대로이고, 트래픽이 늘면 하루를 버티지 못하는 날이 와요.' },
+    { t: '힙을 8GB로 늘린다', v: 'bad', why: '시간만 벌고, 결국 Full GC 한 번이 더 오래 걸리는 더 큰 멈춤이 돼요.' },
+    { t: 'GC를 다른 종류(G1→ZGC)로 바꾼다', v: 'part', why: '멈춤 시간은 줄일 수 있지만, 메모리가 꽉 차는 문제는 GC 종류로 해결되지 않아요. 결국 OutOfMemoryError로 이어져요.' }
+  ],
+  wrap: '"주기적으로 모든 요청이 동시에 멈춘다"는 GC를 의심할 신호예요. Full GC 후에도 메모리가 줄지 않으면 누군가 객체를 붙잡고 있는 거고, 힙 덤프가 범인을 알려 줘요.',
+  prevent: ['캐시는 크기 제한과 만료를 함께', 'GC 시간·Old 영역 사용률 대시보드와 알림', 'OutOfMemoryError 때 힙 덤프 자동 저장 옵션(-XX:+HeapDumpOnOutOfMemoryError)'],
+  lessons: ['jvm-gc', 'memory', 'monitoring']
+},
+{
+  id: 'singleton-field', title: '다른 사람의 이름이 보여요', sec: 'java', level: '입문~중급', min: 5,
+  card: '주문 완료 화면에 가끔 다른 고객의 이름과 주소가 떠요. 혼자 테스트할 땐 한 번도 재현되지 않아요.',
+  when: '토요일 20:05', alert: '[CS] 주문 완료 화면에 타인 정보 노출 신고 4건 · 저녁 피크 시간대',
+  metrics: [['타인 정보 노출', '4건 신고', '0건'], ['재현 조건', '동시 요청', '-'], ['영향 시간대', '피크(동시 200명+)', '-']],
+  N: {
+    a: { x: 100, y: 135, label: '성준', k: 'person' },
+    b: { x: 100, y: 365, label: '다른 고객', k: 'person' },
+    svc: { x: 360, y: 250, label: 'OrderService', sub: '싱글톤 빈 하나', k: 'server', tone: 'blue', icon: 'gear' },
+    db: { x: 620, y: 250, label: 'MySQL', k: 'db' }
+  },
+  LINKS: [['a', 'svc'], ['b', 'svc'], ['svc', 'db']],
+  bad: ['svc'], noteBad: { svc: 'this.member를 둘이 같이 씀' }, noteOk: { svc: '요청 값은 지역 변수로' },
+  checks: [
+    { q: 'OrderService 코드', key: true, a: '<pre>@Service\npublic class OrderService {\n  private Member member;  // 필드!\n\n  public Receipt place(Long id, ...) {\n    this.member = members.find(id);\n    ...  // 결제 300ms\n    return new Receipt(this.member, ...);\n  }\n}</pre>요청마다 달라지는 회원 정보를 <b>빈의 필드</b>에 저장해요.' },
+    { q: '두 요청의 로그', key: true, a: '<pre>20:05:01.120 [exec-12] member=7 저장\n20:05:01.180 [exec-31] member=42 저장\n20:05:01.430 [exec-12] receipt member=42</pre>12번 스레드가 결제를 기다리는 사이 31번 스레드가 <b>같은 필드를 덮어썼어요</b>.' },
+    { q: '스프링 빈 설정', a: '<code>@Service</code> 기본 스코프는 싱글톤이에요. 애플리케이션 전체에 <b>객체가 하나</b>이고, 모든 요청 스레드가 함께 써요.' },
+    { q: '세션·인증 로그', a: '두 사용자의 로그인과 토큰은 정상이고 섞이지 않았어요. <b>인증은 문제가 아니에요.</b>' }
+  ],
+  causes: [
+    { t: '싱글톤 빈에 요청별 값을 필드로 저장해서, 동시 요청끼리 같은 필드를 덮어썼다', ok: true, why: '맞아요. 스레드는 여럿인데 빈은 하나라서, 필드는 모든 요청이 함께 쓰는 변수예요. 혼자 테스트하면 겹칠 일이 없어 재현되지 않아요.' },
+    { t: '세션이 다른 사용자와 섞였다', why: '인증 로그는 정상이에요. 화면에 나온 건 세션이 아니라 서비스 필드에 남은 값이에요.' },
+    { t: 'DB 조회가 잘못된 회원을 돌려줬다', why: '로그를 보면 각 스레드가 자기 회원을 정확히 조회했어요. 그 뒤에 덮어써졌어요.' },
+    { t: '캐시가 다른 사람의 응답을 돌려줬다', why: '응답 캐시가 없는 API예요. 그리고 덮어쓰기가 로그에 그대로 찍혀 있어요.' }
+  ],
+  fixes: [
+    { t: '요청별 값은 필드가 아니라 메서드의 지역 변수·매개변수로 다루고, 빈은 상태 없이(final 의존성만) 만든다', v: 'best', why: '지역 변수는 스레드마다 자기 호출 스택에 따로 생겨요. 빈에는 바뀌지 않는 의존성만 두면 동시 요청이 섞일 수 없어요.' },
+    { t: 'place 메서드에 synchronized를 붙인다', v: 'bad', why: '정보는 안 섞이지만 주문이 한 번에 하나씩만 처리돼요. 피크 시간에 응답이 줄줄이 밀려요.' },
+    { t: '빈 스코프를 prototype으로 바꾼다', v: 'part', why: '싱글톤인 컨트롤러가 처음 받은 객체 하나를 계속 쓰면 효과가 없어요. 문제의 핵심은 상태를 가진 빈이에요.' },
+    { t: 'ThreadLocal에 회원을 담는다', v: 'part', why: '섞이진 않지만, 스레드 풀에서 지우지 않으면 다음 요청에 값이 남는 새 위험이 생겨요. 지역 변수로 충분한 곳엔 과해요.' }
+  ],
+  wrap: '스프링 빈은 기본이 싱글톤이고, 요청은 여러 스레드가 동시에 처리해요. 빈의 필드는 "모두가 함께 쓰는 변수"라서 요청마다 바뀌는 값을 넣으면 안 돼요.',
+  prevent: ['빈 필드는 final 의존성만 (생성자 주입)', '코드 리뷰에서 서비스 클래스의 변경 가능한 필드 확인', '동시 요청 테스트(k6 등)로 응답 섞임 확인'],
+  lessons: ['spring-di', 'process-thread', 'sync']
+},
+{
+  id: 'h2-only', title: '테스트는 다 통과했는데 운영에서 SQL 오류', sec: 'test', level: '입문~중급', min: 5,
+  card: 'CI가 초록불이라 안심하고 배포했는데, 운영에서 통계 API가 바로 500을 냈어요. 테스트가 거짓말을 한 걸까요?',
+  when: '화요일 11:30', alert: '[알림] stats-api 5xx 100% · 11:28 배포 직후부터',
+  metrics: [['stats API 오류율', '100%', '0%'], ['CI 테스트', '312개 통과', '312개 통과 (MySQL)'], ['배포 → 장애 발견', '2분', '배포 전 CI에서']],
+  N: {
+    ci: { x: 100, y: 250, label: 'CI 테스트', sub: 'H2 메모리 DB', k: 'server', tone: 'green', icon: 'gear' },
+    h2: { x: 300, y: 135, label: 'H2', sub: 'MySQL 호환 모드', k: 'db' },
+    app: { x: 400, y: 365, label: 'stats-api', sub: '운영', k: 'server', tone: 'blue', icon: 'chart' },
+    mysql: { x: 640, y: 250, label: 'MySQL 8', sub: '운영 DB', k: 'db' }
+  },
+  LINKS: [['ci', 'h2'], ['ci', 'app'], ['app', 'mysql']],
+  bad: ['app', 'mysql'], noteBad: { h2: '통과', mysql: 'SQL 문법 오류' }, noteOk: { h2: 'Testcontainers MySQL', mysql: '같은 쿼리 통과' },
+  checks: [
+    { q: '운영 오류 로그', key: true, a: '<pre>SQLSyntaxErrorException: ... near\n  \'QUALIFY ROW_NUMBER() OVER (...)\'</pre>MySQL이 <code>QUALIFY</code>라는 문법을 모른다고 해요.' },
+    { q: '새로 추가된 쿼리', key: true, a: '<pre>SELECT item_id, sold\nFROM daily_sales\nQUALIFY ROW_NUMBER() OVER\n  (PARTITION BY day ORDER BY sold DESC) <= 3</pre>H2에서는 동작하지만 <b>MySQL에는 없는 문법</b>이에요.' },
+    { q: '테스트 설정', key: true, a: '<pre>spring.datasource.url=jdbc:h2:mem:test;MODE=MySQL</pre>테스트는 <b>H2</b>로 돌아요. "MySQL 호환 모드"여도 문법과 함수, 잠금 동작이 완전히 같지는 않아요.' },
+    { q: 'CI 결과', a: '테스트 312개 모두 통과, 커버리지 81%. 이 쿼리도 테스트가 있었고 <b>통과했어요</b>. 테스트가 없어서 생긴 문제가 아니에요.' }
+  ],
+  causes: [
+    { t: '테스트가 운영과 다른 DB(H2)에서 돌아서, H2에서만 되는 문법이 검증을 통과했다', ok: true, why: '맞아요. 테스트는 "테스트 환경에서" 맞다는 것만 알려 줘요. DB가 다르면 SQL에 대해서는 아무것도 보장하지 못해요.' },
+    { t: '테스트 커버리지가 부족했다', why: '이 쿼리에도 테스트가 있었고 통과했어요. 숫자를 올려도 같은 환경 차이는 그대로예요.' },
+    { t: 'MySQL 버전이 오래됐다', why: 'MySQL 8에도 QUALIFY는 없어요. 버전이 아니라 DB 종류의 차이예요.' },
+    { t: '배포 과정에서 설정이 잘못 들어갔다', why: '설정은 정상이고, 오류는 정확히 새 쿼리의 문법에서 나요.' }
+  ],
+  fixes: [
+    { t: 'Testcontainers로 운영과 같은 버전의 MySQL을 띄워 통합 테스트를 돌리고, 쿼리는 MySQL 문법(서브쿼리 + ROW_NUMBER)으로 고친다', v: 'best', why: '운영과 같은 DB에서 테스트하면 문법, 함수, 잠금, 정렬 차이를 배포 전에 잡아요. 테스트가 조금 느려지지만 "통과 = 운영에서도 됨"에 가까워져요.' },
+    { t: 'H2 대신 Mock으로 Repository를 대신한다', v: 'bad', why: 'Mock은 SQL을 아예 실행하지 않아요. 쿼리 문제를 잡을 방법이 더 없어져요.' },
+    { t: '배포 후 스테이징에서 수동으로 한 번씩 눌러 본다', v: 'part', why: '이번 같은 건 잡을 수 있지만, 사람이 모든 API를 매번 확인하긴 어려워요. 자동 테스트가 같은 DB를 쓰는 게 먼저예요.' },
+    { t: 'H2의 MySQL 호환 모드 옵션을 더 엄격하게 설정한다', v: 'part', why: '차이를 일부 줄이지만 완전히 같아지지는 않아요. 다음엔 다른 문법이나 잠금 동작에서 또 어긋나요.' }
+  ],
+  wrap: '테스트가 통과했다는 건 "테스트 환경에서" 맞다는 뜻이에요. DB처럼 동작이 미묘하게 다른 부품은 운영과 같은 것으로 테스트해야 테스트를 믿을 수 있어요.',
+  prevent: ['통합 테스트는 Testcontainers로 운영과 같은 DB 버전', '단위 테스트(빠르게, 많이)와 통합 테스트(진짜 DB, 중요한 흐름)를 나누기', 'DB 전용 문법을 쓰는 쿼리는 리뷰에서 표시'],
+  lessons: ['integration-test', 'unit-test', 'cicd']
+},
+{
+  id: 'open-db-port', title: 'DB에 모르는 접속이 수천 번', sec: 'ops', level: '입문', min: 5,
+  card: '클라우드 DB 로그에 해외 IP의 로그인 실패가 하루 수천 건. 아직 뚫리진 않았지만, 어떻게 DB가 보이는 걸까요?',
+  when: '일요일 09:10', alert: '[알림] RDS 인증 실패 4,812회/시간 · 출처 IP 214개',
+  metrics: [['DB 인증 실패', '4,812회/시간', '0회'], ['인터넷에서 DB 접근', '가능', '불가'], ['DB 계정 비밀번호', '8자리', '긴 무작위 + 비밀 관리']],
+  N: {
+    atk: { x: 100, y: 135, label: '자동 스캐너', k: 'eve' },
+    user: { x: 100, y: 365, label: '사용자', k: 'crowd' },
+    app: { x: 340, y: 365, label: 'EC2 서버', sub: '비공개 서브넷', k: 'server', tone: 'blue', icon: 'server' },
+    rds: { x: 600, y: 250, label: 'RDS MySQL', sub: '퍼블릭 액세스: 예', k: 'db' }
+  },
+  LINKS: [['user', 'app'], ['app', 'rds'], ['atk', 'rds']],
+  bad: ['rds'], noteBad: { rds: '3306 ← 0.0.0.0/0' }, noteOk: { rds: '3306 ← EC2 보안 그룹만' },
+  checks: [
+    { q: 'RDS 보안 그룹', key: true, a: '<pre>인바운드  TCP 3306  0.0.0.0/0  "임시: 집에서 접속"</pre>DB 포트가 <b>인터넷 전체에</b> 열려 있어요. 설명을 보니 개발 중에 잠깐 열어 둔 규칙이에요.' },
+    { q: 'RDS 설정', key: true, a: '퍼블릭 액세스 <b>예</b>, 공인 IP가 붙어 있어요. 인터넷에서 주소만 알면 접속을 시도할 수 있어요.' },
+    { q: 'DB 접속 로그', a: '<pre>Access denied for user \'root\'@\'185.x.x.x\'\nAccess denied for user \'admin\'@\'45.x.x.x\'</pre>흔한 계정 이름과 비밀번호를 <b>자동으로 대입</b>하고 있어요. 특정 누군가가 노린 게 아니라 인터넷 전체를 훑는 스캐너예요.' },
+    { q: '애플리케이션 상태', a: '서비스는 정상이고 응답 시간도 평소와 같아요. <b>지금은 피해가 없지만</b>, 비밀번호가 8자리라 오래 버티기 어려워요.' }
+  ],
+  causes: [
+    { t: 'DB 보안 그룹이 3306 포트를 인터넷 전체(0.0.0.0/0)에 열어 두고 퍼블릭 액세스까지 켜져 있어, 자동 스캐너가 DB를 찾아냈다', ok: true, why: '맞아요. 인터넷에 열린 DB 포트는 몇 분 안에 스캐너에게 발견돼요. DB는 애플리케이션 서버만 접근하면 되는 자리예요.' },
+    { t: '애플리케이션 코드에서 DB 비밀번호가 유출됐다', why: '유출됐다면 실패가 아니라 성공한 접속이 보였을 거예요. 지금은 흔한 이름과 비밀번호를 무작위로 넣고 있어요.' },
+    { t: 'DDoS 공격을 받고 있다', why: '서비스는 정상이에요. 서비스를 멈추려는 게 아니라 로그인을 시도하는 거예요.' },
+    { t: 'EC2 서버가 해킹당했다', why: '접속 출처가 해외 IP 214개이고, EC2에서 온 접속은 모두 성공했어요. 서버가 아니라 DB가 직접 노출된 거예요.' }
+  ],
+  fixes: [
+    { t: '보안 그룹을 "EC2 보안 그룹에서 오는 3306만 허용"으로 바꾸고 퍼블릭 액세스를 끈다. 개발자 접속은 배스천·SSM 터널로만 하고, 비밀번호는 길고 무작위로 바꿔 비밀 관리 서비스에 둔다', v: 'best', why: 'DB를 인터넷에서 보이지 않게 하는 게 첫 번째 벽이에요. 개발자 접속 경로를 따로 두면 "임시로 열기"가 다시 생기지 않아요.' },
+    { t: '비밀번호만 길게 바꾼다', v: 'part', why: '뚫리긴 어려워지지만 DB는 여전히 인터넷에 노출돼 있어요. DB 프로그램의 취약점 하나면 위험해져요.' },
+    { t: '공격 IP를 하나씩 차단한다', v: 'bad', why: '스캐너는 IP를 끝없이 바꿔요. 214개를 막아도 내일 다른 300개가 와요.' },
+    { t: '3306 대신 다른 포트 번호를 쓴다', v: 'bad', why: '스캐너는 모든 포트를 훑어요. 숨기기는 잠깐의 시간만 벌어 줘요.' }
+  ],
+  wrap: '"잠깐만 열어 둘게"는 클라우드에서 가장 흔한 사고의 시작이에요. DB는 비공개 구역에 두고, 들어올 수 있는 곳을 보안 그룹으로 좁혀 두면 비밀번호까지 갈 일이 없어요.',
+  prevent: ['DB는 비공개 서브넷, 퍼블릭 액세스 끄기', '보안 그룹에 0.0.0.0/0 규칙이 생기면 알림(AWS Config 등)', '개발자 접속은 배스천·SSM 터널로'],
+  lessons: ['cloud-basics', 'password-hash', 'monitoring']
+},
+{
+  id: 'token-in-log', title: '로그를 본 사람이 다른 계정으로 로그인했어요', sec: 'incident', level: '입문~중급', min: 6,
+  card: '로그 검색 화면 권한을 받은 외주 개발자 계정으로, 고객 3명의 계정에 접근한 기록이 나왔어요. 비밀번호는 누구도 알려 준 적이 없어요.',
+  when: '수요일 15:00', alert: '[보안] 비정상 접근 · 고객 계정 3개가 평소와 다른 IP에서 API 호출',
+  metrics: [['로그에 남은 토큰', '하루 약 120만 개', '0개'], ['로그 열람 권한자', '23명', '6명'], ['토큰 유효 기간', '30일', '15분 + 갱신']],
+  N: {
+    user: { x: 100, y: 365, label: '고객', k: 'crowd' },
+    app: { x: 300, y: 250, label: 'API 서버', sub: '요청 로그 필터', k: 'server', tone: 'blue', icon: 'api' },
+    logs: { x: 500, y: 135, label: '로그 수집', sub: 'Kibana', k: 'store', tone: 'lav', icon: 'chart' },
+    eve: { x: 700, y: 250, label: '외주 계정', k: 'eve' }
+  },
+  LINKS: [['user', 'app'], ['app', 'logs'], ['logs', 'eve'], ['eve', 'app']],
+  bad: ['logs'], noteBad: { logs: 'Authorization: Bearer eyJ…' }, noteOk: { logs: 'Authorization: [가림]' },
+  checks: [
+    { q: '요청 로그 한 줄', key: true, a: '<pre>{"path":"/api/me","status":200,\n "headers":{"Authorization":\n   "Bearer eyJhbGciOiJIUzI1NiJ9…"}}</pre>요청 헤더를 <b>통째로</b> 남기고 있어요. 인증 토큰이 그대로 보여요.' },
+    { q: '로그 필터 코드', key: true, a: '<pre>log.info("req {}", toJson(request.headers()));</pre>디버깅하려고 넣은 코드가 운영에도 남았어요. 헤더·본문 중 무엇을 뺄지 정한 규칙이 없어요.' },
+    { q: '토큰 설정', key: true, a: 'JWT 유효 기간 <b>30일</b>, 로그아웃해도 무효화되지 않아요. 로그에 남은 토큰은 한 달 동안 그 사람으로 로그인할 수 있는 열쇠예요.' },
+    { q: '문제의 접근 기록', a: '외주 계정이 Kibana에서 <code>Authorization</code>을 검색한 직후, 같은 토큰으로 <code>/api/me</code>를 호출했어요. 비밀번호 없이 <b>토큰만으로</b> 들어갔어요.' }
+  ],
+  causes: [
+    { t: '요청 헤더를 통째로 로그에 남겨 인증 토큰이 노출됐고, 유효 기간이 길어 로그를 본 사람이 그대로 다른 사람으로 행세할 수 있었다', ok: true, why: '맞아요. 토큰은 들고 있는 사람을 주인으로 믿어요. 로그는 여러 사람이 오래 보는 곳이라, 토큰이 남는 순간 열람 권한이 곧 로그인 권한이 돼요.' },
+    { t: 'JWT 서명 키가 유출됐다', why: '키가 유출됐다면 새 토큰을 만들었을 거예요. 기록을 보면 로그에 있던 기존 토큰을 그대로 썼어요.' },
+    { t: '고객 비밀번호가 약했다', why: '비밀번호 입력 기록이 없어요. 로그인 과정 없이 토큰으로 바로 API를 불렀어요.' },
+    { t: 'Kibana가 해킹당했다', why: 'Kibana는 정상 권한으로 열람됐어요. 문제는 그 안에 있으면 안 되는 값이 있었다는 거예요.' }
+  ],
+  fixes: [
+    { t: '로그에서 Authorization·Cookie·비밀번호 같은 민감 필드를 가리는 규칙을 공통으로 넣고, 이미 남은 토큰은 모두 무효화하고, 토큰은 짧게(15분) + 갱신 토큰으로 바꾸고, 로그 열람 권한을 줄인다', v: 'best', why: '남기지 않기, 남은 건 무효화, 유출돼도 금방 쓸모없게, 볼 수 있는 사람 줄이기. 네 겹으로 막아요.' },
+    { t: '외주 개발자의 로그 권한만 회수한다', v: 'part', why: '이번 사람은 막지만, 다른 22명이 같은 토큰을 볼 수 있고 로그는 계속 쌓여요.' },
+    { t: '로그 보관 기간을 30일에서 7일로 줄인다', v: 'part', why: '노출 기간은 줄지만 매일 새 토큰이 쌓여요. 남기지 않는 게 먼저예요.' },
+    { t: '로그 수준을 DEBUG에서 INFO로 올린다', v: 'bad', why: '이 코드는 INFO로 남기고 있어서 그대로 찍혀요. 레벨이 아니라 내용의 문제예요.' }
+  ],
+  wrap: '로그는 "많은 사람이 오래 보는 곳"이에요. 토큰, 비밀번호, 카드 번호처럼 그 자체로 권한이 되는 값은 남기지 않거나 가려야 하고, 토큰은 유출돼도 금방 쓸모없도록 짧게 만들어요.',
+  prevent: ['로그 공통 마스킹 규칙(Authorization, Cookie, password, card)', '로그에 토큰 패턴(eyJ…)이 보이면 알림', '액세스 토큰은 짧게, 갱신 토큰은 서버에서 무효화 가능하게'],
+  lessons: ['logging', 'jwt', 'incident-response']
 }
 ];

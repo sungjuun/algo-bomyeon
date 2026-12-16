@@ -9,6 +9,13 @@
 요청 하나가 브라우저를 떠나 서버와 DB를 거쳐 돌아오기까지, 선착순 이벤트에 요청 1만 개가 몰릴 때 무슨 일이 생기는지를
 움직이는 아이소메트릭 다이어그램으로 한 단계씩 보여 줍니다.
 
+![레슨 화면: 요청의 흐름(HTTP) 4단계, TLS 핸드셰이크](docs/images/lesson.png)
+
+<p align="center">
+  <b>레슨 83개</b> · <b>설계도 6개</b> · <b>장애 해결 시나리오 20개</b> · <b>면접 질문 89개</b> · <b>용어 풀이 137개</b><br>
+  로그인 없이, 빌드 도구 없이, 정적 HTML/JS만으로
+</p>
+
 ## 누구를 위한 사이트인가
 
 - 컴퓨터에 막 관심이 생긴 사람
@@ -24,7 +31,20 @@
 | **설계도** | 쇼핑몰·선착순·게시판·채팅·동영상·티켓팅 6개 서비스가 사용자 100명에서 수백만 명이 될 때까지 구조가 자라는 과정 |
 | **치트시트** | 섹션별 핵심 개념, 흐름, 자주 하는 실수, 면접 꼬리질문 |
 | **면접 질문** | 섹션별 면접 질문 89개. 답을 가리고 떠올려 본 뒤 "알아요 / 다시 볼래요"로 표시, 모르는 것만 다시 보기 |
-| **실험실** | 장애 해결 시나리오 14개(단서를 찾고 원인·해결책 고르기), 선착순 동시성 전략을 브라우저에서 직접 돌려 보는 시뮬레이션 |
+| **실험실** | 장애 해결 시나리오 20개(단서를 찾고 원인·해결책 고르기), 선착순 동시성 전략을 브라우저에서 직접 돌려 보는 시뮬레이션 |
+
+### 화면 둘러보기
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/main.png" alt="메인: 목표별 학습 경로"><br><b>목표별 학습 경로</b><br>처음 시작 · 전공 공부 · 취업 준비 · 주니어 중 하나를 고르면, 레슨 끝의 "다음 레슨"이 그 순서를 따라가요.</td>
+<td width="50%"><img src="docs/images/blueprint.png" alt="설계도: 쇼핑몰 4단계"><br><b>설계도</b><br>슬라이더로 사용자 수를 키우면 부품이 하나씩 늘어나고, 단계마다 이어지는 레슨으로 바로 갈 수 있어요.</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/lab.png" alt="실험실: 장애 해결 시나리오"><br><b>실험실</b><br>알림을 받고 로그·지표·코드에서 단서를 찾아 원인과 해결책을 고르는 장애 대응 연습.</td>
+<td width="50%"><img src="docs/images/interview.png" alt="면접 질문"><br><b>면접 질문</b><br>먼저 소리 내어 답해 보고 펼쳐서 비교. 헷갈린 질문만 모아 다시 볼 수 있어요.</td>
+</tr>
+</table>
 
 레슨 본문의 어려운 용어(137개)에는 밑줄이 있어서, 마우스를 올리면 한 줄 설명과 관련 레슨 링크가 뜹니다.
 진행률은 로그인 없이 브라우저 `localStorage`에 저장됩니다.
@@ -70,7 +90,7 @@ push·PR마다 [GitHub Actions](.github/workflows/check.yml)에서 자동으로 
 |---|---|
 | 생성 파일 일치 | 원본(`content/`, 템플릿)을 고치고 다시 빌드하지 않은 채 커밋한 경우 |
 | `check_lessons.py` | 스크립트 오류, 커리큘럼과 다른 단계 수, 깨진 선(NaN), 설명 칸을 넘친 코드, 확대 후 화면 밖으로 잘린 블록, 격자 축을 벗어난 연결선, 없는 노드를 가리키는 데이터 실수 |
-| `check_lab.py` | 장애 시나리오 14개를 단서 → 오답 → 정답 → 정리까지 진행해 보고, 선착순 시뮬레이션은 전략마다 동시 요청 32개를 보내 "락 없음만 재고가 깨지는지" 확인 |
+| `check_lab.py` | 장애 시나리오 20개를 단서 → 오답 → 정답 → 정리까지 진행해 보고, 선착순 시뮬레이션은 전략마다 동시 요청 32개를 보내 "락 없음만 재고가 깨지는지" 확인 |
 
 실제로 이 검사로 잡은 문제: 템플릿 변수와 이름이 겹친 레슨 데이터(`const T`)로 페이지가 통째로 깨진 것,
 노드가 적은 단계에서 블록이 화면 밖으로 잘리던 것 등.
@@ -87,7 +107,9 @@ site/                 배포되는 정적 사이트 (Vercel Root Directory)
   bp-*.html           설계도 (bp-shop.html이 틀, 나머지는 생성됨)
   cheatsheet.html     치트시트
   lab.html, lab-data.js, lab-rush.html   실험실
+  interview.html      면접 질문 (interview-data.js)
 content/              레슨·설계도 데이터
+docs/images/          README 화면 캡처
 tools/                생성기, 템플릿, 검사
 ```
 
@@ -103,6 +125,9 @@ python tools/build_blueprints.py
 # 검사 (처음 한 번: pip install playwright && playwright install chromium)
 python tools/tests/check_lessons.py             # 특정 레슨만: ... dns big-o / 그림 모음: --shots
 python tools/tests/check_lab.py
+
+# README 화면 캡처 다시 만들기 → docs/images/
+python tools/shoot_readme.py
 ```
 
 Windows에서는 `PYTHONUTF8=1`을 켜고 실행합니다.
