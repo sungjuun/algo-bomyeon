@@ -85,7 +85,12 @@ DATA_CHECK = r"""(src) => {
 STEP_CHECK = r"""([src, i]) => {
   const out = {
     bad: [...document.querySelectorAll('svg path')].filter(p => /NaN|undefined/.test(p.getAttribute('d') || '')).length,
-    over: [...document.querySelectorAll('pre')].filter(p => p.offsetParent && p.scrollWidth > p.clientWidth + 2).length,
+    // 글꼴이 조금 넓은 환경(리눅스 CI 등)에서도 안 넘치게, 글자 사이를 살짝 벌려서 여유를 확인한다
+    over: [...document.querySelectorAll('pre')].filter(p => {
+      if (!p.offsetParent) return false;
+      const ls = p.style.letterSpacing; p.style.letterSpacing = '0.02em';
+      const o = p.scrollWidth > p.clientWidth + 2; p.style.letterSpacing = ls; return o;
+    }).length,
     cut: []
   };
   const svg = document.querySelector('svg#d');
@@ -120,6 +125,21 @@ AXIS_CHECK = r"""() => [...document.querySelectorAll('svg#d path[marker-end], sv
   }).filter(v => v !== null);
   return bad.length ? `${i + 1}번째 선 ${bad.join(', ')}°` : null;
 }).filter(Boolean)"""
+
+
+def ci_report(title):
+    """GitHub Actions에서: 실패를 주석(::error)으로 남기고 실행 요약에 표로 적는다. 로그인 없이 실행 페이지에서 보인다."""
+    if not os.environ.get('GITHUB_ACTIONS'):
+        return
+    for m in fails[:30]:
+        print(f'::error title={title}::{m}')
+    path = os.environ.get('GITHUB_STEP_SUMMARY')
+    if path:
+        with open(path, 'a', encoding='utf-8') as f:
+            f.write(f'### {title}: ' + ('통과 ✅' if not fails else f'실패 {len(fails)}개 ❌') + '\n\n')
+            for m in fails[:100]:
+                f.write(f'- {m}\n')
+            f.write('\n')
 
 
 def check(ok, msg):
@@ -216,6 +236,7 @@ def main():
         for w in warns:
             print('  !', w)
     print('통과' if not fails else f'실패 {len(fails)}개')
+    ci_report('레슨 검사')
     sys.exit(1 if fails else 0)
 
 

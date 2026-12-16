@@ -42,10 +42,13 @@ jobs:
           fi
 
       - name: 메인 페이지
+        if: success() || failure()   # 앞 단계가 실패해도 돌려서 문제를 한 번에 다 보기
         run: test "$(grep -c '궁금했던' site/index.html)" = 1
 
       - name: 레슨 검사
+        if: success() || failure()   # 앞 단계가 실패해도 돌려서 문제를 한 번에 다 보기
         run: python tools/tests/check_lessons.py
 
       - name: 실험실 검사
+        if: success() || failure()   # 앞 단계가 실패해도 돌려서 문제를 한 번에 다 보기
         run: python tools/tests/check_lab.py

@@ -27,6 +27,21 @@ BASE = f'http://localhost:{PORT}'
 fails = []
 
 
+def ci_report(title):
+    """GitHub Actions에서: 실패를 주석(::error)으로 남기고 실행 요약에 표로 적는다. 로그인 없이 실행 페이지에서 보인다."""
+    if not os.environ.get('GITHUB_ACTIONS'):
+        return
+    for m in fails[:30]:
+        print(f'::error title={title}::{m}')
+    path = os.environ.get('GITHUB_STEP_SUMMARY')
+    if path:
+        with open(path, 'a', encoding='utf-8') as f:
+            f.write(f'### {title}: ' + ('통과 ✅' if not fails else f'실패 {len(fails)}개 ❌') + '\n\n')
+            for m in fails[:100]:
+                f.write(f'- {m}\n')
+            f.write('\n')
+
+
 def check(ok, msg):
     if not ok:
         fails.append(msg)
@@ -127,6 +142,7 @@ def main():
     finally:
         srv.terminate()
     print('\n통과' if not fails else f'\n실패 {len(fails)}개')
+    ci_report('실험실 검사')
     sys.exit(1 if fails else 0)
 
 
