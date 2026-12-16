@@ -17,7 +17,7 @@ site/                    배포되는 정적 사이트 (이 폴더만 올리면 
   index.html             메인 (질문 카드, 이어서 보기, 섹션 카드)
   curriculum.js          window.AB: 코스(COURSES)·섹션(CURR)·레슨 데이터, 진행률, 헤더·사이드바 마운트, 레슨 경로 표시(crumb) 자동 갱신
   draw.js                window.DR: 아이소메트릭 블록·연결선·자동 확대 그리기
-  <lesson>.html          레슨 50개 (대부분 생성됨 — 직접 고치지 말 것, 아래 참고)
+  <lesson>.html          레슨 60개 (대부분 생성됨 — 직접 고치지 말 것, 아래 참고)
   jwt.html, session-cookie.html, oauth.html   손으로 만든 레슨 (생성기 대상 아님)
   blueprints.html        설계도 목록
   bp-shop.html           설계도 원본(쇼핑몰) — 다른 설계도의 템플릿 역할
@@ -42,7 +42,7 @@ tools/tests/             Playwright 검사 (shots/ 폴더에 이미지, check_*.
 - 레슨 id `index`의 출력 파일은 `index-lesson.html` (meta의 `file`). 메인 `index.html`을 덮어쓰지 않게 주의.
 - 새 레슨을 추가하면 `site/curriculum.js`의 해당 섹션에 `href, steps, min, level`을 넣어야 사이드바에서 열린다.
   `href`가 없는 레슨은 "준비 중"으로 보인다(로드맵 역할). 열린 레슨은 준비 중 레슨보다 앞에 둔다.
-  (현재 커리큘럼의 레슨 50개는 모두 열려 있다. 새 주제를 로드맵으로 보이려면 `href` 없이 추가.)
+  (현재 커리큘럼의 레슨 60개는 모두 열려 있다. 새 주제를 로드맵으로 보이려면 `href` 없이 추가.)
 - 섹션은 `id`(net, os, db, ds, web, auth, conc, data, perf, ops, arch, algo)로 참조한다. 번호(`no`)는 순서대로 자동.
   치트시트 `SH`와 실험실 `lab-data.js`의 `sec`도 섹션 id를 쓴다. 치트시트는 `SH`에 데이터가 있는 섹션만 보여 준다.
 - 레슨 상단 경로(crumb)는 `AB.mount`가 커리큘럼 기준으로 덮어쓴다. meta.json의 `crumb`은 스크립트 실행 전 기본값일 뿐.
@@ -89,6 +89,9 @@ const LEARN=[['배울 내용', 체크되는 단계 idx]];
 ```
 - seq 토큰 kind: cred, cookie, q, bad, ok, jwt, code, token, wait
 - `N.web` 노드는 템플릿이 요구하므로 숨기더라도 정의해 둔다.
+- `DR.fit`은 확대할 때 화면을 기본 그림 영역(x 0~800, y 0~480) 안으로 끌어당긴다. 노드가 몇 개 안 보이는 단계에서
+  그 노드들이 이 영역 밖에 있으면 잘리니, 적게 보이는 노드는 이 영역 안에 둔다(`check_lessons.py`가 잡아 줌).
+- 레슨 데이터는 페이지에서 블록 `{ }` 안에 들어가므로 템플릿 변수와 이름이 겹치면 오류(예: `const T`). 보조 배열은 긴 이름으로.
 - beat 엔진은 동시 요청(정원/성공/거절/실패/정합성 칩), `row`/`rc` 상태 카드, `lock`, `bench` 차트를 쓴다.
 
 ## 콘텐츠 출처
@@ -103,3 +106,5 @@ const LEARN=[['배울 내용', 체크되는 단계 idx]];
 4. ~~배포~~ (완료: Vercel)
 5. ~~"준비 중" 레슨 24개~~ (완료: 모든 섹션 레슨과 치트시트 반영)
 6. ~~레슨 자동 검사~~ (완료: `tools/tests/check_lessons.py`. 레슨을 고치면 빌드 후 꼭 돌릴 것. "연결선 없는 flow" 경고는 곡선으로 날아가는 의도된 이동인지 확인)
+7. ~~알고리즘 레슨 10개 추가~~ (완료: 재귀, 투 포인터, 누적 합, 다익스트라, 유니온 파인드·위상 정렬, 그리디, 백트래킹, DP 기초·응용, LRU 캐시.
+   주제 목록만 byte-sized-algorithms에서 참고, 내용·예시는 독자적)

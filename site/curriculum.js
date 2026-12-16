@@ -68,9 +68,19 @@
       { id: 'resilience', name: '장애 격리: 타임아웃과 서킷 브레이커', href: 'resilience.html', steps: 8, min: 13, level: '중급~심화' } ] },
     { id: 'algo', course: 'algo', name: '알고리즘 기초', color: '#a6687f', desc: '같은 답을 더 적은 연산으로 찾는 방법과 그 비용을 재는 법.', lessons: [
       { id: 'big-o', name: 'Big-O 시간 복잡도', href: 'big-o.html', steps: 8, min: 11, level: '입문' },
+      { id: 'recursion', name: '재귀와 분할 정복', href: 'recursion.html', steps: 8, min: 11, level: '입문~중급' },
       { id: 'sorting', name: '정렬', href: 'sorting.html', steps: 8, min: 12, level: '입문~중급' },
       { id: 'binary-search', name: '이분 탐색', href: 'binary-search.html', steps: 8, min: 10, level: '입문~중급' },
-      { id: 'bfs-dfs', name: 'BFS와 DFS', href: 'bfs-dfs.html', steps: 8, min: 12, level: '중급' } ] }
+      { id: 'two-pointer', name: '투 포인터와 슬라이딩 윈도우', href: 'two-pointer.html', steps: 8, min: 11, level: '입문~중급' },
+      { id: 'prefix-sum', name: '누적 합', href: 'prefix-sum.html', steps: 8, min: 10, level: '입문' },
+      { id: 'bfs-dfs', name: 'BFS와 DFS', href: 'bfs-dfs.html', steps: 8, min: 12, level: '중급' },
+      { id: 'dijkstra', name: '최단 경로: 다익스트라', href: 'dijkstra.html', steps: 8, min: 12, level: '중급' },
+      { id: 'union-find', name: '유니온 파인드와 위상 정렬', href: 'union-find.html', steps: 8, min: 12, level: '중급' },
+      { id: 'greedy', name: '그리디와 구간 스케줄링', href: 'greedy.html', steps: 8, min: 11, level: '입문~중급' },
+      { id: 'backtracking', name: '백트래킹', href: 'backtracking.html', steps: 8, min: 11, level: '중급' },
+      { id: 'dp-basics', name: '동적 계획법 기초', href: 'dp-basics.html', steps: 8, min: 12, level: '중급' },
+      { id: 'dp-apply', name: '동적 계획법 응용: 동전과 배낭', href: 'dp-apply.html', steps: 8, min: 13, level: '중급' },
+      { id: 'lru-cache', name: 'LRU 캐시 직접 만들기', href: 'lru-cache.html', steps: 8, min: 12, level: '중급' } ] }
   ];
   CURR.forEach((s, i) => { s.no = String(i + 1).padStart(2, '0'); });
 

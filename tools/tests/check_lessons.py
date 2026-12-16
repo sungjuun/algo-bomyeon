@@ -7,6 +7,7 @@
 - 단계 수가 커리큘럼의 steps와 다름
 - 그림 경로에 NaN·undefined (선이 깨짐)
 - 코드 블록(pre)이 오른쪽 설명 칸을 넘침
+- 그 단계에 보여야 할 블록이 확대된 그림 밖으로 잘림
 - 데이터 실수: show·flow·note·LINKS가 없는 노드를 가리킴, note 노드가 그 단계 show에 없음,
   w·good이 칩 범위를 넘음, LEARN이 없는 단계를 가리킴, seq 레슨에 N.web 없음
 
@@ -77,10 +78,32 @@ DATA_CHECK = r"""(src) => {
   return {out, warn};
 }"""
 
-STEP_CHECK = r"""(() => ({
-  bad: [...document.querySelectorAll('svg path')].filter(p => /NaN|undefined/.test(p.getAttribute('d') || '')).length,
-  over: [...document.querySelectorAll('pre')].filter(p => p.offsetParent && p.scrollWidth > p.clientWidth + 2).length
-}))()"""
+# 단계마다: 깨진 경로, 넘친 코드 블록, 그리고 보여야 할 블록이 확대된 화면(viewBox) 밖으로 잘리는지.
+# DR.fit은 확대할 때 화면을 기본 그림 영역(0~800, 0~480) 안으로 끌어당기므로, 블록이 적은 단계에서
+# 블록이 그 영역 밖에 있으면 잘린다. svg._vb는 fit이 정한 최종 viewBox(애니메이션 목표값).
+STEP_CHECK = r"""([src, i]) => {
+  const out = {
+    bad: [...document.querySelectorAll('svg path')].filter(p => /NaN|undefined/.test(p.getAttribute('d') || '')).length,
+    over: [...document.querySelectorAll('pre')].filter(p => p.offsetParent && p.scrollWidth > p.clientWidth + 2).length,
+    cut: []
+  };
+  const svg = document.querySelector('svg#d');
+  if (!src || !svg || !svg._vb || !window.DR || !DR.box) return out;
+  const {N, S} = new Function(src + ';return {N, S};')();
+  // 화면의 svg 비율이 viewBox와 다르면(가운데 맞춤) 한쪽 방향으로 더 보이므로 실제로 보이는 영역으로 넓혀 비교
+  let [x, y, w, h] = svg._vb;
+  const r = svg.getBoundingClientRect(), sc = Math.min(r.width / w, r.height / h);
+  const vw = r.width / sc, vh = r.height / sc;
+  x -= (vw - w) / 2; y -= (vh - h) / 2; w = vw; h = vh;
+  // 블록 상자(DR.box)는 이름표·말풍선 여백까지 넉넉히 잡혀 있어 조금 걸치는 건 실제로 잘리지 않는다
+  const s = S[i], tol = 60;
+  (s.show || Object.keys(N)).forEach(k => {
+    if (!N[k]) return;
+    const [a, b, c, d] = DR.box(N[k]);
+    if (a < x - tol || b < y - tol || c > x + w + tol || d > y + h + tol) out.cut.push(k);
+  });
+  return out;
+}"""
 
 
 def check(ok, msg):
@@ -111,9 +134,10 @@ def lesson(pg, les, errs, shots):
     for i in range(n):
         pg.click(f'.dots button >> nth={i}')
         pg.wait_for_timeout(2300 if shots else 350)
-        r = pg.evaluate(STEP_CHECK)
+        r = pg.evaluate(STEP_CHECK, [src, i])
         check(r['bad'] == 0, f'{lid}: 단계 {i + 1} 그림 경로에 NaN')
         check(r['over'] == 0, f'{lid}: 단계 {i + 1} 코드 블록 넘침')
+        check(not r['cut'], f'{lid}: 단계 {i + 1} 블록이 화면 밖으로 잘림 {r["cut"]} (좌표를 0~800, 0~480 쪽으로)')
         if shots and pg.locator('svg#d').count():
             imgs.append(base64.b64encode(pg.locator('svg#d').screenshot()).decode())
     for e in errs:

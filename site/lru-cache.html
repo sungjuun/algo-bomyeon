@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>LRU 캐시 직접 만들기 · 알고 보면</title>
+<meta name="claude:search" content="LRU 캐시를 한 단계씩 배우는 인터랙티브 강의. 캐시 교체 정책 FIFO·LFU·LRU, get·이동·제거를 O(1)로 하기 위한 해시 맵과 이중 연결 리스트, head·tail 더미 노드, get 시 맨 앞으로 이동, put 시 가장 오래된 항목 제거, 자바 LinkedHashMap accessOrder와 removeEldestEntry, Caffeine, Redis allkeys-lru 근사 LRU를 상품 캐시 예시로 보여준다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef1ed;--card:#fafbf9;--ink:#2f3833;--mute:#6f7a74;--line:#d3dad4;--top:#ffffff;--l:#e3e9e4;--r:#d2dad4;--grid:#cdd5ce;--o:#f2e7c6;--oB:#2f3833;--g:#f2e7c6;--gB:#2f3833;--p:#e6edf2;--pB:#4f7290;--red:#c4654f;--redS:#f5e4de;--acc:#6f9c91;--accI:#fff;--soft:0 1px 2px rgba(40,50,45,.05),0 4px 14px rgba(40,50,45,.05)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#181d1b;--card:#1f2523;--ink:#dce3de;--mute:#93a09a;--line:#323b37;--top:#2a322e;--l:#252c29;--r:#1d2321;--grid:#303935;--o:#3d3826;--oB:#dce3de;--g:#3d3826;--gB:#dce3de;--p:#232d35;--pB:#9db8cf;--red:#d98a76;--redS:#3a2723;--acc:#7faea3;--accI:#141917;--soft:none}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.7 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+h1,h2,h3,p{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--pB);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header id="hdr" class="ab-hdr"></header>
+<div class="ab-layout"><aside id="side" class="ab-side" aria-label="전체 목차"></aside><div class="ab-body">
+
+<style>
+main{padding:18px 22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,390px);gap:18px;align-items:stretch;min-height:calc(100vh - 60px)}
+main>section{display:flex;flex-direction:column}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);min-height:0}svg#d{flex:none;height:clamp(340px,60vh,560px)}}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:8px;box-shadow:var(--soft)}
+.lesson{padding:16px 18px;flex:1;display:flex;flex-direction:column}
+.crumb{font-size:12px;color:var(--mute)}
+.thead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:4px}
+.thead h1{font-size:clamp(30px,3.6vw,40px);line-height:1.1;font-weight:600;letter-spacing:-.02em;flex:1 1 auto}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:12px;font-weight:600;padding:3px 9px;border-radius:4px;border:1.5px solid var(--line)}
+.p1{background:var(--o)}.p2{background:var(--p)}.p3{background:var(--l)}
+.sub{color:var(--mute);font-size:13px;margin-top:6px}
+.stage{flex:1;display:flex;flex-direction:column;margin-top:14px;border:1.5px solid var(--line);border-radius:6px;position:relative;overflow:hidden;background:var(--bg)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:10px 10px 0}
+.chip{background:var(--card);border:1.5px solid color-mix(in srgb,var(--ink) 35%,var(--line));border-radius:6px;padding:5px 12px;min-width:92px;transition:border-color .3s,background .3s}
+.chip small{display:block;font-size:12px;color:var(--mute)}
+.chip b{font-size:16px;font-weight:800;font-family:"JetBrains Mono",monospace}
+@media(max-width:600px){.chips{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px 8px 0}.chip{min-width:0}}
+.chip.warn{background:var(--redS);border-color:var(--red);box-shadow:inset 4px 0 0 var(--red)}
+.chip.good{background:var(--p);border-color:var(--pB);box-shadow:inset 4px 0 0 var(--pB)}
+svg#d{display:block;width:100%;flex:1 1 0;height:0;min-height:340px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);padding:8px 12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ink);vertical-align:-2px;margin-right:5px}
+.ctl{position:absolute;right:10px;bottom:8px;display:flex;gap:6px}
+.ctl button{width:38px;height:38px;border:1.5px solid var(--line);border-radius:5px;background:var(--card)}
+.track{margin-top:16px;padding:12px 16px}
+.trhead{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+.trhead span{color:var(--mute);font-weight:400}
+.dots{display:flex;align-items:flex-start;margin-top:12px;position:relative}
+.dots::before{content:"";position:absolute;left:3%;right:3%;top:16px;height:2px;background:var(--line)}
+.dots button{position:relative;flex:1 1 0;min-width:0;background:none;border:0;padding:0 2px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;cursor:pointer}
+.dots i{width:32px;height:32px;border-radius:50%;border:2px solid color-mix(in srgb,var(--ink) 30%,var(--line));background:var(--card);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;font-family:"JetBrains Mono",monospace;transition:background .2s}
+.dots .done i{border-color:var(--acc);color:var(--acc)}
+.dots .on i{background:var(--acc);color:var(--accI);border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 22%,transparent)}
+.dots small{font-size:12.5px;line-height:1.3;color:var(--mute);text-align:center;word-break:keep-all}
+.dots .on small{color:var(--ink);font-weight:700}
+</style>
+<main>
+<section>
+  <div class="panel lesson">
+    <div class="crumb">알고 보면</div>
+    <div class="thead">
+      <h1>LRU 캐시 직접 만들기</h1>
+      <div class="pills"><span class="pill p1">◷ 12분</span><span class="pill p2">▮ 중급</span><span class="pill p3">≡ 8단계</span></div>
+    </div>
+    <p class="sub">자리가 3칸뿐인 상품 캐시가 가득 찼어요. 가장 오래 안 쓴 것을 빼는 LRU를, 해시 맵과 이중 연결 리스트를 합쳐 모든 연산 O(1)로 만들어 봅니다.</p>
+    <div class="stage">
+      <div class="chips">
+        <div class="chip" id="c0"><small>캐시 상태</small><b>–</b></div>
+        <div class="chip" id="c1"><small>결과</small><b>–</b></div>
+        <div class="chip" id="c2"><small>대상</small><b>–</b></div>
+        <div class="chip" id="c3"><small>시간</small><b>–</b></div>
+      </div>
+      <svg id="d" viewBox="0 0 800 480" role="img" aria-label="상품 API, 해시 맵, 상품 DB와 head부터 tail까지 이어진 캐시 노드 리스트를 보여주는 다이어그램"></svg>
+      <div class="legend">
+        <span><i style="background:var(--pB)"></i>요청·질의</span>
+        <span><i style="background:var(--acc)"></i>성공·응답</span>
+        <span><i style="background:var(--red)"></i>실패·위험</span>
+      </div>
+      <div class="ctl"><button id="replay" aria-label="다시 보기">↻</button><button id="pause" aria-label="일시정지">❚❚</button></div>
+    </div>
+  </div>
+  <div class="panel track">
+    <div class="trhead">이번 강의<span id="trc"></span></div>
+    <div class="dots" id="dots"></div>
+  </div>
+</section>
+
+<style>
+main>aside{display:flex;flex-direction:column;gap:18px}
+.step{padding:18px;display:flex;flex-direction:column;min-height:420px}
+.shead{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600}
+.tag{font-size:11px;font-weight:600;padding:2px 9px;border-radius:4px;border:1.5px solid var(--line);background:var(--p)}
+.step h2{font-size:24px;line-height:1.35;margin:12px 0 10px;font-weight:600;letter-spacing:-.02em}
+.step p,.sb{font-size:15px;color:var(--ink)}
+.step pre{background:var(--l);border-radius:6px;padding:10px 12px;margin:10px 0;font:12.5px/1.6 "JetBrains Mono",monospace;white-space:pre;overflow-x:auto}
+.step pre code{background:none;padding:0}
+.step code{background:var(--l);border-radius:3px;padding:1px 5px;font-size:12.5px;font-family:"JetBrains Mono",monospace;color:inherit}
+.ins{margin-top:16px;padding:14px;border-radius:8px;background:var(--p);border:0;display:flex;gap:10px;font-size:13px}
+.ins b{display:block;font-size:11px;color:var(--pB)}
+.ins svg{flex:none}
+.grow{flex:1}
+.nav{display:flex;gap:8px;margin-top:18px}
+.nav button{min-height:48px;border-radius:6px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;font-weight:600;font-size:14px}
+.nav #next{flex:1;background:var(--acc);color:var(--accI);display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px;border-color:var(--acc)}
+.nav #next:hover{filter:brightness(1.05)}
+.nav button:disabled{opacity:.4;cursor:default;box-shadow:none}
+.keys{margin-top:10px;font-size:11px;color:var(--mute)}
+kbd{border:1px solid var(--line);border-radius:4px;padding:0 4px;font:inherit}
+.learn{padding:16px 18px;flex:1}
+.learn h3{font-size:14px;margin-bottom:8px}
+.learn ul{list-style:none;margin:0;padding:0}
+.learn li{display:flex;gap:10px;padding:6px 0;font-size:13px}
+.learn li::before{content:"";flex:none;width:16px;height:16px;border:1.5px solid var(--line);border-radius:3px;margin-top:3px;background:var(--card)}
+.learn li.ok::before{background:var(--o) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6l3 3 5-6' fill='none' stroke='%232e2924' stroke-width='2'/%3E%3C/svg%3E") center/10px no-repeat}
+</style>
+<aside>
+  <div class="panel step" aria-live="polite">
+    <div class="shead"><span id="sNo"></span><span class="tag" id="sTag"></span></div>
+    <h2 id="sTitle"></h2>
+    <div id="sBody" class="sb"></div>
+    <div class="ins"><svg width="28" height="28" viewBox="0 0 28 28"><rect x="1" y="1" width="26" height="26" rx="7" fill="var(--card)" stroke="currentColor" stroke-width="1.5"/><path d="M14 6v4M14 18v4M6 14h4M18 14h4M9 9l2 2M17 17l2 2M19 9l-2 2M11 17l-2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><div><b>핵심</b><span id="sIns"></span></div></div>
+    <div class="grow"></div>
+    <div class="nav"><button id="prev">← 이전</button><button id="next"><span id="nextLbl"></span><span>→</span></button></div>
+    <div class="keys"><kbd>←</kbd> <kbd>→</kbd> 단계 · <kbd>R</kbd> 다시 보기 · <kbd>Space</kbd> 일시정지</div>
+  </div>
+  <div class="panel learn"><h3>배울 내용</h3><ul id="learn"></ul></div>
+</aside>
+</main>
+
+</div></div>
+
+<script src="draw.js"></script>
+<script src="curriculum.js"></script>
+<script>
+{
+const LID='lru-cache';
+AB.mount({page:'lesson',id:LID});
+const N={
+  web:{x:255,y:360,label:'상품 API',k:'laptop'},
+  app:{x:255,y:360,label:'상품 API',sub:'상세 조회',k:'server',tone:'blue',icon:'api'},
+  map:{x:450,y:250,label:'해시 맵',sub:'키 → 노드',k:'store',tone:'amber',icon:'key'},
+  db:{x:600,y:360,label:'상품 DB',k:'db'},
+  hd:{x:150,y:140,label:'head',sub:'가장 최근 쪽',k:'store',tone:'cream',icon:'queue'},
+  p9:{x:300,y:55,label:'상품 9',sub:'최근',k:'store',tone:'green',icon:'store'},
+  p3:{x:450,y:-30,label:'상품 3',sub:'',k:'store',tone:'green',icon:'store'},
+  p7:{x:600,y:-115,label:'상품 7',sub:'가장 오래됨',k:'store',tone:'coral',icon:'store'},
+  tl:{x:750,y:-200,label:'tail',sub:'오래된 쪽',k:'store',tone:'cream',icon:'queue'},
+  p5:{x:60,y:250,label:'상품 5',sub:'새로 들어옴',k:'store',tone:'blue',icon:'store'}
+};
+const LINKS=[['app','map'],['app','db'],['map','p9'],['map','p3'],['map','p7'],['hd','p9'],['p9','p3'],['p3','p7'],['p7','tl'],['p5','hd'],['map','p5']];
+const L=['hd','p9','p3','p7','tl'], ALL=['app','map','db'].concat(L);
+const S=[
+ {note:['map','3칸 중 3칸 사용'],t:'캐시가 가득 찼어요',tag:'문제',cap:'가득 참',b:'상품 상세를 메모리 캐시에 담아요. 자리는 <b>3개</b>뿐인데 이미 상품 9, 3, 7이 들어 있어요. 상품 5를 조회했더니 캐시에 없어서 DB에서 읽었어요. 이제 이걸 넣으려면 <b>누군가 하나를 빼야</b> 해요.',i:'누구를 뺄지 정하는 규칙을 <b>교체 정책</b>(eviction policy)이라고 해요.',show:['app','map','db'],
+  flow:[['app','map','q','상품 5?'],['map','app','bad','없음 (miss)'],['app','db','q','DB 조회']],c:['3 / 3','miss','상품 5','누구를 빼지?'],w:3},
+ {note:['p7','가장 오래 안 쓴 것'],t:'가장 오래 안 쓴 것을 빼요: LRU',tag:'정책',cap:'LRU',b:'먼저 들어온 것을 빼는 <b>FIFO</b>, 가장 적게 쓴 것을 빼는 <b>LFU</b>도 있지만, 가장 흔한 건 <b>가장 오래전에 쓴 것</b>을 빼는 <b>LRU</b>(Least Recently Used)예요. 최근에 쓴 건 곧 또 쓸 가능성이 높다는 생각이에요.',i:'사용 순서로 줄을 세워 두면 맨 뒤(tail 쪽)가 버릴 대상이에요. 지금 순서는 9(최근) → 3 → 7(오래됨).',show:L,
+  flow:[['hd','p9','q','최근'],['p3','p7','q','오래됨']],c:['3 / 3','LRU','상품 7','버릴 후보']},
+ {note:['map','조회는 맵, 순서는 리스트'],t:'세 가지를 모두 O(1)로',tag:'설계',cap:'요구 사항',b:'캐시는 요청마다 쓰이니 빨라야 해요. ① 키로 찾기 ② 방금 쓴 것을 맨 앞으로 옮기기 ③ 맨 뒤를 빼기. 해시 맵만 쓰면 ①은 빠르지만 <b>순서를 모르고</b>, 리스트만 쓰면 순서는 알지만 <b>찾는 데 O(n)</b>이에요.',i:'그래서 둘을 합쳐요. 해시 맵은 "키 → 리스트의 노드"를 가리키고, 리스트는 사용 순서를 들고 있어요.',show:ALL,
+  flow:[['map','p9','q','키 → 노드'],['map','p3','q',''],['map','p7','q','']],c:['맵 + 리스트','O(1)','–','둘을 합침'],good:1},
+ {note:['hd','앞뒤를 모두 아는 노드'],t:'이중 연결 리스트로 이어요',tag:'설계',cap:'이중 연결',b:'노드가 <b>앞(prev)과 뒤(next)</b>를 모두 알면, 중간의 노드를 떼어 낼 때 앞뒤를 바로 이어 붙일 수 있어 O(1)이에요. 맨 앞과 맨 뒤에 빈 노드(head, tail)를 두면 경계 처리가 쉬워져요.<pre>class Node {\n  int key; Product value;\n  Node prev, next;\n}</pre>',i:'한쪽만 아는 단일 연결 리스트면 떼어 낼 때 앞 노드를 찾으려고 처음부터 훑어야 해요.',show:ALL,
+  flow:[['hd','p9','ok','next'],['p9','p3','ok','next'],['p3','p7','ok','next'],['p7','tl','ok','next']],c:['맵 + 이중 리스트','O(1)','–','head · tail'],good:1},
+ {note:['p3','떼어 내서 맨 앞으로'],t:'get: 쓴 것은 맨 앞으로',tag:'get',cap:'get',b:'상품 3을 조회하면 해시 맵으로 노드를 바로 찾고(O(1)), 리스트에서 <b>떼어 내</b> head 바로 뒤에 붙여요(O(1)). 순서는 3 → 9 → 7이 돼요.<pre>Product get(int key) {\n  Node n = map.get(key);\n  if (n == null) return null;\n  unlink(n); addFront(n);\n  return n.value;\n}</pre>',i:'조회할 때도 순서가 바뀌는 게 LRU의 핵심이에요. 이제 가장 오래된 건 여전히 상품 7이에요.',show:ALL,
+  flow:[['app','map','q','get(3)'],['map','p3','ok','노드 찾기'],['p3','hd','ok','맨 앞으로']],c:['3 / 3','hit','상품 3','O(1)'],good:3},
+ {note:['p7','tail 앞 = 가장 오래됨'],t:'put: 가득 차면 맨 뒤를 빼요',tag:'put',cap:'put',b:'상품 5를 넣으려는데 가득 찼어요. tail 바로 앞의 <b>상품 7</b>을 리스트에서 떼고 해시 맵에서도 지워요. 그리고 상품 5를 head 바로 뒤에 넣고 맵에 등록해요. 모두 O(1).',i:'리스트와 맵 둘 다에서 지워야 해요. 한쪽만 지우면 맵이 없는 노드를 가리키거나, 리스트에 유령 노드가 남아요.',show:ALL.concat(['p5']),
+  flow:[['p7','tl','bad','리스트에서 제거'],['map','p7','bad','맵에서 제거'],['p5','hd','ok','맨 앞에 추가'],['map','p5','ok','맵에 등록']],c:['3 / 3','evict','상품 7 → 5','O(1)'],good:3},
+ {note:['app','직접 만들 일은 드묾'],t:'실무에서는',tag:'실무',cap:'실무',b:'자바는 <code>LinkedHashMap</code>이 이 구조를 이미 갖고 있어요.<pre>new LinkedHashMap&lt;K, V&gt;(16, 0.75f, true) {\n  protected boolean removeEldestEntry(\n      Map.Entry&lt;K, V&gt; e) {\n    return size() &gt; 3;\n  }\n};</pre>세 번째 인자 <code>true</code>가 "조회 순서로 정렬"이에요.',i:'서버 캐시는 보통 Caffeine 같은 라이브러리를 써요. Redis는 <code>maxmemory-policy allkeys-lru</code>로 LRU를 쓰는데, 모든 키를 정확히 줄 세우지 않고 몇 개를 <b>샘플링해서</b> 가장 오래된 걸 빼는 근사 방식이에요.',show:['app','map','db'],
+  flow:[['app','map','ok','hit'],['app','db','q','miss일 때만']],c:['LinkedHashMap','accessOrder','Caffeine · Redis','근사 LRU'],good:3},
+ {note:['map','맵 = 찾기, 리스트 = 순서'],t:'정리',tag:'정리',cap:'정리',b:'<pre>해시 맵        키 → 노드, O(1) 찾기\n이중 연결 리스트 사용 순서, O(1) 이동\nget            찾고 → 맨 앞으로\nput            가득 차면 맨 뒤 제거\n               → 맨 앞에 추가</pre>',i:'면접 단골 문제지만, 핵심은 "필요한 연산마다 알맞은 자료구조를 붙인다"는 설계 감각이에요. 두 구조가 서로를 가리키게 해서 약점을 메웠어요.',show:ALL,
+  flow:[['map','p9','ok',''],['hd','p9','ok','']],c:['맵 + 리스트','O(1)','LRU','설계 감각'],good:1}
+];
+const LEARN=[['캐시가 가득 찼을 때',0],['LRU 정책',1],['맵과 리스트를 합치는 이유',2],['이중 연결 리스트',3],['get: 맨 앞으로',4],['put: 맨 뒤 제거',5],['LinkedHashMap과 Redis',6]];
+const svg=document.getElementById('d'),NS='http://www.w3.org/2000/svg';
+const E=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
+const ST={stroke:'var(--ink)','stroke-width':1.4,'stroke-linejoin':'round'};
+const T=(g,x,y,s,o)=>{const t=E('text',Object.assign({x,y,'text-anchor':'middle','font-size':12,fill:'var(--ink)','font-family':'Pretendard Variable, Pretendard, system-ui, sans-serif'},o||{}),g);t.textContent=s;return t};
+
+DR.grid(E,svg);
+const linkEl=DR.links(E,N,LINKS);
+const G={},hot={};
+for(const k of Object.keys(N).sort((a,b)=>N[a].y-N[b].y)){N[k].face=1;const g=E('g',{opacity:0});g.style.transition='opacity .45s';G[k]=g;hot[k]=DR.node(E,T,N[k],g)}
+// persistent props: note (노드 아래 메모), hold (브라우저가 들고 있는 것)
+const noteG=E('g',{opacity:0});noteG.style.transition='opacity .4s';
+const noteR=E('rect',Object.assign({x:0,y:0,width:10,height:30,rx:8,fill:'var(--card)'},ST,{'stroke-width':2}),noteG);
+const noteT=T(noteG,0,0,'',{'font-size':13,'font-weight':700,'font-family':'JetBrains Mono, Pretendard Variable, monospace'});
+function setNote(nt){noteG.setAttribute('opacity',nt?1:0);if(!nt)return;const n=N[nt[0]],w=[...nt[1]].reduce((s,c)=>s+(c.charCodeAt(0)>255?14:8),0)+20,ly=(n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.y+58)+16,cx=n.x+(n.k==='laptop'?Math.max(0,w/2-60):0);noteR.setAttribute('x',cx-w/2);noteR.setAttribute('y',ly);noteR.setAttribute('width',w);noteT.setAttribute('x',cx);noteT.setAttribute('y',ly+16);noteT.textContent=nt[1]}
+const holdG=E('g',{opacity:0});holdG.style.transition='opacity .4s';
+const holdR=E('rect',Object.assign({x:0,y:N.web.y-42,width:10,height:22,rx:5,fill:'#efd9a8'},ST),holdG);
+const holdT=T(holdG,0,N.web.y-27,'',{'font-size':11,'font-weight':700,'font-family':'JetBrains Mono, monospace'});
+function setHold(h){holdG.setAttribute('opacity',h?1:0);if(!h)return;const w=h.length*7+18;holdR.setAttribute('x',N.web.x+22);holdR.setAttribute('width',w);holdT.setAttribute('x',N.web.x+22+w/2);holdT.textContent=h}
+const pk=E('g',{}),bub=E('g',{});
+
+const COL={cred:'#f6efe2',cookie:'#c4955f',q:'var(--pB)',bad:'var(--red)',ok:'var(--acc)',wait:'#e3c37a',jwt:'#efd9a8',code:'#d9cdea',token:'#efd9a8'};
+function token(x,y,kind){
+  if(kind==='cred'){E('rect',Object.assign({x:x-11,y:y-8,width:22,height:16,rx:2,fill:COL.cred},ST),pk);E('path',{d:`M${x-11},${y-8} l11,8 l11,-8`,fill:'none',stroke:'var(--ink)','stroke-width':1.3},pk);return}
+  if(kind==='jwt'||kind==='token'||kind==='code'){const lb=kind==='jwt'?'JWT':kind==='token'?'TOKEN':'CODE',w=lb.length*7+12;E('rect',Object.assign({x:x-w/2,y:y-9,width:w,height:18,rx:4,fill:COL[kind]},ST),pk);T(pk,x,y+4,lb,{'font-size':10,'font-weight':700,'font-family':'JetBrains Mono, monospace'});return}
+  E('circle',Object.assign({cx:x,cy:y,r:9,fill:COL[kind]},ST),pk);
+  if(kind==='cookie')[[-3,-2],[3,2],[-1,4]].forEach(([a,b])=>E('circle',{cx:x+a,cy:y+b,r:1.4,fill:'#5a3a1f'},pk));
+}
+function bubble(k,txt,kind,j){
+  if(!txt)return;const n=N[k];j=j||0;
+  const w=[...txt].reduce((s,c)=>s+(c.charCodeAt(0)>255?14.5:8.2),0)+24;
+  const y=n.y-(n.k==='server'||n.k==='store'?92:n.k==='db'?66:n.k==='laptop'?78:56)-j*28;
+  const g=E('g',{},bub);
+  E('rect',Object.assign({x:n.x-w/2,y:y-18,width:w,height:27,rx:13,fill:kind==='bad'?'var(--redS)':'var(--card)'},ST,{'stroke-width':1.8,stroke:kind==='bad'?'var(--red)':'var(--ink)'}),g);
+  E('path',{d:`M${n.x-5},${y+8} l5,6 l5,-6`,fill:kind==='bad'?'var(--redS)':'var(--card)',stroke:kind==='bad'?'var(--red)':'var(--ink)','stroke-width':1.8},g);
+  T(g,n.x,y+1,txt,{'font-weight':700,'font-size':13.5});
+}
+
+let cur=0,raf=0,t0=0,paused=false,pAt=0;const LEG=900,HOLD=1300;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(now){
+  const f=S[cur].flow,tot=f.length*LEG+HOLD,el=Math.max(0,now-t0)%tot,leg=Math.floor(el/LEG);
+  pk.textContent='';bub.textContent='';
+  {const m=Math.min(leg,f.length),sh=f.slice(Math.max(0,m-(leg>=f.length?3:2)),m).filter(x=>x[3]),cnt={};sh.reverse().forEach(x=>{const j=cnt[x[1]]=(cnt[x[1]]??-1)+1;bubble(x[1],x[3],x[2],j)})}
+  if(leg<f.length){
+    const [a,b,k]=f[leg],p=(el-leg*LEG)/LEG,e=p<.5?2*p*p:1-((-2*p+2)**2)/2,A=N[a],B=N[b];
+    const q=DR.along(linkEl,a,b,e);let x=q?q[0]:A.x+(B.x-A.x)*e,y=q?q[1]:A.y-10+(B.y-A.y)*e-Math.sin(p*Math.PI)*30;
+    if(a===b){x=A.x+Math.cos(p*6.28)*26;y=A.y-(A.k==='laptop'?62:A.k==='person'?40:74)+Math.sin(p*6.28)*8}
+    token(x,y,k);
+  }
+  raf=requestAnimationFrame(frame);
+}
+function replay(){
+  cancelAnimationFrame(raf);pk.textContent='';bub.textContent='';paused=false;setT('pause','❚❚');t0=performance.now();
+  if(reduce){S[cur].flow.slice(-2).forEach(f=>bubble(f[1],f[3],f[2]));return}
+  raf=requestAnimationFrame(frame);
+}
+function pause(){
+  if(reduce)return;
+  if(paused){t0+=performance.now()-pAt;paused=false;setT('pause','❚❚');raf=requestAnimationFrame(frame)}
+  else{pAt=performance.now();paused=true;cancelAnimationFrame(raf);setT('pause','▶')}
+}
+const $=id=>document.getElementById(id),setT=(id,v)=>$(id).textContent=v;
+const dots=$('dots');
+dots.innerHTML=S.map((s,i)=>`<button data-i="${i}" aria-label="${i+1}단계: ${s.cap}"><i>${i+1}</i><small>${s.cap}</small></button>`).join('');
+$('learn').innerHTML=LEARN.map(l=>`<li>${l[0]}</li>`).join('');
+
+function go(i){
+  cur=Math.max(0,Math.min(S.length-1,i));const s=S[cur];
+  setT('sNo',`단계 ${cur+1} / ${S.length}`);setT('sTag',s.tag);setT('sTitle',s.t);$('sBody').innerHTML=s.b;$('sIns').innerHTML=s.i;
+  setT('trc',`${S.length}단계 중 ${cur+1}단계`);
+  s.c.forEach((v,j)=>{const c=$('c'+j);c.querySelector('b').textContent=v;c.classList.toggle('warn',s.w===j);c.classList.toggle('good',s.good===j)});
+  for(const k in N)G[k].setAttribute('opacity',s.show.includes(k)?1:0);
+  for(const [a,b] of LINKS)linkEl[a+b].setAttribute('opacity',s.show.includes(a)&&s.show.includes(b)&&!(a==='eve'&&!s.flow.some(f=>f.includes('eve')))?1:0);
+  setNote(s.note);setHold(s.hold);
+  const rb=el=>{const x=+el.getAttribute('x'),y=+el.getAttribute('y');return[x,y,x+ +el.getAttribute('width'),y+ +el.getAttribute('height')]};
+  DR.fit(svg,s.show.map(k=>DR.box(N[k])).concat(s.note?[rb(noteR)]:[],s.hold?[rb(holdR)]:[]),s.zoom===false?{minW:800}:{});
+  [...dots.children].forEach((b,j)=>{b.className=j===cur?'on':j<cur?'done':'';b.toggleAttribute('aria-current',j===cur)});
+  [...$('learn').children].forEach((li,j)=>li.classList.toggle('ok',cur>=LEARN[j][1]));
+  $('prev').disabled=cur===0;AB.save(LID,cur,S.length);
+  if(cur<S.length-1)setT('nextLbl','다음: '+S[cur+1].cap);
+  {const nx=$('next'),end=cur===S.length-1;if(end&&document.activeElement===nx)$('prev').focus();nx.style.display=end?'none':''}
+  replay();
+}
+dots.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);$('replay').onclick=replay;$('pause').onclick=pause;
+const q=$('q');
+q.addEventListener('keydown',e=>{if(e.key==='Enter'){const v=q.value.trim().toLowerCase();const i=S.findIndex(s=>(s.t+s.b+s.cap+s.tag).toLowerCase().includes(v));if(v&&i>=0){go(i);q.blur()}}});
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();q.focus();return}
+  if(e.target.closest('input'))return;
+  if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1);
+  else if(e.key==='r'||e.key==='R')replay();else if(e.key===' '){e.preventDefault();pause()}
+});
+// 설명 패널 높이를 가장 긴 단계에 맞춰 고정: 단계를 넘겨도 이전·다음 버튼 위치가 바뀌지 않게
+function fitStep(){
+  const st=document.querySelector('.step'),c=st.cloneNode(true),q=s=>c.querySelector(s);let mx=0;
+  c.removeAttribute('aria-live');c.setAttribute('aria-hidden','true');c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+  c.style.cssText=`position:absolute;visibility:hidden;left:-9999px;top:0;width:${st.offsetWidth}px;min-height:0`;
+  st.parentNode.appendChild(c);
+  const tag=c.querySelector('.tag'),h=c.querySelector('h2'),b=c.querySelector('.sb'),ins=c.querySelector('.ins span'),nb=c.querySelector('.nav button:last-child');
+  if(nb)nb.style.display='';
+  S.forEach(s=>{tag.textContent=s.tag;h.textContent=s.t;b.innerHTML=s.b;ins.innerHTML=s.i;mx=Math.max(mx,c.offsetHeight)});
+  c.remove();st.style.minHeight=Math.max(420,Math.ceil(mx))+'px';
+}
+fitStep();if(document.fonts)document.fonts.ready.then(fitStep);
+let fitT;addEventListener('resize',()=>{clearTimeout(fitT);fitT=setTimeout(fitStep,120)});
+go(AB.status(LID)==='done'?0:Math.min(AB.savedStep(LID),S.length-1));
+}
+</script>
+</body>
+</html>
