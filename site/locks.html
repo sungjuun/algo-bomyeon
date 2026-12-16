@@ -175,6 +175,7 @@ const S=[
 ];
 const LEARN=[['비관적 락과 FOR UPDATE',0],['락 대기와 타임아웃',1],['낙관적 락과 version',2],['재시도 비용과 꼬리 지연',3],['데드락이 생기는 이유',5],['데드락을 줄이는 습관',6]];
 const svg=document.getElementById('d'),NS='http://www.w3.org/2000/svg';
+DR.snap(N,typeof LINKS==='undefined'?[]:LINKS);  // 블록 자리를 배경 격자 교차점에 맞춤
 const E=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
 const ST={stroke:'var(--ink)','stroke-width':1.4,'stroke-linejoin':'round'};
 const T=(g,x,y,s,o)=>{const t=E('text',Object.assign({x,y,'text-anchor':'middle','font-size':12,fill:'var(--ink)','font-family':'Pretendard Variable, Pretendard, system-ui, sans-serif'},o||{}),g);t.textContent=s;return t};

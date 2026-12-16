@@ -164,6 +164,7 @@ const S=[
 ];
 const LEARN=[['부하 테스트가 필요한 이유',0],['k6 시나리오 작성',1],['처리량·p95·실패율',3],['정답 먼저 확인',4],['워밍업과 반복 측정',5],['병목 찾기',6]];
 const svg=document.getElementById('d'),NS='http://www.w3.org/2000/svg';
+DR.snap(N,typeof LINKS==='undefined'?[]:LINKS);  // 블록 자리를 배경 격자 교차점에 맞춤
 const E=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
 const ST={stroke:'var(--ink)','stroke-width':1.4,'stroke-linejoin':'round'};
 const T=(g,x,y,s,o)=>{const t=E('text',Object.assign({x,y,'text-anchor':'middle','font-size':12,fill:'var(--ink)','font-family':'Pretendard Variable, Pretendard, system-ui, sans-serif'},o||{}),g);t.textContent=s;return t};

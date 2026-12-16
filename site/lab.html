@@ -179,7 +179,7 @@ const T=(g,x,y,s,o)=>{const t=E('text',Object.assign({x,y,'text-anchor':'middle'
 let X=null,boxes=[];
 function noteY(n){return (n.k==='laptop'?n.y+66:n.k==='person'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+80:n.y+58)+16}
 function draw(fixed){
-  svg.textContent='';const N=X.N;
+  svg.textContent='';const N=DR.snap(X.N,X.LINKS);
   DR.grid(E,svg);
   const L=DR.links(E,N,X.LINKS);for(const k in L)L[k].setAttribute('opacity',1);
   boxes=[];

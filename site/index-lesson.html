@@ -164,6 +164,7 @@ const S=[
 ];
 const LEARN=[['풀 스캔이 느린 이유',1],['B-Tree 인덱스의 구조',2],['단일 인덱스와 filesort',3],['복합 인덱스와 열 순서',5],['커버링 인덱스',6],['EXPLAIN 읽기와 인덱스 비용',7]];
 const svg=document.getElementById('d'),NS='http://www.w3.org/2000/svg';
+DR.snap(N,typeof LINKS==='undefined'?[]:LINKS);  // 블록 자리를 배경 격자 교차점에 맞춤
 const E=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
 const ST={stroke:'var(--ink)','stroke-width':1.4,'stroke-linejoin':'round'};
 const T=(g,x,y,s,o)=>{const t=E('text',Object.assign({x,y,'text-anchor':'middle','font-size':12,fill:'var(--ink)','font-family':'Pretendard Variable, Pretendard, system-ui, sans-serif'},o||{}),g);t.textContent=s;return t};

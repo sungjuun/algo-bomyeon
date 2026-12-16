@@ -180,6 +180,7 @@ const S=[
 ];
 const LEARN=[['같은 그룹 묻기',0],['parent와 대표',1],['union',2],['find',3],['경로 압축',4],['사이클 판별과 최소 신장 트리',5],['위상 정렬',6]];
 const svg=document.getElementById('d'),NS='http://www.w3.org/2000/svg';
+DR.snap(N,typeof LINKS==='undefined'?[]:LINKS);  // 블록 자리를 배경 격자 교차점에 맞춤
 const E=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
 const ST={stroke:'var(--ink)','stroke-width':1.4,'stroke-linejoin':'round'};
 const T=(g,x,y,s,o)=>{const t=E('text',Object.assign({x,y,'text-anchor':'middle','font-size':12,fill:'var(--ink)','font-family':'Pretendard Variable, Pretendard, system-ui, sans-serif'},o||{}),g);t.textContent=s;return t};

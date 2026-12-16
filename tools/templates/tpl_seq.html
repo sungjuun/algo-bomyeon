@@ -169,6 +169,7 @@ const S=[
 const LEARN=[['JWT가 등장한 이유',0],['JWT의 구조와 디코딩',2],['서명과 위조 방지',3],['서명·시간·발급자·대상 검증 순서',5],['만료와 Refresh Token',7],['탈취 위험과 세션과의 차이',9]];
 
 const svg=document.getElementById('d'),NS='http://www.w3.org/2000/svg';
+DR.snap(N,typeof LINKS==='undefined'?[]:LINKS);  // 블록 자리를 배경 격자 교차점에 맞춤
 const E=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
 const ST={stroke:'var(--ink)','stroke-width':1.4,'stroke-linejoin':'round'};
 const T=(g,x,y,s,o)=>{const t=E('text',Object.assign({x,y,'text-anchor':'middle','font-size':12,fill:'var(--ink)','font-family':'Pretendard Variable, Pretendard, system-ui, sans-serif'},o||{}),g);t.textContent=s;return t};

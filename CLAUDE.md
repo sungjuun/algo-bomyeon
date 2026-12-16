@@ -47,6 +47,7 @@ tools/tests/             Playwright 검사 (shots/ 폴더에 이미지, check_*.
 - 섹션은 `id`(hw, net, os, db, ds, web, auth, conc, data, perf, ops, arch, algo)로 참조한다. 번호(`no`)는 순서대로 자동.
   치트시트 `SH`와 실험실 `lab-data.js`의 `sec`도 섹션 id를 쓴다. 치트시트는 `SH`에 데이터가 있는 섹션만 보여 준다.
 - 레슨 상단 경로(crumb)는 `AB.mount`가 커리큘럼 기준으로 덮어쓴다. meta.json의 `crumb`은 스크립트 실행 전 기본값일 뿐.
+- push·PR마다 GitHub Actions(`.github/workflows/check.yml`)가 생성 파일 일치·메인·레슨·실험실 검사를 돌린다.
 - 빌드 후 메인이 멀쩡한지: `grep -c "궁금했던" site/index.html` → 1
 
 ```bash
@@ -56,7 +57,7 @@ python3 -m http.server 8765 -d site         # 로컬 확인 → http://localhost
 python3 tools/tests/shoot_lessons.py http-flow.html   # pip install playwright && playwright install chromium
 python3 tools/tests/shoot_blueprints.py rush board
 python3 tools/tests/check_lab.py           # 실험실 전체 (특정만: ... deadlock rush)
-python3 tools/tests/check_lessons.py       # 열린 레슨 전부: 단계 수·스크립트 오류·깨진 선·코드 넘침·데이터 실수
+python3 tools/tests/check_lessons.py       # 열린 레슨 전부: 단계 수·스크립트 오류·깨진 선·코드 넘침·잘림·선 각도·데이터 실수
                                            # (특정만: ... dns big-o, 그림 모음: --shots → shots/lessons/<id>.png)
 ```
 
@@ -70,8 +71,11 @@ python3 tools/tests/check_lessons.py       # 열린 레슨 전부: 단계 수·�
 - **모든 그림은 같은 스타일**(지금 것도, 앞으로 만들 것도):
   - 둥근 아이소메트릭 블록, 블록 윗면에 이름(굵게)과 부가 설명
   - ±30° 꺾인 연결선 + 한쪽 화살표, DB는 원통 + 옆 알약 이름표
-  - 연결선은 `DR.route` 하나로 그린다(설계도도 같은 함수): 양 끝을 블록 외곽선(`DR.outline`)에 붙이고, 두 꺾임 중 다른 블록을 덜 지나는 쪽을 고른다.
-    세로·가로에 가까운 연결만 곧은 선. 양방향 연결은 나란히 두 줄. 노드 모양을 바꾸면 `DR.outline`도 같이 고친다.
+  - 블록 자리는 그릴 때 `DR.snap`이 배경 격자 교차점(x 20 간격, y 11.55 간격)에 맞춘다. 거의 한 축 위에 있는 연결은 정확히 그 축 위로(최대 30px 이동).
+    데이터 좌표는 대략이어도 되지만, 연결된 블록은 아이소메트릭 방향(가로 195·세로 ±110, 또는 세로)으로 두면 곧은 선이 된다.
+  - 연결선은 `DR.paths` 하나로 그린다(레슨·실험실·설계도 공통): 격자의 세 축(±30°, 세로)만 쓰고 필요하면 한 번 꺾는다.
+    다른 블록을 덜 지나고 덜 엇갈리는 꺾는 순서를 고르고, 같은 면의 선은 나란히 벌리며, 양방향 연결은 나란히 두 줄.
+    양 끝은 블록 외곽선(`DR.outline`)에 붙인다. 노드 모양을 바꾸면 `DR.outline`도 같이 고친다. `check_lessons.py`가 축을 벗어난 선을 잡는다.
   - 노드 kind: crowd, person, laptop, server, store, redis, db, eve / tone: blue, orange, amber, kakao, lav, green, coral, cream, red
   - 아이콘: server, key, shield, chat, bolt, api, user, db, store, split, globe, image, queue, gear, chart, door
 - 가독성 원칙: 단계마다 필요한 노드만 보여주고(`show`) `DR.fit`이 자동 확대, 큰 글자, 진한 외곽선,

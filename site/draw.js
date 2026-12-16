@@ -116,6 +116,54 @@
       }
       return c;
     },
+    // 블록 자리를 배경 격자의 교차점에 맞춰요(그림을 그리기 전에 한 번, N의 x·y를 바꿈).
+    // 격자 교차점: x = 20i, y = 11.547j (i, j는 짝·홀이 같음). 연결된 두 블록이 거의 한 축(±30°, 세로) 위에 있으면
+    // 정확히 그 축 위로 옮겨서 연결선이 블록 중심끼리 곧게 이어지게 해요. 한 블록은 최대 MOVE만큼만 움직여요.
+    // 데이터 좌표는 대충 적어도 되고, 그림은 늘 격자에 맞아요.
+    snap(N, LINKS, o) {
+      o = o || {};
+      const GX = 20, GY = 20 * Math.tan(Math.PI / 6), TOL = o.tol || 12, MOVE = o.move || 30;
+      const near = (x, y) => {
+        let best = null, bd = Infinity; const i0 = Math.round(x / GX), j0 = Math.round(y / GY);
+        for (let i = i0 - 2; i <= i0 + 2; i++) for (let j = j0 - 2; j <= j0 + 2; j++) {
+          if ((i - j) % 2) continue;
+          const d = Math.hypot(i * GX - x, j * GY - y); if (d < bd) { bd = d; best = [i, j]; }
+        }
+        return best;
+      };
+      const AXES = [[1, 1], [1, -1], [0, 2], [-1, -1], [-1, 1], [0, -2]];
+      const adj = {};
+      (LINKS || []).forEach(([a, b]) => { if (N[a] && N[b]) { (adj[a] = adj[a] || []).push(b); (adj[b] = adj[b] || []).push(a); } });
+      const keys = Object.keys(N), pos = {};
+      // 연결이 많은 블록부터 자리를 정하고, 이웃을 따라 퍼져 나가요
+      const order = keys.slice().sort((a, b) => (adj[b] || []).length - (adj[a] || []).length);
+      for (const r of order) {
+        if (pos[r]) continue;
+        pos[r] = near(N[r].x, N[r].y);
+        const q = [r];
+        while (q.length) {
+          const a = q.shift();
+          for (const b of adj[a] || []) {
+            if (pos[b]) continue;
+            const dx = N[b].x - N[a].x, dy = N[b].y - N[a].y, th = Math.atan2(dy, dx);
+            let put = null, pd = Infinity;
+            for (const [ui, uj] of AXES) {
+              const ax = ui * GX, ay = uj * GY, df = Math.abs(((th - Math.atan2(ay, ax)) * 180 / Math.PI % 360 + 540) % 360 - 180);
+              if (df >= TOL) continue;
+              // 원래 자리를 격자 위 A에서 축 방향으로 투영해 칸 수를 정해요(줄지어 놓인 칸이 밀리지 않게)
+              const ox = N[b].x - pos[a][0] * GX, oy = N[b].y - pos[a][1] * GY, u2 = ax * ax + ay * ay;
+              const k = Math.max(1, Math.round((ox * ax + oy * ay) / u2));
+              const c = [pos[a][0] + ui * k, pos[a][1] + uj * k], d = Math.hypot(c[0] * GX - N[b].x, c[1] * GY - N[b].y);
+              if (d <= MOVE && d < pd) { put = c; pd = d; }
+            }
+            pos[b] = put || near(N[b].x, N[b].y);
+            q.push(b);
+          }
+        }
+      }
+      for (const k of keys) { N[k].x = +(pos[k][0] * GX).toFixed(1); N[k].y = +(pos[k][1] * GY).toFixed(1); }
+      return N;
+    },
     // 연결선은 아이소메트릭 격자의 세 축(오른쪽 아래 30°, 오른쪽 위 30°, 세로)만 따라가요. 가로선이나 비스듬한 곧은 선은 없어요.
     // - 두 블록이 한 축 위에 (거의) 있으면 곧은 선, 아니면 두 축을 골라 한 번만 꺾어요(다른 블록을 덜 지나는 쪽).
     // - 한 블록의 같은 면에서 나가거나 들어오는 선이 여럿이면 나란히 벌려서 겹치지 않게 하고,
@@ -142,7 +190,9 @@
         return bt < Infinity ? [o[0] + d[0] * bt, o[1] + d[1] * bt] : null;
       };
       const hitsOf = (pts, A, B) => {
-        const polys = all.filter(n => n && n !== A && n !== B && !(n.x === A.x && n.y === A.y) && !(n.x === B.x && n.y === B.y)).map(DR.outline);
+        // 다른 블록에 바짝 붙어 지나가도 그 블록에서 나온 선처럼 보여서, 외곽선을 25% 키워 여유를 둬요
+        const polys = all.filter(n => n && n !== A && n !== B && !(n.x === A.x && n.y === A.y) && !(n.x === B.x && n.y === B.y))
+          .map(n => DR.outline(n).map(([x, y]) => [n.x + (x - n.x) * 1.25, n.y + (y - n.y) * 1.25]));
         let h = 0;
         for (let i = 0; i < pts.length - 1; i++) {
           const L = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]), n = Math.max(2, Math.ceil(L / 8));
@@ -178,7 +228,10 @@
         if (ok1 !== ok2) return ok1 ? [e1, e2] : [e2, e1];
         const h1 = hitsOf([[A.x, A.y], c1, [B.x, B.y]], A, B), h2 = hitsOf([[A.x, A.y], c2, [B.x, B.y]], A, B);
         // 다른 블록을 덜 지나는 쪽, 같으면 짧은 토막이 더 긴 쪽(꺾임이 블록에 바짝 붙지 않게)
-        return (h1 !== h2 ? h1 < h2 : v1 >= v2) ? [e1, e2] : [e2, e1];
+        const pick = (h1 !== h2 ? h1 < h2 : v1 >= v2) ? [e1, e2] : [e2, e1];
+        // 다른 선과 엇갈릴 때 바꿔 볼 수 있게, 반대 순서도 같은 만큼 괜찮으면(블록을 더 지나지 않으면) 기억해 둬요
+        if (h1 === h2) pick.flip = pick[0] === e1 ? [e2, e1] : [e1, e2];
+        return pick;
       };
       const plans = LINKS.map(([a, b], li) => {
         const A = N[a], B = N[b];
@@ -186,6 +239,42 @@
         // 양방향 쌍은 먼저 나온 쪽의 길을 거꾸로 따라가서 두 줄이 나란히
         const segs = pair && pi < li ? plan1(b, a).slice().reverse().map(e => [-e[0], -e[1]]) : plan1(a, b);
         return { a, b, A, B, pair, segs, alt: segs.alt };
+      });
+      // 1-2) 선끼리 엇갈리면 꺾는 순서를 바꿔 봐요 (중심-꺾임점-중심 꺾은선 기준으로 교차 수를 줄이는 쪽)
+      const poly = P => {
+        if (P.segs.length === 1) return [[P.A.x, P.A.y], [P.B.x, P.B.y]];
+        const [e1, e2] = P.segs, d = [P.B.x - P.A.x, P.B.y - P.A.y], den = e1[0] * e2[1] - e1[1] * e2[0];
+        const t = (d[0] * e2[1] - d[1] * e2[0]) / den;
+        return [[P.A.x, P.A.y], [P.A.x + e1[0] * t, P.A.y + e1[1] * t], [P.B.x, P.B.y]];
+      };
+      const segX = (p, q, r, u) => {
+        const d = (q[0] - p[0]) * (u[1] - r[1]) - (q[1] - p[1]) * (u[0] - r[0]);
+        if (Math.abs(d) < 1e-9) return false;
+        const t = ((r[0] - p[0]) * (u[1] - r[1]) - (r[1] - p[1]) * (u[0] - r[0])) / d, v = ((r[0] - p[0]) * (q[1] - p[1]) - (r[1] - p[1]) * (q[0] - p[0])) / d;
+        return t > 0.02 && t < 0.98 && v > 0.02 && v < 0.98;
+      };
+      const cross = (P, Q) => {
+        if ((P.a === Q.b && P.b === Q.a)) return 0;
+        const x = poly(P), y = poly(Q); let c = 0;
+        for (let i = 0; i < x.length - 1; i++) for (let j = 0; j < y.length - 1; j++) if (segX(x[i], x[i + 1], y[j], y[j + 1])) c++;
+        return c;
+      };
+      const crossAll = (P, i) => plans.reduce((c, Q, j) => c + (i === j ? 0 : cross(P, Q)), 0);
+      for (let pass = 0; pass < 3; pass++) {
+        let changed = false;
+        plans.forEach((P, i) => {
+          const fl = P.segs.flip;
+          if (!fl || (P.pair && LINKS.findIndex(([x, y]) => x === P.b && y === P.a) < i)) return;
+          const now = crossAll(P, i), alt = Object.assign({}, P, { segs: fl }), then = crossAll(alt, i);
+          if (then < now) { const nf = P.segs; P.segs = fl; P.segs.flip = nf; changed = true; }
+        });
+        if (!changed) break;
+      }
+      // 양방향 쌍의 뒤쪽은 앞쪽 길을 다시 거꾸로 따라가요(앞쪽이 바뀌었을 수 있어서)
+      plans.forEach((P, i) => {
+        if (!P.pair) return;
+        const pi = LINKS.findIndex(([x, y]) => x === P.b && y === P.a);
+        if (pi < i) P.segs = plans[pi].segs.slice().reverse().map(e => [-e[0], -e[1]]);
       });
       // 2) 블록의 같은 면을 쓰는 선끼리 모아서 벌리기
       const groups = {};

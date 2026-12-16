@@ -207,7 +207,10 @@ function nodeOf(k,s){const st=STAGES[s];return Object.assign({},N[k],{label:(st.
 const route=(A,B,obs)=>DR.route(A,B,false,obs);
 if(!document.getElementById('bp-arr')){const d=E('defs',{}),m=E('marker',{id:'bp-arr',viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:7,markerHeight:7,orient:'auto'},d);E('path',{d:'M1,1L9,5L1,9',fill:'none',stroke:'var(--ink)','stroke-width':1.9,'stroke-linecap':'round','stroke-linejoin':'round'},m);d.id='bp-arr-defs'}
 
+// 블록 자리를 배경 격자 교차점에 맞춤 (모든 단계의 연결 기준, 한 번만)
+let snapped=false;
 function draw(){
+  if(!snapped){DR.snap(N,STAGES.flatMap(s=>s.links.map(l=>[l[0],l[1]])));snapped=true}
   const st=STAGES[cur];
   linkL.textContent='';nodeL.textContent='';
   const NN={};st.nodes.forEach(k=>NN[k]=nodeOf(k,cur));

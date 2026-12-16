@@ -150,10 +150,10 @@ const N={
   b6:{x:405,y:105,label:'0',sub:'64',k:'store',tone:'cream',icon:'store'},
   b5:{x:555,y:20,label:'0',sub:'32',k:'store',tone:'cream',icon:'store'},
   b4:{x:705,y:-65,label:'0',sub:'16',k:'store',tone:'cream',icon:'store'},
-  b3:{x:450,y:300,label:'1',sub:'8',k:'store',tone:'green',icon:'store'},
-  b2:{x:600,y:215,label:'1',sub:'4',k:'store',tone:'green',icon:'store'},
-  b1:{x:750,y:130,label:'0',sub:'2',k:'store',tone:'cream',icon:'store'},
-  b0:{x:900,y:45,label:'1',sub:'1',k:'store',tone:'green',icon:'store'},
+  b3:{x:255,y:410,label:'1',sub:'8',k:'store',tone:'green',icon:'store'},
+  b2:{x:405,y:325,label:'1',sub:'4',k:'store',tone:'green',icon:'store'},
+  b1:{x:555,y:240,label:'0',sub:'2',k:'store',tone:'cream',icon:'store'},
+  b0:{x:705,y:155,label:'1',sub:'1',k:'store',tone:'green',icon:'store'},
   vInt:{x:255,y:190,label:'int',sub:'4바이트 · 약 ±21억',k:'store',tone:'blue',icon:'chart'},
   vLng:{x:450,y:80,label:'long',sub:'8바이트 · 약 ±922경',k:'store',tone:'green',icon:'chart'},
   vDbl:{x:255,y:360,label:'double',sub:'8바이트 · 근사값',k:'store',tone:'amber',icon:'chart'},
@@ -183,6 +183,7 @@ const S=[
 ];
 const LEARN=[['비트와 바이트',0],['2진수 읽고 바꾸기',1],['16진수',2],['정수 범위와 오버플로',4],['long과 BIGINT',5],['부동소수점 오차',6],['UTF-8 문자 인코딩',7]];
 const svg=document.getElementById('d'),NS='http://www.w3.org/2000/svg';
+DR.snap(N,typeof LINKS==='undefined'?[]:LINKS);  // 블록 자리를 배경 격자 교차점에 맞춤
 const E=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
 const ST={stroke:'var(--ink)','stroke-width':1.4,'stroke-linejoin':'round'};
 const T=(g,x,y,s,o)=>{const t=E('text',Object.assign({x,y,'text-anchor':'middle','font-size':12,fill:'var(--ink)','font-family':'Pretendard Variable, Pretendard, system-ui, sans-serif'},o||{}),g);t.textContent=s;return t};
