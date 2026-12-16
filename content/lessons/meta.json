@@ -2623,5 +2623,243 @@
     "실패·위험"
    ]
   ]
+ },
+ "java-collections": {
+  "tpl": "seq",
+  "title": "컬렉션: List, Set, Map 고르기",
+  "h1": "컬렉션: List, Set, Map 고르기",
+  "crumb": "알고 보면",
+  "pills": [
+   13,
+   "입문",
+   8
+  ],
+  "sub": "장바구니, 쿠폰, 회원 조회를 예로 List·Set·Map을 언제 쓰는지, 순회 중 삭제와 불변 컬렉션, 여러 스레드에서 쓰는 법까지 따라가 봅니다.",
+  "search": "자바 컬렉션 프레임워크 입문 인터랙티브 강의. List와 ArrayList, Set과 HashSet, Map과 HashMap, merge와 getOrDefault, ConcurrentModificationException과 removeIf, List.of 불변 컬렉션과 copyOf, ConcurrentHashMap, Stream을 쇼핑몰 예시 다이어그램으로 보여준다.",
+  "chips": [
+   "그릇",
+   "구현체",
+   "특징",
+   "효과"
+  ],
+  "aria": "List, Set, Map과 구현체, 불변 컬렉션, ConcurrentHashMap, Stream 사이의 다이어그램",
+  "legend": [
+   [
+    "var(--pB)",
+    "요청·호출"
+   ],
+   [
+    "var(--acc)",
+    "응답·결과"
+   ],
+   [
+    "var(--red)",
+    "실패·위험"
+   ]
+  ]
+ },
+ "java-generics": {
+  "tpl": "seq",
+  "title": "제네릭: 타입을 매개변수로",
+  "h1": "제네릭: 타입을 매개변수로",
+  "crumb": "알고 보면",
+  "pills": [
+   12,
+   "입문~중급",
+   8
+  ],
+  "sub": "타입 없는 List가 왜 위험한지부터, 제네릭 클래스와 메서드, 와일드카드, 타입 소거까지 주문 목록 예시로 따라가 봅니다.",
+  "search": "자바 제네릭 인터랙티브 강의. raw 타입과 ClassCastException, List<Order>와 컴파일 타임 검사, 제네릭 클래스 Page<T>, 제네릭 메서드와 extends 제한, 와일드카드 ? extends와 ? super(PECS), 타입 소거를 다이어그램으로 보여준다.",
+  "chips": [
+   "대상",
+   "타입",
+   "검사",
+   "효과"
+  ],
+  "aria": "타입 없는 List, List<Order>, 컴파일러, 제네릭 클래스와 메서드, 와일드카드 사이의 다이어그램",
+  "legend": [
+   [
+    "var(--pB)",
+    "요청·호출"
+   ],
+   [
+    "var(--acc)",
+    "응답·결과"
+   ],
+   [
+    "var(--red)",
+    "실패·위험"
+   ]
+  ]
+ },
+ "java-exception": {
+  "tpl": "seq",
+  "title": "예외 처리: 체크 예외와 언체크 예외",
+  "h1": "예외 처리: 체크 예외와 언체크 예외",
+  "crumb": "알고 보면",
+  "pills": [
+   12,
+   "입문",
+   8
+  ],
+  "sub": "주문과 결제가 실패할 때 예외가 어떻게 전달되는지, 체크·언체크 예외의 차이, 삼키지 않기와 감싸기, 한 곳에서 응답하기까지 따라가 봅니다.",
+  "search": "자바 예외 처리 인터랙티브 강의. Throwable, Error, Exception 계층, 체크 예외와 throws, 언체크 예외와 RuntimeException, @Transactional 롤백 규칙, 예외 삼키기, cause로 감싸서 다시 던지기, try-with-resources, @RestControllerAdvice를 주문 결제 예시 다이어그램으로 보여준다.",
+  "chips": [
+   "예외",
+   "특징",
+   "처리",
+   "효과"
+  ],
+  "aria": "클라이언트, 컨트롤러, 서비스, 결제 API, DB, 예외 처리 Advice 사이의 다이어그램",
+  "legend": [
+   [
+    "var(--pB)",
+    "요청·호출"
+   ],
+   [
+    "var(--acc)",
+    "응답·결과"
+   ],
+   [
+    "var(--red)",
+    "실패·위험"
+   ]
+  ]
+ },
+ "spring-security": {
+  "tpl": "seq",
+  "title": "Spring Security 필터 흐름",
+  "h1": "Spring Security 필터 흐름",
+  "crumb": "알고 보면",
+  "pills": [
+   14,
+   "중급",
+   8
+  ],
+  "sub": "요청이 컨트롤러에 닿기 전 보안 필터 체인에서 인증과 인가가 어떻게 일어나는지, JWT 필터를 끼우는 자리까지 따라가 봅니다.",
+  "search": "Spring Security 인터랙티브 강의. SecurityFilterChain과 필터 순서, HttpSecurity 설정과 requestMatchers 규칙 순서, AuthenticationManager와 UserDetailsService, PasswordEncoder, SecurityContextHolder, OncePerRequestFilter로 만드는 JWT 필터, AuthorizationFilter와 401·403, @PreAuthorize, @AuthenticationPrincipal을 다이어그램으로 보여준다.",
+  "chips": [
+   "단계",
+   "구성 요소",
+   "하는 일",
+   "결과"
+  ],
+  "aria": "브라우저, 보안 필터 체인, JWT 필터, 인증 매니저, SecurityContext, UserDetailsService, 컨트롤러 사이의 다이어그램",
+  "legend": [
+   [
+    "var(--pB)",
+    "요청·호출"
+   ],
+   [
+    "var(--acc)",
+    "응답·결과"
+   ],
+   [
+    "var(--red)",
+    "실패·위험"
+   ]
+  ]
+ },
+ "k8s-basics": {
+  "tpl": "seq",
+  "title": "Kubernetes 기초",
+  "h1": "Kubernetes 기초",
+  "crumb": "알고 보면",
+  "pills": [
+   14,
+   "중급",
+   8
+  ],
+  "sub": "컨테이너가 많아질 때 Pod, Deployment, Service가 각각 무엇을 맡는지, 롤링 업데이트와 설정, 자동 확장까지 쇼핑몰 배포로 따라가 봅니다.",
+  "search": "쿠버네티스 입문 인터랙티브 강의. 선언형 원하는 상태, Pod, Deployment와 replicas, 자가 치유, Service와 Ingress, 롤링 업데이트와 readinessProbe, rollout undo, ConfigMap과 Secret, requests와 limits, OOMKilled, HPA 자동 확장, kubectl 명령을 다이어그램으로 보여준다.",
+  "chips": [
+   "대상",
+   "설정",
+   "동작",
+   "효과"
+  ],
+  "aria": "kubectl, 컨트롤 플레인, Deployment, Service, 사용자, Pod, ConfigMap 사이의 다이어그램",
+  "legend": [
+   [
+    "var(--pB)",
+    "요청·호출"
+   ],
+   [
+    "var(--acc)",
+    "응답·결과"
+   ],
+   [
+    "var(--red)",
+    "실패·위험"
+   ]
+  ]
+ },
+ "websocket": {
+  "tpl": "seq",
+  "title": "실시간 통신: 폴링, SSE, 웹소켓",
+  "h1": "실시간 통신: 폴링, SSE, 웹소켓",
+  "crumb": "알고 보면",
+  "pills": [
+   13,
+   "입문~중급",
+   8
+  ],
+  "sub": "채팅과 주문 알림을 예로, 서버가 먼저 소식을 전하는 네 가지 방법과 서버가 여러 대일 때 웹소켓을 운영하는 법을 따라가 봅니다.",
+  "search": "실시간 통신 인터랙티브 강의. HTTP의 요청·응답 한계, 폴링과 롱 폴링, SSE와 EventSource, SseEmitter, 웹소켓 핸드셰이크와 101 Switching Protocols, Spring TextWebSocketHandler와 STOMP, 여러 서버에서 Redis Pub/Sub, 하트비트와 재연결을 채팅 예시 다이어그램으로 보여준다.",
+  "chips": [
+   "방식",
+   "연결",
+   "특징",
+   "비용"
+  ],
+  "aria": "브라우저, API 서버, SSE, 웹소켓 서버 두 대, Redis Pub/Sub, 친구 사이의 다이어그램",
+  "legend": [
+   [
+    "var(--pB)",
+    "요청·호출"
+   ],
+   [
+    "var(--acc)",
+    "응답·결과"
+   ],
+   [
+    "var(--red)",
+    "실패·위험"
+   ]
+  ]
+ },
+ "http2-3": {
+  "tpl": "seq",
+  "title": "HTTP/1.1에서 HTTP/2·3까지",
+  "h1": "HTTP/1.1에서 HTTP/2·3까지",
+  "crumb": "알고 보면",
+  "pills": [
+   12,
+   "중급",
+   8
+  ],
+  "sub": "요청 80개짜리 페이지를 예로, HTTP/1.1의 막힘을 HTTP/2와 HTTP/3가 각각 어떻게 풀었는지 따라가 봅니다.",
+  "search": "HTTP 버전 비교 인터랙티브 강의. HTTP/1.1과 keep-alive, Head-of-Line 블로킹, HTTP/2 바이너리 프레임과 멀티플렉싱, HPACK 헤더 압축, 서버 푸시, TCP 수준 HOL 블로킹, HTTP/3와 QUIC, UDP, 0-RTT, 연결 이동성, Nginx http2와 quic 설정, Alt-Svc를 다이어그램으로 보여준다.",
+  "chips": [
+   "프로토콜",
+   "방식",
+   "특징",
+   "효과"
+  ],
+  "aria": "브라우저, HTTP/1.1, HTTP/2, TCP, 웹 서버, QUIC 사이의 다이어그램",
+  "legend": [
+   [
+    "var(--pB)",
+    "요청·호출"
+   ],
+   [
+    "var(--acc)",
+    "응답·결과"
+   ],
+   [
+    "var(--red)",
+    "실패·위험"
+   ]
+  ]
  }
 }

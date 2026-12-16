@@ -8,7 +8,7 @@ const N={
 };
 const LINKS=[['web','q'],['q','wk'],['web','f1'],['f1','f2'],['f2','f3']];
 const S=[
- {note:['f1','스택: [main]'],t:'스택: 나중에 넣은 게 먼저 나와요',tag:'스택',cap:'스택',b:'접시를 쌓으면 마지막에 올린 접시를 먼저 꺼내요. 이렇게 <b>나중에 들어간 것이 먼저 나오는</b>(LIFO) 구조가 <b>스택</b>이에요. 넣기는 <code>push</code>, 꺼내기는 <code>pop</code>이에요.',i:'스택은 <b>맨 위</b>에서만 넣고 빼요. 그래서 둘 다 O(1)이에요.',show:['web','f1'],
+ {note:['f1','스택: [main]'],t:'스택: 나중에 넣은 게 먼저 나와요',tag:'스택',cap:'스택',b:'접시를 쌓으면 마지막에 올린 접시를 먼저 꺼내요. 이렇게 <b>나중에 들어간 것이 먼저 나오는</b>(LIFO) 구조가 <b>스택</b>이에요. 넣기는 <code>push</code>, 꺼내기는 <code>pop</code>이에요.스택 문제의 단골은 괄호 짝 맞추기예요.<pre>boolean valid(String s) {\n  Deque&lt;Character&gt; st = new ArrayDeque&lt;&gt;();\n  for (char c : s.toCharArray()) {\n    if (c == \'(\') st.push(c);\n    else if (st.isEmpty()) return false;\n    else st.pop();\n  }\n  return st.isEmpty();\n}</pre>',i:'스택은 <b>맨 위</b>에서만 넣고 빼요. 그래서 둘 다 O(1)이에요.',show:['web','f1'],
   flow:[['web','f1','q','main() 시작']],c:['스택','push','–','나중 → 먼저']},
  {note:['f3','스택: [main, placeOrder, pay]'],t:'함수 호출이 바로 스택이에요',tag:'호출 스택',cap:'push',b:'<code>main()</code>이 <code>placeOrder()</code>를 부르고, 그 안에서 <code>pay()</code>를 불러요. 부를 때마다 그 함수의 지역 변수와 돌아갈 위치가 <b>호출 스택</b> 위에 쌓여요.',i:'프로세스와 스레드 레슨에서 본 "스레드마다 따로 갖는 스택"이 바로 이거예요.',show:['web','f1','f2','f3'],
   flow:[['f1','f2','q','push placeOrder'],['f2','f3','q','push pay']],c:['스택','push × 2','–','나중 → 먼저']},

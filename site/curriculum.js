@@ -39,7 +39,8 @@
       { id: 'browser-render', name: '브라우저가 화면을 그리기까지', href: 'browser-render.html', steps: 8, min: 12, level: '입문' },
       { id: 'tcp-udp', name: 'TCP와 UDP', href: 'tcp-udp.html', steps: 8, min: 12, level: '입문' },
       { id: 'dns', name: 'DNS와 도메인', href: 'dns.html', steps: 8, min: 11, level: '입문' },
-      { id: 'https-tls', name: 'HTTPS와 TLS', href: 'https-tls.html', steps: 8, min: 13, level: '입문~중급' } ] },
+      { id: 'https-tls', name: 'HTTPS와 TLS', href: 'https-tls.html', steps: 8, min: 13, level: '입문~중급' },
+      { id: 'http2-3', name: 'HTTP/1.1에서 HTTP/2·3까지', href: 'http2-3.html', steps: 8, min: 12, level: '중급' } ] },
     { id: 'db', course: 'cs', name: '데이터베이스', color: '#b38f45', desc: '빠르게 찾고 안전하게 바꾸는 DB의 기본 동작.', lessons: [
       { id: 'sql-basics', name: 'SQL 기초: SELECT부터 GROUP BY까지', href: 'sql-basics.html', steps: 8, min: 13, level: '입문' },
       { id: 'index', name: '인덱스', href: 'index-lesson.html', steps: 8, min: 13, level: '입문~중급' },
@@ -48,6 +49,9 @@
       { id: 'join-plan', name: 'JOIN과 실행 계획', href: 'join-plan.html', steps: 8, min: 13, level: '중급' } ] },
     { id: 'java', course: 'be', name: 'Java와 Spring 기초', color: '#9c7a5a', desc: '객체지향, JVM 메모리, 그리고 Spring이 객체를 만들고 요청과 트랜잭션을 감싸는 방법.', lessons: [
       { id: 'java-oop', name: '객체지향: 클래스, 객체, 인터페이스', href: 'java-oop.html', steps: 8, min: 13, level: '입문' },
+      { id: 'java-collections', name: '컬렉션: List, Set, Map 고르기', href: 'java-collections.html', steps: 8, min: 13, level: '입문' },
+      { id: 'java-generics', name: '제네릭: 타입을 매개변수로', href: 'java-generics.html', steps: 8, min: 12, level: '입문~중급' },
+      { id: 'java-exception', name: '예외 처리: 체크 예외와 언체크 예외', href: 'java-exception.html', steps: 8, min: 12, level: '입문' },
       { id: 'jvm-gc', name: 'JVM 메모리와 가비지 컬렉션', href: 'jvm-gc.html', steps: 8, min: 13, level: '입문~중급' },
       { id: 'spring-di', name: 'IoC와 DI: 스프링이 객체를 만드는 법', href: 'spring-di.html', steps: 8, min: 12, level: '입문' },
       { id: 'filter-interceptor', name: '필터, 인터셉터, AOP', href: 'filter-interceptor.html', steps: 8, min: 13, level: '입문~중급' },
@@ -56,7 +60,8 @@
       { id: 'rest-status', name: 'REST API와 상태 코드', href: 'rest-status.html', steps: 8, min: 12, level: '입문' },
       { id: 'controller', name: '@Controller와 @RestController', href: 'controller.html', steps: 8, min: 12, level: '입문' },
       { id: 'error-response', name: '예외 처리와 에러 응답', href: 'error-response.html', steps: 8, min: 12, level: '입문~중급' },
-      { id: 'validation', name: '입력값 검증', href: 'validation.html', steps: 8, min: 12, level: '입문~중급' } ] },
+      { id: 'validation', name: '입력값 검증', href: 'validation.html', steps: 8, min: 12, level: '입문~중급' },
+      { id: 'websocket', name: '실시간 통신: 폴링, SSE, 웹소켓', href: 'websocket.html', steps: 8, min: 13, level: '입문~중급' } ] },
     { id: 'data', course: 'be', name: '데이터 접근', color: '#a3864e', desc: '코드와 DB 사이에서 생기는 보이지 않는 쿼리와 연결 문제.', lessons: [
       { id: 'jpa-basics', name: 'JPA와 영속성 컨텍스트', href: 'jpa-basics.html', steps: 8, min: 14, level: '입문~중급' },
       { id: 'n-plus-one', name: 'N+1 문제', href: 'n-plus-one.html', steps: 8, min: 11, level: '입문~중급' },
@@ -66,6 +71,7 @@
       { id: 'jwt', name: 'JWT', href: 'jwt.html', steps: 10, min: 12, level: '입문' },
       { id: 'oauth', name: 'OAuth 소셜 로그인', href: 'oauth.html', steps: 10, min: 13, level: '입문~중급' },
       { id: 'password-hash', name: '비밀번호 저장 (Hash·Salt)', href: 'password-hash.html', steps: 8, min: 12, level: '입문' },
+      { id: 'spring-security', name: 'Spring Security 필터 흐름', href: 'spring-security.html', steps: 8, min: 14, level: '중급' },
       { id: 'cors', name: 'CORS', href: 'cors.html', steps: 8, min: 11, level: '입문' },
       { id: 'xss-csrf', name: 'XSS와 CSRF', href: 'xss-csrf.html', steps: 8, min: 14, level: '중급' },
       { id: 'sql-injection', name: 'SQL 인젝션', href: 'sql-injection.html', steps: 8, min: 11, level: '입문~중급' } ] },
@@ -87,6 +93,7 @@
       { id: 'docker', name: 'Docker', href: 'docker.html', steps: 8, min: 12, level: '입문' },
       { id: 'cicd', name: 'CI/CD', href: 'cicd.html', steps: 8, min: 12, level: '입문' },
       { id: 'cloud-basics', name: '클라우드 기초: 서버를 빌려 쓰기', href: 'cloud-basics.html', steps: 8, min: 13, level: '입문' },
+      { id: 'k8s-basics', name: 'Kubernetes 기초', href: 'k8s-basics.html', steps: 8, min: 14, level: '중급' },
       { id: 'zero-downtime', name: '무중단 배포', href: 'zero-downtime.html', steps: 8, min: 13, level: '중급' } ] },
     { id: 'incident', course: 'sys', name: '로그와 장애 대응', color: '#b0675f', desc: '무슨 일이 있었는지 남기고, 어디서 느린지 찾고, 장애를 침착하게 수습하는 방법.', lessons: [
       { id: 'logging', name: '로그 잘 남기기: 레벨, 구조화, 요청 ID', href: 'logging.html', steps: 8, min: 12, level: '입문~중급' },
@@ -132,24 +139,24 @@
       ['운영체제', ['process-thread', 'scheduling', 'sync', 'memory']],
       ['네트워크', ['http-flow', 'tcp-udp', 'dns', 'https-tls']],
       ['데이터베이스', ['sql-basics', 'normalize', 'index', 'isolation']],
-      ['객체지향', ['java-oop']] ] },
+      ['객체지향', ['java-oop', 'java-collections', 'java-generics']] ] },
     { id: 'job', name: '취업 준비', who: '백엔드 개발자로 취업을 준비해요', color: '#c4785f',
       desc: '프로젝트를 만들 기본기, 포트폴리오에서 어필할 주제, 면접 단골 CS, 코딩 테스트 순서로.', groups: [
-      ['백엔드 기본기', ['java-oop', 'spring-di', 'controller', 'rest-status', 'error-response', 'validation', 'sql-basics', 'jpa-basics', 'n-plus-one', 'transactional', 'unit-test']],
-      ['로그인과 보안', ['session-cookie', 'jwt', 'password-hash', 'cors']],
+      ['백엔드 기본기', ['java-oop', 'java-collections', 'java-exception', 'spring-di', 'controller', 'rest-status', 'error-response', 'validation', 'sql-basics', 'jpa-basics', 'n-plus-one', 'transactional', 'unit-test']],
+      ['로그인과 보안', ['session-cookie', 'jwt', 'password-hash', 'spring-security', 'cors']],
       ['프로젝트에서 어필할 주제', ['seonchaksun', 'locks', 'dedupe', 'cache-aside', 'redis', 'k6', 'docker', 'cicd']],
-      ['면접 단골 CS', ['process-thread', 'sync', 'tcp-udp', 'https-tls', 'index', 'isolation', 'hash-table', 'jvm-gc']],
+      ['면접 단골 CS', ['process-thread', 'sync', 'tcp-udp', 'https-tls', 'http2-3', 'index', 'isolation', 'hash-table', 'jvm-gc']],
       ['코딩 테스트', ['big-o', 'sorting', 'binary-search', 'two-pointer', 'prefix-sum', 'bfs-dfs', 'greedy', 'dp-basics']] ] },
     { id: 'junior', name: '실무 1~3년 차', who: '취업은 했는데 뭘 공부할지 모르겠어요', color: '#5f7fa6',
       desc: '매일 쓰는 코드의 속, 운영에서 바로 쓰는 도구, 장애와 설계, 다시 다지는 기본기.', groups: [
       ['지금 쓰는 코드 다시 보기', ['transactional', 'jpa-basics', 'n-plus-one', 'conn-pool', 'filter-interceptor', 'integration-test']],
-      ['운영에서 바로 쓰는 것', ['logging', 'tracing', 'monitoring', 'k6', 'cloud-basics', 'zero-downtime']],
-      ['장애와 설계', ['incident-response', 'resilience', 'scale-out', 'mq', 'replication', 'locks']],
-      ['기본기 다지기', ['index', 'join-plan', 'isolation', 'memory', 'jvm-gc']] ] }
+      ['운영에서 바로 쓰는 것', ['logging', 'tracing', 'monitoring', 'k6', 'cloud-basics', 'k8s-basics', 'zero-downtime']],
+      ['장애와 설계', ['incident-response', 'resilience', 'scale-out', 'mq', 'websocket', 'replication', 'locks']],
+      ['기본기 다지기', ['index', 'join-plan', 'isolation', 'memory', 'jvm-gc', 'java-generics', 'http2-3']] ] }
   ];
 
 
-  const KEY = 'ab.progress', LAST = 'ab.last', OPEN = 'ab.open', PATH = 'ab.path';
+  const KEY = 'ab.progress', LAST = 'ab.last', OPEN = 'ab.open', PATH = 'ab.path', QUIZ = 'ab.quiz';
   const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
   const set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
@@ -169,13 +176,16 @@
       p[id] = cur; set(KEY, p); set(LAST, id);
       AB.refresh();
       const nx = document.getElementById('ab-next'); if (nx) nx.hidden = step < total - 1;
+      const qb = document.getElementById('ab-quiz'); if (qb) qb.hidden = step < total - 1;
+      ctx.last = step >= total - 1;
     },
     savedStep(id) { const v = AB.progress()[id]; return v ? v.s : 0; },
     status(id) { const v = AB.progress()[id]; return !v ? 'none' : v.d ? 'done' : 'doing'; },
     secDone(s) { return s.lessons.filter(l => AB.status(l.id) === 'done').length; },
     doneCount() { return AB.all().filter(l => AB.status(l.id) === 'done').length; },
     hasProgress() { return Object.keys(AB.progress()).length > 0; },
-    reset() { try { [KEY, LAST, OPEN].forEach(k => localStorage.removeItem(k)); } catch (e) {} },
+    reset() { try { [KEY, LAST, OPEN, QUIZ].forEach(k => localStorage.removeItem(k)); } catch (e) {} },
+    quizScore(id) { return (get(QUIZ, {}) || {})[id]; },
     PATHS,
     path() { const id = get(PATH, null); return PATHS.find(p => p.id === id) || null; },
     setPath(id) { set(PATH, id); AB.refresh(); },
@@ -294,10 +304,102 @@
     if ((ctx.page === 'lesson' || ctx.page === 'lab') && !document.getElementById('ab-gloss')) {
       const g = document.createElement('script'); g.id = 'ab-gloss'; g.src = 'glossary.js'; document.body.appendChild(g);
     }
+    if (ctx.page === 'lesson' && ctx.id) examplesBox(ctx.id);
+    // 레슨 끝 확인 퀴즈 (site/quiz-data.js)
+    if (ctx.page === 'lesson' && ctx.id && !document.getElementById('ab-qz')) {
+      const g = document.createElement('script'); g.id = 'ab-qz'; g.src = 'quiz-data.js';
+      g.onload = () => quizButton(ctx.id); document.body.appendChild(g);
+    }
     document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); const q = document.getElementById('q'); if (q) q.focus(); } });
   };
 
+  /* 실행 가능한 예제 (저장소 examples/). 레슨 오른쪽 "따라 해 보기" 상자에 보여요 */
+  const REPO = 'https://github.com/sungjuun/algo-bomyeon/blob/main/examples/';
+  const EXAMPLES = {
+    'variables-types': ['java/VariablesTypes.java'], 'control-flow': ['java/ControlFlow.java'],
+    'functions-stack': ['java/FunctionsStack.java'], 'binary': ['java/Binary.java'], 'java-oop': ['java/JavaOop.java'],
+    'array-list': ['java/ArrayListDemo.java'], 'stack-queue': ['java/StackQueue.java'], 'hash-table': ['java/HashTable.java'],
+    'tree-heap': ['java/TreeHeap.java'], 'big-o': ['java/BigO.java'], 'recursion': ['java/Recursion.java'],
+    'sorting': ['java/Sorting.java'], 'binary-search': ['java/BinarySearch.java'],
+    'two-pointer': ['java/TwoPointerPrefixSum.java'], 'prefix-sum': ['java/TwoPointerPrefixSum.java'],
+    'bfs-dfs': ['java/Graphs.java'], 'dijkstra': ['java/Graphs.java'], 'union-find': ['java/Graphs.java'],
+    'greedy': ['java/GreedyBacktracking.java'], 'backtracking': ['java/GreedyBacktracking.java'],
+    'dp-basics': ['java/DynamicProgramming.java'], 'dp-apply': ['java/DynamicProgramming.java'], 'lru-cache': ['java/LruCache.java'],
+    'process-thread': ['java/Concurrency.java'], 'sync': ['java/Concurrency.java'],
+    'seonchaksun': ['java/Concurrency.java', 'sql/transactions.sql'],
+    'sql-basics': ['sql/sql-basics.sql'], 'join-plan': ['sql/sql-basics.sql'], 'normalize': ['sql/01-schema.sql'],
+    'index': ['sql/index.sql'], 'isolation': ['sql/transactions.sql'], 'atomic-mvcc': ['sql/transactions.sql'], 'dedupe': ['sql/transactions.sql']
+  };
+  function examplesBox(id) {
+    const ex = EXAMPLES[id], learn = document.querySelector('.panel.learn');
+    if (!ex || !learn || document.getElementById('ab-ex')) return;
+    const box = document.createElement('div'); box.className = 'panel ab-ex'; box.id = 'ab-ex';
+    const java = ex.some(f => f.startsWith('java/')), sql = ex.some(f => f.startsWith('sql/'));
+    box.innerHTML = `<h3>따라 해 보기</h3><p>그대로 실행되는 전체 코드예요. 결과를 스스로 확인하고 맞으면 "통과"를 출력해요.</p>` +
+      ex.map(f => `<a href="${REPO}${f}" target="_blank" rel="noopener"><code>${f.split('/')[1]}</code><span aria-hidden="true">↗</span></a>`).join('') +
+      (java ? `<small>Java 17+: <code>java -Dfile.encoding=UTF-8 ${ex.find(f => f.startsWith('java/')).split('/')[1]}</code></small>` : '') +
+      (sql ? `<small>MySQL: <code>examples/sql/compose.yml</code>로 띄운 뒤 실행 (<a href="${REPO}README.md" target="_blank" rel="noopener">방법</a>)</small>` : '');
+    learn.after(box);
+  }
+
+  /* 확인 퀴즈: 마지막 단계에서 버튼 → 대화 상자. 데이터 QZ[id] = [[질문, [보기...], 정답 idx, 풀이], ...] */
+  function quizButton(id) {
+    const qs = window.QZ && window.QZ[id], nav = document.querySelector('.step .nav');
+    if (!qs || !qs.length || !nav || document.getElementById('ab-quiz')) return;
+    const b = document.createElement('button'); b.id = 'ab-quiz'; b.className = 'ab-quiz'; b.type = 'button';
+    b.hidden = !ctx.last;
+    const label = () => { const sc = AB.quizScore(id); b.innerHTML = `<small>${sc == null ? '이해했는지' : '퀴즈 ' + sc + '/' + qs.length}</small>${sc == null ? '퀴즈 ' + qs.length + '문제' : '다시 풀기'}`; };
+    label(); b.onclick = () => openQuiz(id, qs, label);
+    const nx = document.getElementById('ab-next'); nav.insertBefore(b, nx || null);
+  }
+  function openQuiz(id, raw, done) {
+    // 보기 순서를 열 때마다 섞어요 (정답 위치가 한쪽에 몰리지 않게)
+    const qs = raw.map(q => { const o = q[1].map((t, j) => [t, j]); for (let i = o.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [o[i], o[k]] = [o[k], o[i]]; } return [q[0], o.map(x => x[0]), o.findIndex(x => x[1] === q[2]), q[3]]; });
+    let dl = document.getElementById('ab-qdlg');
+    if (!dl) { dl = document.createElement('dialog'); dl.id = 'ab-qdlg'; dl.className = 'ab-qdlg'; document.body.appendChild(dl); }
+    const l = AB.find(id);
+    dl.innerHTML = `<form method="dialog" class="ab-qh"><b>확인 퀴즈 · ${l ? l.name : ''}</b><button aria-label="닫기">✕</button></form>` +
+      qs.map((q, i) => `<fieldset class="ab-q" data-i="${i}"><legend><em>Q${i + 1}</em>${q[0]}</legend>` +
+        q[1].map((o, j) => `<label><input type="radio" name="q${i}" value="${j}"><span>${o}</span></label>`).join('') +
+        `<p class="ab-qx" hidden></p></fieldset>`).join('') +
+      `<div class="ab-qf"><span id="ab-qs">${qs.length}문제 중 0문제 풀었어요</span><button type="button" id="ab-qr">다시 풀기</button></div>`;
+    const answered = {};
+    const upd = () => {
+      const n = Object.keys(answered).length, ok = Object.values(answered).filter(Boolean).length;
+      dl.querySelector('#ab-qs').textContent = n < qs.length ? `${qs.length}문제 중 ${n}문제 풀었어요` : `${qs.length}문제 중 ${ok}문제 맞혔어요${ok === qs.length ? ' · 잘했어요!' : ' · 틀린 문제는 풀이를 읽고 해당 단계를 다시 보세요'}`;
+      if (n === qs.length) { const all = get(QUIZ, {}) || {}; all[id] = Math.max(ok, all[id] || 0); set(QUIZ, all); done(); }
+    };
+    dl.querySelectorAll('.ab-q').forEach(fs => fs.addEventListener('change', e => {
+      const i = +fs.dataset.i, q = qs[i], v = +e.target.value; if (i in answered) return;
+      answered[i] = v === q[2];
+      fs.querySelectorAll('input').forEach(x => { x.disabled = true; const lb = x.parentElement; if (+x.value === q[2]) lb.classList.add('ok'); else if (x.checked) lb.classList.add('no'); });
+      const x = fs.querySelector('.ab-qx'); x.hidden = false; x.innerHTML = `<b>${answered[i] ? '정답' : '오답'}</b> ${q[3]}`;
+      upd();
+    }));
+    dl.querySelector('#ab-qr').onclick = () => openQuiz(id, raw, done);
+    if (!dl.open) dl.showModal();
+  }
+
   const css = `
+.ab-ex p{margin:0 0 10px;font-size:13px;line-height:1.55;color:var(--mute)}
+.ab-ex>a{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;padding:8px 10px;border:1.5px solid var(--line);border-radius:6px;text-decoration:none;color:var(--ink);font-size:13px}
+.ab-ex>a:hover{border-color:var(--acc)}.ab-ex>a code{font:600 12.5px "JetBrains Mono",monospace}.ab-ex>a span{color:var(--acc)}
+.ab-ex small{display:block;margin-top:8px;font-size:12px;line-height:1.55;color:var(--mute);overflow-wrap:anywhere}.ab-ex small code{font:500 11.5px "JetBrains Mono",monospace;color:var(--ink)}
+.nav .ab-quiz{flex:none;display:flex;flex-direction:column;justify-content:center;min-height:48px;padding:6px 14px;border-radius:6px;border:1.5px solid var(--acc);background:var(--card);color:var(--ink);font-weight:600;font-size:14px;line-height:1.35;text-align:left;cursor:pointer}
+.nav .ab-quiz[hidden]{display:none}.nav .ab-quiz small{font-size:11px;font-weight:500;color:var(--mute)}.nav .ab-quiz:hover{background:var(--l)}
+.ab-qdlg{width:min(640px,92vw);max-height:86vh;padding:0;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.ab-qdlg::backdrop{background:rgba(20,30,28,.45)}
+.ab-qh{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;margin:0;padding:14px 18px;background:var(--card);border-bottom:1px solid var(--line);font-size:15px}
+.ab-qh button{width:34px;height:34px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer}
+.ab-q{margin:0;padding:16px 18px 6px;border:0;border-bottom:1px solid var(--line)}
+.ab-q legend{float:left;width:100%;padding:0;margin-bottom:10px;font-weight:700;font-size:15px;line-height:1.55}.ab-q legend em{font-style:normal;font:700 12px "JetBrains Mono",monospace;color:var(--acc);margin-right:8px}
+.ab-q code{font:600 13px "JetBrains Mono",monospace;background:var(--l);padding:1px 5px;border-radius:4px}
+.ab-q label{clear:both;display:flex;gap:10px;align-items:flex-start;margin-bottom:8px;padding:9px 12px;border:1.5px solid var(--line);border-radius:6px;font-size:14px;line-height:1.5;cursor:pointer}
+.ab-q label:hover{border-color:var(--acc)}.ab-q input{margin-top:4px;accent-color:var(--acc)}
+.ab-q label.ok{border-color:#3f9a6a;background:rgba(63,154,106,.1)}.ab-q label.no{border-color:#c4615a;background:rgba(196,97,90,.1)}
+.ab-qx{margin:4px 0 10px;padding:10px 12px;border-radius:6px;background:var(--l);font-size:13.5px;line-height:1.6}.ab-qx b{margin-right:6px}
+.ab-qf{position:sticky;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;background:var(--card);font-size:13.5px;color:var(--mute)}
+.ab-qf button{min-height:38px;padding:0 14px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}
 .ab-hdr{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:272px 1fr auto;align-items:center;gap:16px;height:60px;padding:0 20px;background:var(--card);border-bottom:1px solid var(--line)}
 .ab-logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:19px;letter-spacing:-.02em;text-decoration:none;color:var(--ink)}
 .ab-logo b{color:var(--acc);font-weight:800}

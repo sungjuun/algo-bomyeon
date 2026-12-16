@@ -1,6 +1,6 @@
 # push·PR마다 사이트를 자동으로 검사해요.
 # 1) 생성된 레슨·설계도가 원본(content/, 템플릿)과 같은지  2) 메인이 멀쩡한지
-# 3) 레슨 전부(check_lessons.py)  4) 실험실 전부(check_lab.py)
+# 3) 레슨 전부(check_lessons.py)  4) 실험실 전부(check_lab.py)  5) 실행 예제(check_examples.py, 별도 job)
 name: 사이트 검사
 
 on:
@@ -52,3 +52,34 @@ jobs:
       - name: 실험실 검사
         if: success() || failure()   # 앞 단계가 실패해도 돌려서 문제를 한 번에 다 보기
         run: python tools/tests/check_lab.py
+
+  examples:
+    # examples/의 실행 예제: Java는 실행해서 "통과"인지, SQL은 MySQL 8.0에서 실행하고 결과 값 확인
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: '1'
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: algo
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -palgo"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 실행 예제 (Java·SQL)
+        env:
+          MYSQL_HOST: 127.0.0.1
+          MYSQL_PORT: '3306'
+          MYSQL_PWD: algo
+        run: python tools/tests/check_examples.py --sql

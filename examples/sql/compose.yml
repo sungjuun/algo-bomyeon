@@ -1,0 +1,15 @@
+# 레슨용 MySQL 8.0 (로컬 실습 전용, 비밀번호는 예제 값)
+# 실행:   docker compose -f examples/sql/compose.yml up -d
+# 접속:   docker compose -f examples/sql/compose.yml exec db mysql -uroot -palgo shop
+# 정리:   docker compose -f examples/sql/compose.yml down -v
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: algo
+      MYSQL_DATABASE: shop
+    ports: ["3307:3306"]
+    volumes:
+      - ./01-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - .:/examples:ro
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci

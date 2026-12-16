@@ -101,5 +101,13 @@ window.IV = [
  ['ops','cloud-basics','서버를 여러 가용 영역에 나눠 두는 이유는?','가용 영역은 서로 떨어진 데이터 센터라서, 한 곳에 정전·네트워크 장애가 나도 다른 곳의 서버가 로드 밸런서를 통해 계속 요청을 받을 수 있어요.'],
  ['incident','logging','좋은 로그의 조건은 무엇인가요?','기준에 맞는 레벨, 나중에 찾을 수 있는 식별자(주문 id, 요청 id)와 결과, 예외의 스택 트레이스를 남기고, 민감 정보는 빼거나 가리고, JSON처럼 구조화해 중앙에 모아요.'],
  ['incident','tracing','분산 추적은 어떻게 동작하나요?','요청이 들어올 때 trace ID를 만들고, 서비스를 호출할 때 traceparent 헤더로 전달해요. 각 서비스는 자기 구간(span)을 저장소로 보내고, 같은 trace ID의 span을 이어 붙여 어디서 시간이 걸렸는지 보여 줘요.'],
- ['incident','incident-response','장애가 발생하면 어떤 순서로 대응하나요?','영향 범위와 시작 시각을 파악하고, 장애 채널로 알리고 역할을 나눈 뒤, 롤백 같은 가장 빠른 복구를 먼저 해요. 복구 후 원인을 찾고, 비난 없는 회고로 재발 방지 작업을 정해요.']
+ ['incident','incident-response','장애가 발생하면 어떤 순서로 대응하나요?','영향 범위와 시작 시각을 파악하고, 장애 채널로 알리고 역할을 나눈 뒤, 롤백 같은 가장 빠른 복구를 먼저 해요. 복구 후 원인을 찾고, 비난 없는 회고로 재발 방지 작업을 정해요.'],
+ ['java','java-collections','ArrayList와 LinkedList는 어떻게 다른가요?','ArrayList는 배열 기반이라 인덱스 접근이 O(1)이고 메모리가 연속이라 캐시에 유리해요. 중간 삽입·삭제는 뒤 원소를 옮겨야 해서 O(n)이에요. LinkedList는 노드를 연결해 삽입·삭제 자체는 O(1)이지만 그 위치를 찾는 데 O(n)이 들고 노드마다 메모리가 더 들어요. 그래서 실무에서는 대부분 ArrayList를 써요.'],
+ ['java','java-collections','HashMap과 ConcurrentHashMap의 차이는?','HashMap은 동기화가 없어 여러 스레드가 동시에 고치면 값이 사라지거나 덮어써질 수 있어요. ConcurrentHashMap은 버킷 단위로 잠그거나 CAS를 써서 동시에 안전하게 읽고 쓸 수 있어요. 다만 get 후 put처럼 두 단계는 여전히 끼어들 수 있어 merge, compute 같은 원자적 메서드를 써야 해요.'],
+ ['java','java-generics','제네릭을 쓰는 이유와 타입 소거란?','타입을 매개변수로 받아 컴파일 때 타입 실수를 잡고, 꺼낼 때 캐스팅을 없애고, 한 코드를 여러 타입에 재사용하려고 써요. 자바는 하위 호환을 위해 컴파일 뒤 제네릭 타입 정보를 지우는데 이를 타입 소거라고 해요. 그래서 실행 중에는 List&lt;String&gt;과 List&lt;Integer&gt;가 같은 클래스이고 new T()를 할 수 없어요.'],
+ ['java','java-exception','체크 예외와 언체크 예외의 차이는?','체크 예외는 Exception을 상속하고 RuntimeException은 아닌 예외로, 컴파일러가 catch나 throws를 강제해요. 언체크 예외는 RuntimeException 계열로 강제하지 않아요. 복구할 수 있는 상황엔 체크, 프로그래밍 실수나 업무 규칙 위반엔 언체크를 주로 써요. 스프링 @Transactional은 기본적으로 언체크 예외에서만 롤백해요.'],
+ ['auth','spring-security','Spring Security에서 요청이 인증되는 흐름을 설명해 주세요.','요청은 컨트롤러 전에 SecurityFilterChain을 지나요. 로그인 필터나 직접 만든 JWT 필터가 자격 증명을 꺼내 AuthenticationManager로 인증하고(UserDetailsService로 회원 조회, PasswordEncoder로 비교), 성공하면 Authentication을 SecurityContext에 넣어요. 마지막 AuthorizationFilter가 규칙과 비교해 통과시키거나 401(인증 없음)·403(권한 없음)으로 막아요.'],
+ ['ops','k8s-basics','Kubernetes의 Pod, Deployment, Service는 각각 무엇인가요?','Pod는 컨테이너를 실행하는 가장 작은 단위로 언제든 교체되고 IP가 바뀌어요. Deployment는 원하는 Pod 개수를 유지하고 죽으면 다시 만들며 롤링 업데이트와 롤백을 해요. Service는 라벨로 Pod들을 찾아 고정된 이름과 주소를 주고 요청을 나눠요.'],
+ ['web','websocket','폴링, SSE, 웹소켓은 언제 쓰나요?','폴링은 일정 간격으로 묻는 방식이라 단순하지만 빈 요청과 지연이 생겨요. SSE는 HTTP 연결 하나로 서버가 브라우저에 계속 보내는 한 방향 방식이라 알림·진행률에 좋아요. 웹소켓은 101 응답으로 프로토콜을 바꿔 양방향으로 주고받아 채팅·게임에 써요. 서버가 여러 대면 Redis Pub/Sub 같은 브로커로 서버 간에 메시지를 전달해요.'],
+ ['net','http2-3','HTTP/1.1, HTTP/2, HTTP/3의 차이는?','HTTP/1.1은 한 연결에서 응답을 차례로 받아 Head-of-Line 블로킹이 있어 브라우저가 연결을 여러 개 열어요. HTTP/2는 바이너리 프레임과 멀티플렉싱으로 한 연결에서 여러 요청을 섞어 보내고 HPACK으로 헤더를 압축해요. 하지만 TCP 위라 패킷 유실 시 모든 스트림이 기다려요. HTTP/3는 UDP 위의 QUIC을 써서 스트림별로 재전송하고, TLS 1.3이 내장돼 연결이 빠르며 네트워크가 바뀌어도 연결을 유지해요.']
 ];

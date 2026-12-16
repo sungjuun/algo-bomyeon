@@ -17,16 +17,20 @@ site/                    배포되는 정적 사이트 (이 폴더만 올리면 
   index.html             메인 (질문 카드, 목표별 경로 고르기, 이어서 보기, 섹션 카드)
   curriculum.js          window.AB: 코스(COURSES)·섹션(CURR)·레슨 데이터, 목표별 경로(PATHS), 진행률, 헤더·사이드바 마운트, 레슨 경로 표시(crumb) 자동 갱신
   draw.js                window.DR: 아이소메트릭 블록·연결선·자동 확대 그리기
-  <lesson>.html          레슨 83개 (대부분 생성됨 — 직접 고치지 말 것, 아래 참고)
+  <lesson>.html          레슨 90개 (대부분 생성됨 — 직접 고치지 말 것, 아래 참고)
   jwt.html, session-cookie.html, oauth.html   손으로 만든 레슨 (생성기 대상 아님)
   blueprints.html        설계도 목록
   bp-shop.html           설계도 원본(쇼핑몰) — 다른 설계도의 템플릿 역할
   bp-*.html              생성된 설계도 5개
   cheatsheet.html        섹션별 치트시트
+  quiz-data.js           레슨 끝 퀴즈: QZ = {레슨 id: [[질문, [보기 4개], 정답 idx, 해설], ...]} (HTML). 보기는 열 때마다 섞임.
+                         마지막 단계에서 버튼이 보이고 최고 점수는 localStorage ab.quiz. 새 레슨에는 3문제를 꼭 추가
   interview.html, interview-data.js  면접 질문: IV = [섹션, 레슨 id, 질문, 답]. 표시는 localStorage ab.iv
   glossary.js            용어 풀이: GLOSS 데이터 + 레슨·실험실 본문(#sBody, #sIns, #pWhen)에 밑줄과 풀이 상자. AB.mount가 불러옴
   lab.html, lab-data.js  실험실: 장애 해결 시나리오 20개 (목록 + #id로 풀이 화면)
   lab-rush.html          실험실: 선착순 직접 해 보기 (브라우저 안 시뮬레이션 + 실제 k6 측정값)
+examples/java/           직접 실행하는 예제(파일 하나 = 레슨 하나 이상, 마지막 줄 "통과"). 레슨 연결은 curriculum.js EXAMPLES
+examples/sql/            MySQL 예제(compose.yml + 01-schema.sql). 로컬 도커가 없으면 CI(examples job)에서만 검사
 content/lessons/         레슨 데이터: <id>.js (N 노드, S 단계, LEGEND/LEARN 등) + meta.json
 content/blueprints/      설계도 데이터: rush, board, chat, video, ticket
 tools/templates/         tpl_seq.html (순차 흐름 엔진), tpl_beat.html (동시 요청 엔진)
@@ -46,7 +50,7 @@ tools/tests/             Playwright 검사 (shots/ 폴더에 이미지, check_*.
 - 레슨 id `index`의 출력 파일은 `index-lesson.html` (meta의 `file`). 메인 `index.html`을 덮어쓰지 않게 주의.
 - 새 레슨을 추가하면 `site/curriculum.js`의 해당 섹션에 `href, steps, min, level`을 넣어야 사이드바에서 열린다.
   `href`가 없는 레슨은 "준비 중"으로 보인다(로드맵 역할). 열린 레슨은 준비 중 레슨보다 앞에 둔다.
-  (현재 커리큘럼의 레슨 83개는 모두 열려 있다. 새 주제를 로드맵으로 보이려면 `href` 없이 추가.)
+  (현재 커리큘럼의 레슨 90개는 모두 열려 있다. 새 주제를 로드맵으로 보이려면 `href` 없이 추가.)
 - 코스: start(0단계 처음 시작) → cs(1단계) → be(2단계) → sys(3단계) → algo.
 - 섹션은 `id`(intro, code, tools / hw, ds, os, net, db / java, web, data, auth, test / conc, perf, ops, incident, arch / algo)로 참조한다. 번호(`no`)는 CURR 순서대로 자동.
 - 목표별 경로 `AB.PATHS`(curious, major, job, junior)는 레슨 id 묶음. 선택은 localStorage `ab.path`, 레슨 마지막 단계의 "다음 레슨"(`AB.next`)이 경로를 따른다.
@@ -62,6 +66,7 @@ python3 tools/build_blueprints.py           # 설계도 5개 (특정만: ... cha
 python3 -m http.server 8765 -d site         # 로컬 확인 → http://localhost:8765
 python3 tools/tests/shoot_lessons.py http-flow.html   # pip install playwright && playwright install chromium
 python3 tools/tests/shoot_blueprints.py rush board
+python3 tools/tests/check_examples.py      # Java 예제 전부 (--sql: MySQL 예제까지, MYSQL_HOST/PORT/PWD)
 python3 tools/tests/check_lab.py           # 실험실 전체 (특정만: ... deadlock rush)
 python3 tools/tests/check_lessons.py       # 열린 레슨 전부: 단계 수·스크립트 오류·깨진 선·코드 넘침·잘림·선 각도·데이터 실수
                                            # (특정만: ... dns big-o, 그림 모음: --shots → shots/lessons/<id>.png)
@@ -102,6 +107,8 @@ const LEARN=[['배울 내용', 체크되는 단계 idx]];
 - `N.web` 노드는 템플릿이 요구하므로 숨기더라도 정의해 둔다.
 - `DR.fit`은 확대할 때 화면을 기본 그림 영역(x 0~800, y 0~480) 안으로 끌어당긴다. 노드가 몇 개 안 보이는 단계에서
   그 노드들이 이 영역 밖에 있으면 잘리니, 적게 보이는 노드는 이 영역 안에 둔다(`check_lessons.py`가 잡아 줌).
+- flow는 실제 처리 순서를 따른다. 서버가 데이터를 돌려주는 단계에서 DB가 보이면 서버 → DB → 서버 왕복을 먼저 넣는다
+  (캐시 적중·1차 캐시처럼 일부러 DB를 건너뛰는 단계만 예외). 저장소에 묻는 flow에는 대답 flow도 넣는다.
 - 레슨 데이터는 페이지에서 블록 `{ }` 안에 들어가므로 템플릿 변수와 이름이 겹치면 오류(예: `const T`). 보조 배열은 긴 이름으로.
 - beat 엔진은 동시 요청(정원/성공/거절/실패/정합성 칩), `row`/`rc` 상태 카드, `lock`, `bench` 차트를 쓴다.
 
@@ -123,3 +130,5 @@ const LEARN=[['배울 내용', 체크되는 단계 idx]];
    단계마다 용어당 처음 한 번, 관련 레슨 안에서는 표시 안 함. 1단계 맨 앞에 "컴퓨터 구조" 섹션(hw) 레슨 3개)
 9. ~~대상별 경로와 보강~~ (완료: 메인 목표별 경로 4개, 면접 질문 탭, 0단계 처음 시작 7개, Java와 Spring·SQL·JPA·테스트 9개,
    클라우드·로그·분산 추적·장애 대응 4개. 동시성·성능·배포를 3단계로 옮기고 자료구조를 1단계 앞쪽으로)
+10. ~~약점 보완~~ (완료: 레슨 끝 퀴즈 `quiz-data.js`, 실행 예제 `examples/`와 `check_examples.py`, 알고리즘 레슨 문제 풀이 코드,
+   새 레슨 7개: Java 컬렉션·제네릭·예외, Spring Security, Kubernetes 기초, 실시간 통신, HTTP/2·3)
