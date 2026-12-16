@@ -116,14 +116,33 @@
       }
       return c;
     },
-    // 연결선: 아이소메트릭 방향(±30°)으로 한 번 꺾고, 양 끝은 블록 외곽선에 붙여요. 도착 쪽에만 화살표
-    // obs: 피해야 할 다른 노드들. 곧은 선과 두 가지 꺾은 선 중 다른 블록을 덜 지나는 길을 골라요
-    route(A, B, rev, obs) {
-      if (rev) return DR.reverse(DR.route(B, A, false, obs));
-      const f = v => v.toFixed(1), GA = 5, GB = 4, R = 16, MIN = 44;
-      const seg = (p, q) => { const L = Math.hypot(q[0] - p[0], q[1] - p[1]); return { L, u: L ? [(q[0] - p[0]) / L, (q[1] - p[1]) / L] : [0, 0] }; };
-      const polys = (obs || []).filter(n => n && !(n.x === A.x && n.y === A.y) && !(n.x === B.x && n.y === B.y)).map(DR.outline);
-      const hits = pts => {
+    // 연결선은 아이소메트릭 격자의 세 축(오른쪽 아래 30°, 오른쪽 위 30°, 세로)만 따라가요. 가로선이나 비스듬한 곧은 선은 없어요.
+    // - 두 블록이 한 축 위에 (거의) 있으면 곧은 선, 아니면 두 축을 골라 한 번만 꺾어요(다른 블록을 덜 지나는 쪽).
+    // - 한 블록의 같은 면에서 나가거나 들어오는 선이 여럿이면 나란히 벌려서 겹치지 않게 하고,
+    //   꺾이는 방향 쪽 선을 그쪽에 둬서 서로 엇갈리지 않게 해요. 양방향 연결은 진행 방향 오른쪽에 한 줄씩.
+    // - 양 끝은 블록 외곽선(DR.outline)에 붙이고, 도착 쪽에만 화살표.
+    // paths(N, LINKS[, obs]) → LINKS 순서대로 path d 문자열
+    paths(N, LINKS, obs) {
+      const C = 0.8660254, S = 0.5, f = v => v.toFixed(1);
+      const DIRS = [[30, [C, S]], [90, [0, 1]], [150, [-C, S]], [210, [-C, -S]], [270, [0, -1]], [330, [C, -S]]];
+      const AX = [[C, S], [C, -S], [0, 1]];
+      const axisOf = e => Math.abs(e[0]) < 1e-6 ? 2 : (e[0] * e[1] > 0 ? 0 : 1);
+      const perpOf = ax => [-AX[ax][1], AX[ax][0]];
+      const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
+      const SNAP = 30, GAP = 11, PAIR = 9, GA = 5, GB = 4, R = 12, MINSEG = 10;
+      const all = obs || Object.values(N);
+      const ray = (poly, o, d) => {
+        let bt = Infinity;
+        for (let i = 0; i < poly.length; i++) {
+          const p = poly[i], q = poly[(i + 1) % poly.length], sx = q[0] - p[0], sy = q[1] - p[1], den = d[0] * sy - d[1] * sx;
+          if (Math.abs(den) < 1e-9) continue;
+          const t = ((p[0] - o[0]) * sy - (p[1] - o[1]) * sx) / den, u = ((p[0] - o[0]) * d[1] - (p[1] - o[1]) * d[0]) / den;
+          if (t > 1e-6 && u >= 0 && u <= 1 && t < bt) bt = t;
+        }
+        return bt < Infinity ? [o[0] + d[0] * bt, o[1] + d[1] * bt] : null;
+      };
+      const hitsOf = (pts, A, B) => {
+        const polys = all.filter(n => n && n !== A && n !== B && !(n.x === A.x && n.y === A.y) && !(n.x === B.x && n.y === B.y)).map(DR.outline);
         let h = 0;
         for (let i = 0; i < pts.length - 1; i++) {
           const L = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]), n = Math.max(2, Math.ceil(L / 8));
@@ -131,31 +150,102 @@
         }
         return h;
       };
-      const ends = P => {
-        const ha = DR.hit(A, P), hb = DR.hit(B, P); if (!ha || !hb) return null;
-        const s1 = seg(ha, P), s2 = seg(P, hb);
-        if (s1.L - GA < MIN || s2.L - GB < MIN) return null;
-        const st = [ha[0] + s1.u[0] * GA, ha[1] + s1.u[1] * GA], en = [hb[0] - s2.u[0] * GB, hb[1] - s2.u[1] * GB];
-        return { P, st, en, s1, s2, k: Math.min(s1.L, s2.L), h: hits([st, P, en]) };
+      // 꺾인 길에서 블록 밖으로 보이는 두 토막 중 짧은 쪽 길이 (꺾이는 점이 블록 안이면 0)
+      const vis = (A, B, K, e1, e2) => {
+        const pA = DR.outline(A), pB = DR.outline(B);
+        if (DR.inside(K, pA) || DR.inside(K, pB)) return 0;
+        const ha = ray(pA, K, [-e1[0], -e1[1]]), hb = ray(pB, K, e2);
+        return ha && hb ? Math.min(Math.hypot(K[0] - ha[0], K[1] - ha[1]), Math.hypot(K[0] - hb[0], K[1] - hb[1])) : 0;
       };
-      const dx = B.x - A.x, dy = B.y - A.y, a = (dx / 0.866 + dy / 0.5) / 2, b = (dx / 0.866 - dy / 0.5) / 2;
-      // 곧은 선
-      const ha = DR.hit(A, [B.x, B.y]) || [A.x, A.y], hb = DR.hit(B, [A.x, A.y]) || [B.x, B.y], s = seg(ha, hb);
-      const sst = [ha[0] + s.u[0] * GA, ha[1] + s.u[1] * GA], sen = [hb[0] - s.u[0] * GB, hb[1] - s.u[1] * GB];
-      const straight = `M${f(sst[0])},${f(sst[1])}L${f(sen[0])},${f(sen[1])}`, sh = hits([sst, sen]);
-      // 세로·가로에 가까운 연결은 ±30°로 꺾으면 옆으로 크게 돌아가서, 다른 블록을 지나지 않으면 곧은 선
-      const steep = Math.abs(dy) > Math.abs(dx) * 1.1, flat = Math.abs(dy) < Math.abs(dx) * 0.2;
-      const all = [[A.x + 0.866 * a, A.y + 0.5 * a], [A.x + 0.866 * b, A.y - 0.5 * b]].map(ends), opts = all.filter(Boolean);
-      const pref = opts.length === 2 && Math.abs(a) < Math.abs(b) ? 1 : 0;
-      // 곧은 선은 세로·가로에 가까울 때만 후보 (비스듬한 곧은 선은 ±30° 스타일과 안 맞아서)
-      if (!opts.length) return straight;
-      let o;
-      if (opts.length === 2 && opts[0].h !== opts[1].h) o = opts[0].h < opts[1].h ? opts[0] : opts[1];
-      else if (opts.length === 2) o = Math.min(opts[0].k, opts[1].k) > 60 ? opts[pref] : opts[0].k >= opts[1].k ? opts[0] : opts[1];
-      else o = opts[0];
-      if ((steep || flat) && sh <= o.h) return straight;
-      const r = Math.min(R, o.s1.L / 2, o.s2.L / 2), c1 = [o.P[0] - o.s1.u[0] * r, o.P[1] - o.s1.u[1] * r], c2 = [o.P[0] + o.s2.u[0] * r, o.P[1] + o.s2.u[1] * r];
-      return `M${f(o.st[0])},${f(o.st[1])}L${f(c1[0])},${f(c1[1])}Q${f(o.P[0])},${f(o.P[1])} ${f(c2[0])},${f(c2[1])}L${f(o.en[0])},${f(o.en[1])}`;
+      const MINVIS = 36;
+      // 1) 링크마다 어느 축으로 갈지
+      const plan1 = (a, b) => {
+        const A = N[a], B = N[b];
+        const d = [B.x - A.x, B.y - A.y];
+        let th = Math.atan2(d[1], d[0]) * 180 / Math.PI; if (th < 30) th += 360;
+        let i = DIRS.findIndex((x, k) => th >= x[0] && th < (k < 5 ? DIRS[k + 1][0] : 390));
+        if (i < 0) i = 5;
+        const e1 = DIRS[i][1], e2 = DIRS[(i + 1) % 6][1], den = e1[0] * e2[1] - e1[1] * e2[0];
+        const p = (d[0] * e2[1] - d[1] * e2[0]) / den, q = (e1[0] * d[1] - e1[1] * d[0]) / den;
+        const straight = [p >= q ? e1 : e2];
+        if (Math.min(p, q) < SNAP) return straight;
+        // 곧은 선이 블록을 못 맞히면 쓸 예비 꺾은 길 (조금 짧아도)
+        const alt = l => Object.assign(straight, { alt: l });
+        const c1 = [A.x + e1[0] * p, A.y + e1[1] * p], c2 = [A.x + e2[0] * q, A.y + e2[1] * q];
+        const v1 = vis(A, B, c1, e1, e2), v2 = vis(A, B, c2, e2, e1), ok1 = v1 >= MINVIS, ok2 = v2 >= MINVIS;
+        // 꺾이는 점이 블록 안에 들어가면(블록이 가까이 비스듬히 있을 때) 주된 축으로 곧게
+        if (!ok1 && !ok2) return Math.max(v1, v2) > 2 * R ? alt(v1 >= v2 ? [e1, e2] : [e2, e1]) : straight;
+        if (ok1 !== ok2) return ok1 ? [e1, e2] : [e2, e1];
+        const h1 = hitsOf([[A.x, A.y], c1, [B.x, B.y]], A, B), h2 = hitsOf([[A.x, A.y], c2, [B.x, B.y]], A, B);
+        // 다른 블록을 덜 지나는 쪽, 같으면 짧은 토막이 더 긴 쪽(꺾임이 블록에 바짝 붙지 않게)
+        return (h1 !== h2 ? h1 < h2 : v1 >= v2) ? [e1, e2] : [e2, e1];
+      };
+      const plans = LINKS.map(([a, b], li) => {
+        const A = N[a], B = N[b];
+        const pi = LINKS.findIndex(([x, y]) => x === b && y === a), pair = pi >= 0;
+        // 양방향 쌍은 먼저 나온 쪽의 길을 거꾸로 따라가서 두 줄이 나란히
+        const segs = pair && pi < li ? plan1(b, a).slice().reverse().map(e => [-e[0], -e[1]]) : plan1(a, b);
+        return { a, b, A, B, pair, segs, alt: segs.alt };
+      });
+      // 2) 블록의 같은 면을 쓰는 선끼리 모아서 벌리기
+      const groups = {};
+      plans.forEach((P, li) => {
+        const eA = P.segs[0], eB = P.segs[P.segs.length - 1];
+        const ends = [[P.a, P.A, eA, eA, P.B], [P.b, P.B, [-eB[0], -eB[1]], eB, P.A]];
+        P.off = [0, 0];
+        ends.forEach(([key, n, out, travel, other], side) => {
+          const ax = axisOf(out), k = key + '|' + ax + '|' + (dot(out, AX[ax]) > 0 ? 1 : 0), perp = perpOf(ax);
+          const right = [-travel[1], travel[0]];
+          (groups[k] = groups[k] || []).push({ li, side, key: dot([other.x - n.x, other.y - n.y], perp), tie: dot(right, perp), other: side ? P.a : P.b, perp });
+        });
+      });
+      for (const k in groups) {
+        const g = groups[k];
+        g.sort((x, y) => Math.abs(x.key - y.key) > 1 ? x.key - y.key : x.tie - y.tie);
+        // 같은 상대 블록과의 양방향 한 쌍만 있으면 조금 더 좁게
+        const gap = g.length === 2 && g[0].other === g[1].other ? PAIR : GAP;
+        g.forEach((m, i) => { plans[m.li].off[m.side] = (i - (g.length - 1) / 2) * gap; plans[m.li].n = plans[m.li].n || [0, 0]; plans[m.li].n[m.side] = g.length; });
+      }
+      // 3) 실제 좌표
+      const draw = (P, again) => {
+        const { A, B } = P, pA = DR.outline(A), pB = DR.outline(B);
+        const fallback = () => {
+          const ha = DR.hit(A, [B.x, B.y]) || [A.x, A.y], hb = DR.hit(B, [A.x, A.y]) || [B.x, B.y];
+          return `M${f(ha[0])},${f(ha[1])}L${f(hb[0])},${f(hb[1])}`;
+        };
+        if (P.segs.length === 1) {
+          const e = P.segs[0], ax = axisOf(e), perp = perpOf(ax);
+          // 두 끝 중 선이 더 많이 모인 쪽의 자리를 따라요. 화살표가 꽂히는 도착 블록의 중심을 지나게(양방향 쌍은 두 중심의 가운데)
+          const o = P.n[0] >= P.n[1] ? P.off[0] : P.off[1];
+          const base = P.pair || P.mid ? [(A.x + B.x) / 2, (A.y + B.y) / 2] : [B.x, B.y];
+          const m = [base[0] + perp[0] * o, base[1] + perp[1] * o];
+          // 선 위에서 두 블록 사이의 점부터 양쪽으로 쏴서 외곽선에 붙여요
+          const tA = dot([A.x - m[0], A.y - m[1]], e), tB = dot([B.x - m[0], B.y - m[1]], e), mid = [m[0] + e[0] * (tA + tB) / 2, m[1] + e[1] * (tA + tB) / 2];
+          const ha = ray(pA, mid, [-e[0], -e[1]]), hb = ray(pB, mid, e);
+          if (!ha || !hb || dot([hb[0] - ha[0], hb[1] - ha[1]], e) < MINSEG + GA + GB) return again ? again() : fallback();
+          return `M${f(ha[0] + e[0] * GA)},${f(ha[1] + e[1] * GA)}L${f(hb[0] - e[0] * GB)},${f(hb[1] - e[1] * GB)}`;
+        }
+        const [e1, e2] = P.segs, n1 = perpOf(axisOf(e1)), n2 = perpOf(axisOf(e2));
+        const s1 = [A.x + n1[0] * P.off[0], A.y + n1[1] * P.off[0]], s2 = [B.x + n2[0] * P.off[1], B.y + n2[1] * P.off[1]];
+        // 두 직선의 교점이 꺾이는 점
+        const den = e1[0] * e2[1] - e1[1] * e2[0], t = ((s2[0] - s1[0]) * e2[1] - (s2[1] - s1[1]) * e2[0]) / den;
+        const K = [s1[0] + e1[0] * t, s1[1] + e1[1] * t];
+        const ha = ray(pA, K, [-e1[0], -e1[1]]), hb = ray(pB, K, e2);
+        if (!ha || !hb) return again ? again() : fallback();
+        const st = [ha[0] + e1[0] * GA, ha[1] + e1[1] * GA], en = [hb[0] - e2[0] * GB, hb[1] - e2[1] * GB];
+        const L1 = dot([K[0] - st[0], K[1] - st[1]], e1), L2 = dot([en[0] - K[0], en[1] - K[1]], e2);
+        if (L1 < 2 * R || L2 < 2 * R) return again ? again() : fallback();
+        const r = Math.min(R, L1 / 2, L2 / 2), c1 = [K[0] - e1[0] * r, K[1] - e1[1] * r], c2 = [K[0] + e2[0] * r, K[1] + e2[1] * r];
+        return `M${f(st[0])},${f(st[1])}L${f(c1[0])},${f(c1[1])}Q${f(K[0])},${f(K[1])} ${f(c2[0])},${f(c2[1])}L${f(en[0])},${f(en[1])}`;
+      };
+      // 안 되면 차례로: 벌리지 않고 → (곧은 선이면) 두 중심의 가운데로 → 예비 꺾은 길 → 비스듬한 곧은 선
+      const tries = P => [Object.assign({}, P, { off: [0, 0] })].concat(P.segs.length === 1 ? [Object.assign({}, P, { off: [0, 0], mid: true })] : [], P.alt ? [Object.assign({}, P, { off: [0, 0], segs: P.alt })] : []);
+      return plans.map(P => { const T = tries(P); const go = i => draw(i < 0 ? P : T[i], i + 1 < T.length ? () => go(i + 1) : null); return go(-1); });
+    },
+    // 하나만 그릴 때 (예전 호출용). rev면 B→A로 그린 선을 뒤집어요
+    route(A, B, rev, obs) {
+      const d = DR.paths({ a: A, b: B }, [['a', 'b']], obs || [A, B])[0];
+      return rev ? DR.reverse(d) : d;
     },
     // route가 만든 path(M L Q L 또는 M L)를 반대 방향으로
     reverse(d) {
@@ -169,24 +259,16 @@
         const m = E('marker', { id: 'ab-arr', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto' }, defs);
         E('path', { d: 'M1,1L9,5L1,9', fill: 'none', stroke: INK, 'stroke-width': 1.9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, m);
       }
-      const out = {};
-      const has = new Set(LINKS.map(([a, b]) => a + '>' + b)), seen = new Set(), obs = Object.values(N);
-      for (const [a, b] of LINKS) {
-        let A = N[a], B = N[b], rev = false;
+      const out = {}, D = DR.paths(N, LINKS);
+      LINKS.forEach(([a, b], i) => {
+        const A = N[a], B = N[b];
         const g = E('g', { opacity: 0 }); g.style.transition = 'opacity .4s';
-        // 양방향 연결은 같은 길을 나란히 두 줄로 (먼저 나온 방향 기준으로 계산하고 뒤집기)
-        if (has.has(b + '>' + a)) {
-          const first = !seen.has(b + '>' + a), F = first ? [A, B] : [B, A], L = Math.hypot(F[1].x - F[0].x, F[1].y - F[0].y) || 1;
-          const o = first ? 4.5 : -4.5, ox = -(F[1].y - F[0].y) / L * o, oy = (F[1].x - F[0].x) / L * o, sh = n => Object.assign({}, n, { x: n.x + ox, y: n.y + oy });
-          A = sh(A); B = sh(B); rev = !first;  // rev면 route가 b→a 방향으로 계산한 뒤 뒤집어요
-        }
-        seen.add(a + '>' + b);
         const bad = A.k === 'eve' || B.k === 'eve';
         const p = E('path', bad
-          ? { d: DR.route(A, B, rev, obs), fill: 'none', stroke: 'var(--red)', 'stroke-width': 1.7, 'stroke-dasharray': '6 5', 'stroke-linejoin': 'round' }
-          : { d: DR.route(A, B, rev, obs), fill: 'none', stroke: INK, 'stroke-width': 2.1, 'stroke-linejoin': 'round', 'marker-end': 'url(#ab-arr)' }, g);
+          ? { d: D[i], fill: 'none', stroke: 'var(--red)', 'stroke-width': 1.7, 'stroke-dasharray': '6 5', 'stroke-linejoin': 'round' }
+          : { d: D[i], fill: 'none', stroke: INK, 'stroke-width': 2.1, 'stroke-linejoin': 'round', 'marker-end': 'url(#ab-arr)' }, g);
         g.path = p; g.len = p.getTotalLength(); out[a + b] = g;
-      }
+      });
       return out;
     },
     // 연결선 위의 위치 (a→b 또는 b→a 역방향). 연결선이 없으면 null

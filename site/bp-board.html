@@ -204,7 +204,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function info(k,s){const st=STAGES[s];return Object.assign({},C[k],(st.desc||{})[k]||{})}
 function nodeOf(k,s){const st=STAGES[s];return Object.assign({},N[k],{label:(st.labels||{})[k]||N[k].label,icon:(st.icons||{})[k]||N[k].icon,count:(st.count||{})[k]||0})}
 
-// 연결선은 레슨과 같은 DR.route: ±30°로 한 번 꺾고 양 끝을 블록 외곽선에 붙여요
+// 연결선은 레슨과 같은 DR.paths: 아이소메트릭 축만 따라 한 번 꺾고, 같은 면의 선은 나란히 벌리고, 양 끝은 블록 외곽선에
 const route=(A,B,obs)=>DR.route(A,B,false,obs);
 if(!document.getElementById('bp-arr')){const d=E('defs',{}),m=E('marker',{id:'bp-arr',viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:7,markerHeight:7,orient:'auto'},d);E('path',{d:'M1,1L9,5L1,9',fill:'none',stroke:'var(--ink)','stroke-width':1.9,'stroke-linecap':'round','stroke-linejoin':'round'},m);d.id='bp-arr-defs'}
 
@@ -212,8 +212,9 @@ function draw(){
   const st=STAGES[cur];
   linkL.textContent='';nodeL.textContent='';
   const NN={};st.nodes.forEach(k=>NN[k]=nodeOf(k,cur));
-  links=st.links.map(([a,b,kind])=>{
-    const p=E('path',{d:route(NN[a],NN[b],Object.values(NN)),fill:'none',stroke:'var(--ink)','stroke-width':1.7,'stroke-linejoin':'round','marker-end':'url(#bp-arr)'},linkL);
+  const D=DR.paths(NN,st.links.map(([a,b])=>[a,b]));
+  links=st.links.map(([a,b,kind],i)=>{
+    const p=E('path',{d:D[i],fill:'none',stroke:'var(--ink)','stroke-width':1.7,'stroke-linejoin':'round','marker-end':'url(#bp-arr)'},linkL);
     return{p,L:p.getTotalLength(),kind};
   });
   const prevNodes=prev>=0?STAGES[prev].nodes:st.nodes;
