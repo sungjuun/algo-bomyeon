@@ -9,6 +9,10 @@
     { id: 'algo', step: '따로', name: '알고리즘', desc: '코딩 테스트에 필요한 복잡도, 정렬, 탐색, 그래프.' }
   ];
   const CURR = [
+    { id: 'hw', course: 'cs', name: '컴퓨터 구조', color: '#8c7fa6', desc: '코드가 0과 1이 되어 CPU와 메모리 위에서 실행되기까지.', lessons: [
+      { id: 'cpu-memory', name: '코드가 실행되기까지: CPU와 메모리', href: 'cpu-memory.html', steps: 8, min: 12, level: '입문' },
+      { id: 'binary', name: '0과 1로 표현하기: 2진수와 데이터', href: 'binary.html', steps: 8, min: 12, level: '입문' },
+      { id: 'memory-hierarchy', name: '메모리 계층과 캐시', href: 'memory-hierarchy.html', steps: 8, min: 12, level: '입문~중급' } ] },
     { id: 'net', course: 'cs', name: '네트워크', color: '#6f9c91', desc: '요청 하나가 브라우저를 떠나 화면이 되어 돌아오기까지.', lessons: [
       { id: 'http-flow', name: '요청의 흐름 (HTTP)', href: 'http-flow.html', steps: 8, min: 12, level: '입문' },
       { id: 'browser-render', name: '브라우저가 화면을 그리기까지', href: 'browser-render.html', steps: 8, min: 12, level: '입문' },
@@ -195,6 +199,10 @@
     if (ctx.page === 'blueprints' || ctx.page === 'cheatsheet' || ctx.page === 'lab') {
       const q = document.getElementById('q');
       if (q) q.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const v = q.value.trim().toLowerCase(); const l = v && AB.all().find(l => l.href && (l.name + ' ' + l.sec.name).toLowerCase().includes(v)); if (l) location.href = l.href; });
+    }
+    // 레슨·실험실 본문의 용어 풀이 (site/glossary.js)
+    if ((ctx.page === 'lesson' || ctx.page === 'lab') && !document.getElementById('ab-gloss')) {
+      const g = document.createElement('script'); g.id = 'ab-gloss'; g.src = 'glossary.js'; document.body.appendChild(g);
     }
     document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); const q = document.getElementById('q'); if (q) q.focus(); } });
   };

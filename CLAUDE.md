@@ -17,12 +17,13 @@ site/                    배포되는 정적 사이트 (이 폴더만 올리면 
   index.html             메인 (질문 카드, 이어서 보기, 섹션 카드)
   curriculum.js          window.AB: 코스(COURSES)·섹션(CURR)·레슨 데이터, 진행률, 헤더·사이드바 마운트, 레슨 경로 표시(crumb) 자동 갱신
   draw.js                window.DR: 아이소메트릭 블록·연결선·자동 확대 그리기
-  <lesson>.html          레슨 60개 (대부분 생성됨 — 직접 고치지 말 것, 아래 참고)
+  <lesson>.html          레슨 63개 (대부분 생성됨 — 직접 고치지 말 것, 아래 참고)
   jwt.html, session-cookie.html, oauth.html   손으로 만든 레슨 (생성기 대상 아님)
   blueprints.html        설계도 목록
   bp-shop.html           설계도 원본(쇼핑몰) — 다른 설계도의 템플릿 역할
   bp-*.html              생성된 설계도 5개
   cheatsheet.html        섹션별 치트시트
+  glossary.js            용어 풀이: GLOSS 데이터 + 레슨·실험실 본문(#sBody, #sIns, #pWhen)에 밑줄과 풀이 상자. AB.mount가 불러옴
   lab.html, lab-data.js  실험실: 장애 해결 시나리오 14개 (목록 + #id로 풀이 화면)
   lab-rush.html          실험실: 선착순 직접 해 보기 (브라우저 안 시뮬레이션 + 실제 k6 측정값)
 content/lessons/         레슨 데이터: <id>.js (N 노드, S 단계, LEGEND/LEARN 등) + meta.json
@@ -42,8 +43,8 @@ tools/tests/             Playwright 검사 (shots/ 폴더에 이미지, check_*.
 - 레슨 id `index`의 출력 파일은 `index-lesson.html` (meta의 `file`). 메인 `index.html`을 덮어쓰지 않게 주의.
 - 새 레슨을 추가하면 `site/curriculum.js`의 해당 섹션에 `href, steps, min, level`을 넣어야 사이드바에서 열린다.
   `href`가 없는 레슨은 "준비 중"으로 보인다(로드맵 역할). 열린 레슨은 준비 중 레슨보다 앞에 둔다.
-  (현재 커리큘럼의 레슨 60개는 모두 열려 있다. 새 주제를 로드맵으로 보이려면 `href` 없이 추가.)
-- 섹션은 `id`(net, os, db, ds, web, auth, conc, data, perf, ops, arch, algo)로 참조한다. 번호(`no`)는 순서대로 자동.
+  (현재 커리큘럼의 레슨 63개는 모두 열려 있다. 새 주제를 로드맵으로 보이려면 `href` 없이 추가.)
+- 섹션은 `id`(hw, net, os, db, ds, web, auth, conc, data, perf, ops, arch, algo)로 참조한다. 번호(`no`)는 순서대로 자동.
   치트시트 `SH`와 실험실 `lab-data.js`의 `sec`도 섹션 id를 쓴다. 치트시트는 `SH`에 데이터가 있는 섹션만 보여 준다.
 - 레슨 상단 경로(crumb)는 `AB.mount`가 커리큘럼 기준으로 덮어쓴다. meta.json의 `crumb`은 스크립트 실행 전 기본값일 뿐.
 - 빌드 후 메인이 멀쩡한지: `grep -c "궁금했던" site/index.html` → 1
@@ -108,3 +109,5 @@ const LEARN=[['배울 내용', 체크되는 단계 idx]];
 6. ~~레슨 자동 검사~~ (완료: `tools/tests/check_lessons.py`. 레슨을 고치면 빌드 후 꼭 돌릴 것. "연결선 없는 flow" 경고는 곡선으로 날아가는 의도된 이동인지 확인)
 7. ~~알고리즘 레슨 10개 추가~~ (완료: 재귀, 투 포인터, 누적 합, 다익스트라, 유니온 파인드·위상 정렬, 그리디, 백트래킹, DP 기초·응용, LRU 캐시.
    주제 목록만 byte-sized-algorithms에서 참고, 내용·예시는 독자적)
+8. ~~용어 풀이와 컴퓨터 구조~~ (완료: `site/glossary.js`에 `[용어, 설명, 관련 레슨 id, 제외 레슨]`만 넣으면 레슨·실험실 본문에 표시.
+   단계마다 용어당 처음 한 번, 관련 레슨 안에서는 표시 안 함. 1단계 맨 앞에 "컴퓨터 구조" 섹션(hw) 레슨 3개)

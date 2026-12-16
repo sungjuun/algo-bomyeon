@@ -1,0 +1,224 @@
+/* 알고 보면 · 용어 풀이
+   레슨·실험실 본문에 나오는 용어에 점선 밑줄을 긋고, 마우스를 올리거나 누르면 한 줄 설명을 보여 줘요.
+   형식: [용어, 설명, 관련 레슨 id 또는 null, 표시하지 않을 레슨 id 목록(선택)]
+   - 한 단계 안에서는 용어마다 처음 한 번만 표시해요. 긴 용어가 먼저 맞춰져요(예: "메시지 큐"가 "큐"보다 먼저).
+   - 관련 레슨이 지금 보는 레슨이면 표시하지 않아요(그 레슨이 바로 그 설명이니까요).
+   - 영어 용어는 앞뒤가 영문자가 아닐 때만 맞춰요(예: "API"는 "APIs" 안에서 맞추지 않음). */
+window.GLOSS = [
+  // 컴퓨터 구조
+  ['CPU', '프로그램의 명령어를 하나씩 가져와 계산하고 실행하는 컴퓨터의 두뇌예요.', 'cpu-memory'],
+  ['RAM', '실행 중인 프로그램과 데이터를 올려 두는 빠른 작업 공간이에요. 전원이 꺼지면 내용이 사라져요.', 'cpu-memory'],
+  ['SSD', '전원이 꺼져도 데이터가 남는 저장장치예요. RAM보다 훨씬 느리지만 크고 싸요.', 'cpu-memory'],
+  ['기계어', 'CPU가 직접 알아듣는 0과 1로 된 명령어예요. CPU 종류마다 달라요.', 'cpu-memory'],
+  ['컴파일', '사람이 쓴 코드를 컴퓨터가 실행할 수 있는 형태로 바꾸는 일이에요.', 'cpu-memory'],
+  ['바이트코드', '자바 컴파일러가 만드는 중간 형태의 코드예요. JVM이 이걸 읽어 실행해요.', 'cpu-memory'],
+  ['JVM', '자바 바이트코드를 실행해 주는 가상 머신이에요. 덕분에 같은 코드가 여러 운영체제에서 돌아요.', 'cpu-memory'],
+  ['코어', 'CPU 안에서 독립적으로 명령어를 실행하는 단위예요. 8코어면 동시에 8가지 일을 할 수 있어요.', 'cpu-memory'],
+  ['클럭', 'CPU가 일하는 박자예요. 3GHz는 1초에 30억 번 박자를 맞춘다는 뜻이에요.', 'cpu-memory'],
+  ['비트', '0 또는 1 하나를 담는 가장 작은 데이터 단위예요.', 'binary', ['bfs-dfs']],
+  ['바이트', '비트 8개를 묶은 단위예요. 256가지 값을 표현할 수 있어요.', 'binary'],
+  ['2진수', '0과 1 두 숫자만으로 수를 나타내는 방법이에요. 13은 1101이에요.', 'binary'],
+  ['16진수', '0~9와 A~F로 수를 나타내는 방법이에요. 2진수 4자리를 한 글자로 줄여 써요(1101 → D).', 'binary'],
+  ['오버플로', '정해진 크기에 담을 수 있는 범위를 넘어서 값이 엉뚱하게 바뀌는 현상이에요.', 'binary'],
+  ['부동소수점', '실수를 2진수로 근사해서 저장하는 방식이에요. 0.1처럼 정확히 담지 못하는 수가 있어요.', 'binary'],
+  ['UTF-8', '문자를 바이트로 바꾸는 가장 흔한 규칙이에요. 영어는 1바이트, 한글은 3바이트를 써요.', 'binary'],
+  ['레지스터', 'CPU 안에 있는 가장 빠르고 가장 작은 저장 공간이에요.', 'memory-hierarchy'],
+  ['캐시 라인', 'CPU가 메모리에서 데이터를 가져올 때 한 번에 가져오는 묶음이에요. 보통 64바이트예요.', 'memory-hierarchy'],
+  ['지역성', '방금 쓴 데이터나 그 옆 데이터를 곧 다시 쓰는 경향이에요. 캐시가 효과를 내는 이유예요.', 'memory-hierarchy'],
+
+  // 네트워크
+  ['HTTPS', 'HTTP에 TLS 암호화를 더한 것이에요. 주고받는 내용을 다른 사람이 엿보거나 바꾸지 못해요.', 'https-tls'],
+  ['HTTP', '브라우저와 서버가 요청과 응답을 주고받는 약속(프로토콜)이에요.', 'http-flow'],
+  ['TCP', '데이터가 빠짐없이 순서대로 도착하도록 보장하는 연결 방식이에요.', 'tcp-udp'],
+  ['UDP', '연결 과정 없이 바로 보내는 방식이에요. 빠르지만 일부가 빠질 수 있어요.', 'tcp-udp'],
+  ['DNS', '도메인 이름(example.com)을 IP 주소로 바꿔 주는 인터넷의 전화번호부예요.', 'dns'],
+  ['IP 주소', '인터넷에서 컴퓨터를 찾아가는 주소예요. 예: 203.0.113.10', 'dns'],
+  ['TLS', '통신을 암호화하고, 접속한 서버가 진짜인지 인증서로 확인하는 보안 계층이에요.', 'https-tls'],
+  ['인증서', '"이 서버가 정말 이 도메인의 주인"임을 믿을 만한 기관이 보증해 주는 전자 문서예요.', 'https-tls'],
+  ['핸드셰이크', '본격적으로 데이터를 주고받기 전에 서로 준비됐는지 확인하는 인사 과정이에요.', 'tcp-udp'],
+  ['패킷', '네트워크로 보내기 위해 데이터를 잘게 나눈 조각이에요.', 'tcp-udp'],
+  ['로드 밸런서', '들어오는 요청을 여러 서버에 나눠 주는 장치나 프로그램이에요.', 'scale-out'],
+
+  // 운영체제
+  ['프로세스', '실행 중인 프로그램이에요. 운영체제에게 자기만의 메모리 공간을 받아요.', 'process-thread'],
+  ['스레드 풀', '스레드를 미리 만들어 두고 일이 생기면 빌려 쓰고 돌려받는 방식이에요.', 'process-thread'],
+  ['스레드', '한 프로세스 안에서 동시에 돌아가는 실행 흐름이에요. 같은 메모리를 함께 써요.', 'process-thread'],
+  ['컨텍스트 스위칭', 'CPU가 하던 일을 잠시 저장하고 다른 스레드나 프로세스로 바꿔 실행하는 일이에요.', 'scheduling'],
+  ['경쟁 상태', '여러 스레드가 같은 데이터를 동시에 바꿔서 결과가 실행 순서에 따라 달라지는 문제예요.', 'sync'],
+  ['임계 구역', '한 번에 하나의 스레드만 들어가야 안전한 코드 영역이에요.', 'sync'],
+  ['뮤텍스', '한 번에 하나만 들어갈 수 있게 잠그는 자물쇠예요.', 'sync'],
+  ['세마포어', '동시에 들어갈 수 있는 수를 N개로 제한하는 허가증 묶음이에요.', 'sync'],
+  ['데드락', '서로 상대가 가진 자원을 기다리느라 둘 다 영원히 멈춘 상태예요.', 'sync'],
+  ['가상 메모리', '프로세스마다 자기만의 큰 메모리가 있는 것처럼 보여 주는 운영체제의 기법이에요.', 'memory'],
+  ['GC', '가비지 컬렉션. 더 이상 쓰지 않는 객체의 메모리를 자동으로 치워 주는 기능이에요.', 'memory'],
+  ['StackOverflowError', '메서드 호출이 너무 깊게 쌓여 스택 메모리가 넘쳤을 때 나는 자바 오류예요.', 'recursion'],
+
+  // 데이터베이스
+  ['인덱스', 'DB에서 원하는 행을 처음부터 다 훑지 않고 빠르게 찾도록 정렬해 둔 목록이에요.', 'index', ['array-list', 'binary-search', 'two-pointer', 'prefix-sum', 'sorting', 'dp-basics', 'dp-apply']],
+  ['트랜잭션', '여러 작업을 "모두 성공하거나 모두 취소"되는 하나의 묶음으로 처리하는 단위예요.', 'isolation'],
+  ['격리 수준', '동시에 실행되는 트랜잭션끼리 서로의 변경을 얼마나 볼 수 있는지 정한 단계예요.', 'isolation'],
+  ['커밋', '트랜잭션의 변경을 확정해서 DB에 영구히 반영하는 일이에요.', 'isolation', ['cicd', 'zero-downtime', 'docker']],
+  ['정규화', '같은 정보가 여러 곳에 중복되지 않도록 테이블을 나누는 설계 방법이에요.', 'normalize'],
+  ['외래 키', '다른 테이블의 행을 가리키는 열이에요. 없는 대상을 가리키지 못하게 DB가 막아 줘요.', 'normalize'],
+  ['실행 계획', 'DB가 쿼리를 어떤 순서와 방법(인덱스 사용 여부 등)으로 실행할지 세운 계획이에요.', 'join-plan'],
+  ['풀 스캔', '인덱스를 쓰지 못하고 테이블의 모든 행을 처음부터 끝까지 읽는 것이에요.', 'index'],
+  ['MVCC', '데이터를 바꿀 때 옛 버전을 남겨 두어, 읽는 쪽은 기다리지 않고 일관된 스냅샷을 보게 하는 방식이에요.', 'atomic-mvcc'],
+  ['커넥션 풀', 'DB 연결을 미리 여러 개 만들어 두고 빌려 쓰고 돌려주는 방식이에요.', 'conn-pool'],
+  ['N+1', '목록을 1번 조회한 뒤 항목마다 쿼리를 1번씩 더 날려 쿼리가 N+1번 나가는 문제예요.', 'n-plus-one'],
+  ['JPA', '자바 객체와 DB 테이블을 연결해 주는 표준 기술이에요. SQL을 직접 쓰지 않아도 저장·조회할 수 있어요.', 'n-plus-one'],
+  ['낙관적 락', '충돌이 드물다고 보고 잠그지 않은 채 진행하다가, 저장할 때 버전으로 충돌을 확인하는 방식이에요.', 'locks'],
+  ['비관적 락', '충돌이 날 거라고 보고 먼저 행을 잠근 뒤 작업하는 방식이에요.', 'locks'],
+  ['복제본', '주 DB의 변경을 따라 하는 사본 DB예요. 주로 읽기 요청을 나눠 받아요.', 'replication'],
+  ['샤딩', '데이터를 기준(예: 회원 id)에 따라 나눠 여러 DB에 담는 방법이에요.', 'replication'],
+  ['Lost Update', '두 요청이 같은 값을 읽고 각자 저장해서 한쪽의 변경이 사라지는 문제예요.', 'seonchaksun'],
+
+  // 웹과 보안
+  ['REST', '자원을 URL로 나타내고 GET·POST 같은 HTTP 메서드로 다루는 API 설계 방식이에요.', 'rest-status'],
+  ['상태 코드', '요청 결과를 알려 주는 세 자리 숫자예요. 2xx 성공, 4xx 요청 문제, 5xx 서버 문제.', 'rest-status'],
+  ['멱등', '같은 요청을 여러 번 보내도 서버의 결과 상태가 한 번 보낸 것과 같은 성질이에요.', 'rest-status'],
+  ['JSON', '{"name": "성준"}처럼 키와 값으로 데이터를 표현하는 글자 형식이에요. API에서 가장 많이 써요.', 'controller'],
+  ['DTO', '계층이나 서버 사이에 데이터를 실어 나르기 위한 단순한 객체예요.', 'validation'],
+  ['쿠키', '서버가 브라우저에 맡겨 두는 작은 데이터예요. 브라우저는 요청마다 자동으로 다시 보내요.', 'session-cookie'],
+  ['세션', '서버가 로그인한 사용자의 상태를 기억해 두는 저장 공간이에요.', 'session-cookie'],
+  ['JWT', '사용자 정보와 서명을 담은 토큰이에요. 서버는 저장해 두지 않고 서명을 검증해서 믿어요.', 'jwt'],
+  ['OAuth', '비밀번호를 넘기지 않고 다른 서비스(카카오, 구글)에 로그인이나 권한을 위임받는 방식이에요.', 'oauth'],
+  ['CORS', '다른 출처(도메인·포트)의 API를 브라우저에서 불러도 되는지 서버가 허락해 주는 규칙이에요.', 'cors'],
+  ['XSS', '공격자가 넣은 스크립트가 다른 사용자의 브라우저에서 실행되는 공격이에요.', 'xss-csrf'],
+  ['CSRF', '사용자가 로그인한 상태를 이용해, 다른 사이트가 몰래 요청을 보내게 하는 공격이에요.', 'xss-csrf'],
+  ['SQL 인젝션', '입력값이 SQL 문법으로 해석되어 쿼리가 조작되는 공격이에요.', 'sql-injection'],
+  ['솔트', '비밀번호마다 다른 무작위 값을 섞어 같은 비밀번호도 다른 해시가 되게 하는 값이에요.', 'password-hash'],
+  ['bcrypt', '비밀번호 저장용으로 일부러 느리게 만든 해시 함수예요.', 'password-hash'],
+
+  // 성능과 운영
+  ['Redis', '데이터를 메모리에 두는 아주 빠른 저장소예요. 캐시, 세션, 카운터로 많이 써요.', 'redis'],
+  ['캐시', '자주 쓰는 결과를 빠른 곳에 잠시 저장해 두고 다시 쓰는 것이에요.', 'cache-aside'],
+  ['TTL', '데이터를 보관하는 유효 시간이에요. 시간이 지나면 저절로 지워지거나 다시 받아와요.', 'cache-aside'],
+  ['처리량', '일정 시간 동안 처리한 요청 수예요. 보통 초당 요청 수(RPS·TPS)로 나타내요.', 'k6'],
+  ['p99', '요청 100개를 빠른 순으로 세웠을 때 99번째의 응답 시간이에요. 느린 1%를 볼 때 써요.', 'k6'],
+  ['부하 테스트', '실제처럼 많은 요청을 보내서 서버가 얼마나 버티는지 측정하는 테스트예요.', 'k6'],
+  ['Docker', '프로그램과 실행 환경을 이미지로 묶어 어디서나 똑같이 실행하게 해 주는 도구예요.', 'docker'],
+  ['컨테이너', '이미지로 실행된, 다른 프로그램과 격리된 프로세스예요.', 'docker'],
+  ['CI/CD', '코드를 올릴 때마다 빌드·테스트(CI)와 배포(CD)를 자동으로 하는 방식이에요.', 'cicd'],
+  ['무중단 배포', '사용자가 끊김을 느끼지 않게 새 버전으로 바꾸는 배포 방식이에요.', 'zero-downtime'],
+  ['헬스 체크', '서버가 요청을 받을 준비가 됐는지 주기적으로 확인하는 일이에요.', 'zero-downtime'],
+
+  // 시스템 설계
+  ['수평 확장', '더 큰 서버로 바꾸는 대신 같은 서버를 여러 대로 늘리는 방법이에요.', 'scale-out'],
+  ['무상태', '서버가 요청 사이에 아무것도 기억하지 않는 성질이에요. 그래서 어느 서버가 받아도 같아요.', 'scale-out'],
+  ['메시지 큐', '보낼 일을 메시지로 쌓아 두면 다른 쪽에서 꺼내 처리하는 중간 저장소예요. Kafka, RabbitMQ.', 'mq'],
+  ['비동기', '결과를 기다리지 않고 다음 일을 먼저 하는 방식이에요. 결과는 나중에 따로 처리해요.', 'mq'],
+  ['DLQ', '계속 처리에 실패한 메시지를 따로 모아 두는 큐예요.', 'mq'],
+  ['서킷 브레이커', '외부 호출이 계속 실패하면 잠시 호출을 끊고 바로 실패를 돌려주는 장치예요.', 'resilience'],
+  ['타임아웃', '응답을 기다리는 최대 시간이에요. 넘으면 포기하고 실패로 처리해요.', 'resilience'],
+
+  // 자료구조와 알고리즘
+  ['시간 복잡도', '입력이 커질 때 연산 횟수가 얼마나 늘어나는지를 나타낸 것이에요. 보통 Big-O로 써요.', 'big-o'],
+  ['Big-O', '입력 n이 커질 때 일이 늘어나는 모양을 O(n), O(n²)처럼 나타내는 표기예요.', 'big-o'],
+  ['해시 테이블', '키를 해시 함수로 칸 번호로 바꿔 값을 평균 O(1)에 찾는 자료구조예요. 자바의 HashMap.', 'hash-table'],
+  ['해시 함수', '입력을 정해진 크기의 숫자(해시값)로 바꾸는 함수예요. 같은 입력은 늘 같은 값이 나와요.', 'hash-table'],
+  ['우선순위 큐', '넣은 순서와 상관없이 우선순위가 가장 높은(작은) 것부터 꺼내는 자료구조예요.', 'tree-heap'],
+  ['이분 탐색', '정렬된 데이터에서 가운데와 비교해 절반씩 버리며 찾는 방법이에요. O(log n).', 'binary-search'],
+  ['재귀', '함수가 자기 자신을 다시 부르는 것이에요. 기저 조건에서 멈춰야 해요.', 'recursion'],
+  ['BFS', '너비 우선 탐색. 시작점에서 가까운 것부터 차례로 넓게 탐색해요.', 'bfs-dfs'],
+  ['DFS', '깊이 우선 탐색. 한 길로 끝까지 들어갔다가 되돌아오며 탐색해요.', 'bfs-dfs'],
+  ['동적 계획법', '작은 문제의 답을 저장해 두고 재사용하며 큰 문제를 푸는 방법이에요.', 'dp-basics'],
+  ['메모이제이션', '한 번 계산한 결과를 저장해 두었다가 같은 입력이 오면 꺼내 쓰는 기법이에요.', 'dp-basics'],
+  ['점화식', '큰 문제의 답을 더 작은 문제의 답으로 표현한 식이에요. 예: f(n) = f(n-1) + f(n-2)', 'dp-basics'],
+  ['그리디', '매 순간 지금 가장 좋아 보이는 선택을 하는 방법이에요. 늘 정답은 아니에요.', 'greedy'],
+  ['백트래킹', '선택을 하나씩 해 보다가 답이 될 수 없으면 되돌아가 다른 선택을 하는 탐색 방법이에요.', 'backtracking']
+];
+
+/* 표시: 레슨(#sBody, #sIns)과 실험실(#sBody, #pWhen) 본문이 바뀔 때마다 용어를 찾아 밑줄을 긋는다.
+   curriculum.js의 AB.mount가 레슨·실험실 페이지에서 이 파일을 불러온다. */
+(function () {
+  if (window.GL) return;
+  const G = window.GLOSS || [];
+  const TARGETS = '#sBody, #sIns, #pWhen';
+  const SKIP = 'pre, code, a, button, kbd, svg, .gl, .gl-tip, h1, h2, h3';
+  const ascii = t => /^[\x00-\x7f]+$/.test(t);
+  const esc = t => t.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&');
+
+  // 지금 보는 레슨 id (파일 이름 → 커리큘럼)
+  const file = decodeURIComponent(location.pathname.split('/').pop() || '');
+  const here = (window.AB && AB.all ? AB.all().find(l => l.href === file) : null);
+  const hereId = here ? here.id : null;
+  const items = G.map((g, i) => ({ i, term: g[0], desc: g[1], rel: g[2], skip: g[3] || [] }))
+    .filter(g => !(hereId && (g.rel === hereId || g.skip.includes(hereId))))
+    .sort((a, b) => b.term.length - a.term.length);
+  if (!items.length) return;
+  const byTerm = {};
+  const pat = items.map(g => {
+    byTerm[g.term.toLowerCase()] = g;
+    const e = esc(g.term);
+    // 영어 용어는 영문자·숫자에 붙어 있으면 제외, 두 글자 한글 용어는 앞에 한글이 붙어 있으면 제외(예: 멀티코어의 '코어'는 그대로)
+    if (ascii(g.term)) return `(?<![A-Za-z0-9])${e}(?![A-Za-z0-9])`;
+    if (g.term.length <= 2) return `(?<![가-힣])${e}`;
+    return e;
+  }).join('|');
+  const RE = new RegExp(pat, 'gi');
+
+  function apply(root) {
+    const seen = new Set();
+    root.querySelectorAll('.gl').forEach(e => seen.add(e.dataset.g));
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: n => (!n.nodeValue.trim() || (n.parentElement && n.parentElement.closest(SKIP))) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
+    });
+    const nodes = []; let n; while ((n = w.nextNode())) nodes.push(n);
+    nodes.forEach(node => {
+      const s = node.nodeValue; let last = 0, frag = null; RE.lastIndex = 0; let m;
+      while ((m = RE.exec(s))) {
+        const g = byTerm[m[0].toLowerCase()]; if (!g || seen.has(String(g.i))) continue;
+        seen.add(String(g.i)); frag = frag || document.createDocumentFragment();
+        frag.appendChild(document.createTextNode(s.slice(last, m.index)));
+        const sp = document.createElement('span');
+        sp.className = 'gl'; sp.tabIndex = 0; sp.dataset.g = g.i; sp.textContent = m[0];
+        sp.setAttribute('role', 'button'); sp.setAttribute('aria-label', `${m[0]}: 용어 풀이`);
+        frag.appendChild(sp); last = m.index + m[0].length;
+      }
+      if (frag) { frag.appendChild(document.createTextNode(s.slice(last))); node.parentNode.replaceChild(frag, node); }
+    });
+  }
+
+  // 풀이 상자
+  const tip = document.createElement('div');
+  tip.className = 'gl-tip'; tip.setAttribute('role', 'tooltip'); tip.hidden = true;
+  document.body.appendChild(tip);
+  let owner = null, hideT = 0;
+  function show(el) {
+    clearTimeout(hideT); if (owner === el && !tip.hidden) return;
+    const g = G[+el.dataset.g]; if (!g) return;
+    const l = g[2] && window.AB && AB.find ? AB.find(g[2]) : null;
+    tip.innerHTML = `<b>${g[0]}</b><p>${g[1]}</p>` + (l && l.href ? `<a href="${l.href}">${l.name} 레슨 보기 →</a>` : '');
+    tip.hidden = false; owner = el;
+    const r = el.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+    let x = Math.min(Math.max(8, r.left + r.width / 2 - tw / 2), innerWidth - tw - 8);
+    let y = r.bottom + 8; if (y + th > innerHeight - 8) y = r.top - th - 8;
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  }
+  function hide(now) { clearTimeout(hideT); hideT = setTimeout(() => { tip.hidden = true; owner = null; }, now ? 0 : 180); }
+  document.addEventListener('mouseover', e => { const el = e.target.closest && e.target.closest('.gl'); if (el) show(el); else if (e.target.closest && e.target.closest('.gl-tip')) clearTimeout(hideT); });
+  document.addEventListener('mouseout', e => { if (e.target.closest && (e.target.closest('.gl') || e.target.closest('.gl-tip'))) hide(); });
+  document.addEventListener('focusin', e => { if (e.target.classList && e.target.classList.contains('gl')) show(e.target); });
+  document.addEventListener('focusout', e => { if (e.target.classList && e.target.classList.contains('gl')) hide(); });
+  document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('.gl'); if (el) { e.stopPropagation(); show(el); } else if (!e.target.closest || !e.target.closest('.gl-tip')) hide(true); }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(true); });
+  addEventListener('scroll', () => hide(true), true);
+
+  const st = document.createElement('style');
+  st.textContent = `.gl{text-decoration:underline dotted color-mix(in srgb,var(--acc,#3d8b7d) 70%,transparent);text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:help;border-radius:2px}
+.gl:hover,.gl:focus-visible{background:color-mix(in srgb,var(--acc,#3d8b7d) 14%,transparent);outline:none}
+.gl-tip{position:fixed;z-index:50;max-width:300px;padding:10px 13px 11px;border:1.5px solid var(--line,#ccd);border-radius:8px;background:var(--card,#fff);color:var(--ink,#222);box-shadow:0 6px 22px rgba(0,0,0,.14);font-size:13.5px;line-height:1.55}
+.gl-tip b{display:block;font-size:14px;margin-bottom:3px}.gl-tip p{margin:0}
+.gl-tip a{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:700;color:var(--acc,#3d8b7d);text-decoration:none}.gl-tip a:hover{text-decoration:underline}`;
+  document.head.appendChild(st);
+
+  // 본문이 바뀌면 다시 표시
+  const busy = new WeakSet();
+  function watch(el) {
+    const run = () => { if (busy.has(el)) return; busy.add(el); mo.disconnect(); try { apply(el); } finally { mo.observe(el, { childList: true, subtree: true }); busy.delete(el); } };
+    const mo = new MutationObserver(run); run();
+  }
+  window.GL = { apply };
+  const start = () => document.querySelectorAll(TARGETS).forEach(watch);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
