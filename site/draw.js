@@ -78,9 +78,11 @@
     TONE,
     grid(E, svg) {
       const g = E('g', { opacity: .55 });
-      for (let i = -40; i <= 60; i++) {
-        E('line', { x1: i * 40, y1: 0, x2: i * 40 + 1316, y2: 760, stroke: 'var(--grid)', 'stroke-width': .8 }, g);
-        E('line', { x1: i * 40, y1: 0, x2: i * 40 - 1316, y2: 760, stroke: 'var(--grid)', 'stroke-width': .8 }, g);
+      // 화면이 기본 그림 영역보다 넓거나 높아도 빈 곳이 없게 넉넉히 (y -600 ~ 1400)
+      const k = 1316 / 760, y1 = -600, y2 = 1400;
+      for (let i = -110; i <= 130; i++) {
+        E('line', { x1: i * 40 + k * y1, y1, x2: i * 40 + k * y2, y2, stroke: 'var(--grid)', 'stroke-width': .8 }, g);
+        E('line', { x1: i * 40 - k * y1, y1, x2: i * 40 - k * y2, y2, stroke: 'var(--grid)', 'stroke-width': .8 }, g);
       }
       return g;
     },
@@ -457,17 +459,19 @@
       const ln = String(n.label).split('\n').length;
       return n.face ? [x - 95, y - 146, x + 95, y + 58 + ln * 19] : [x - 95, y - 146, x + 95, y + 74];
     },
-    // 보이는 것만 크게: viewBox를 내용에 맞춰 부드럽게 확대
+    // 보이는 것만 살짝 크게: viewBox를 내용에 맞춰 부드럽게 옮기고 확대
+    // W×H: 기본 그림 영역, 화면 비율은 svg 실제 크기로 맞춰서 위아래 빈 띠가 생기지 않게.
+    // 확대는 전체 보기의 최대 zoom배(기본 1.15)까지만: 블록 두세 개만 보여도 과하게 커지지 않아요.
     fit(svg, rects, o) {
-      o = o || {}; const W = o.W || 800, H = o.H || 480, minW = o.minW || 520;
+      o = o || {}; svg._fit = [rects, o]; const W = o.W || 800, H = o.H || 480, r = svg.getBoundingClientRect();
+      const A = r.width && r.height ? r.height / r.width : H / W;
+      const full = Math.max(W, H / A), minW = Math.max(o.minW || 0, full / (o.zoom || 1.15));
       let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
       rects.forEach(r => { if (!r) return; a = Math.min(a, r[0]); b = Math.min(b, r[1]); c = Math.max(c, r[2]); d = Math.max(d, r[3]); });
       if (!isFinite(a)) { a = 0; b = 0; c = W; d = H; }
       a -= 14; c += 14; b -= 40; d += 12;
-      let w = Math.max(c - a, minW, (d - b) * W / H), h = w * H / W;
-      let x = (a + c) / 2 - w / 2, y = (b + d) / 2 - h / 2;
-      if (w <= W) x = Math.min(Math.max(x, 0), W - w); else x = (a + c) / 2 - w / 2;
-      if (h <= H) y = Math.min(Math.max(y, 0), H - h);
+      const w = Math.max(c - a, minW, (d - b) / A), h = w * A;
+      const x = (a + c) / 2 - w / 2, y = (b + d) / 2 - h / 2;
       const to = [x, y, w, h], from = svg._vb || [0, 0, W, H];
       cancelAnimationFrame(svg._vbr); svg._vb = to;
       const set = v => svg.setAttribute('viewBox', v.map(n => n.toFixed(1)).join(' '));
@@ -476,6 +480,8 @@
       const step = now => { const p = Math.min(1, (now - t0) / D), e = p < .5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2; set(from.map((f, i) => f + (to[i] - f) * e)); if (p < 1) svg._vbr = requestAnimationFrame(step); };
       svg._vbr = requestAnimationFrame(step);
     },
+    // 창 크기가 바뀌면 마지막으로 맞춘 내용을 새 비율로 바로 다시 맞춰요
+    refit(svg) { if (svg._fit) DR.fit(svg, svg._fit[0], Object.assign({}, svg._fit[1], { instant: true })); },
     pill,
     pillW: (text, icon) => [...text].reduce((s, c) => s + (c.charCodeAt(0) > 255 ? 14 : 8), 0) + (icon ? 44 : 24)
   };

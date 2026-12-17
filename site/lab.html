@@ -198,7 +198,7 @@ function draw(fixed){
   }
   fit();
 }
-function fit(instant){const r=svg.getBoundingClientRect();if(r.width)DR.fit(svg,boxes,{W:800,H:800*r.height/r.width,minW:560,instant})}
+function fit(instant){const r=svg.getBoundingClientRect();if(r.width)DR.fit(svg,boxes,{instant})}
 addEventListener('resize',()=>{if(X)fit(true)});
 
 /* ---------- 진행 ---------- */
