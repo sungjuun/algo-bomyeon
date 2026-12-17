@@ -9,60 +9,12 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light;--bg:#eef1ed;--card:#fafbf9;--ink:#2f3833;--mute:#6f7a74;--line:#d3dad4;--top:#ffffff;--l:#e3e9e4;--r:#d2dad4;--grid:#cdd5ce;--o:#f2e7c6;--oB:#2f3833;--g:#f2e7c6;--gB:#2f3833;--p:#e6edf2;--pB:#4f7290;--red:#c4654f;--redS:#f5e4de;--acc:#6f9c91;--accI:#fff;--soft:0 1px 2px rgba(40,50,45,.05),0 4px 14px rgba(40,50,45,.05)}
-:root[data-theme=dark]{color-scheme:dark;--bg:#181d1b;--card:#1f2523;--ink:#dce3de;--mute:#93a09a;--line:#323b37;--top:#2a322e;--l:#252c29;--r:#1d2321;--grid:#303935;--o:#3d3826;--oB:#dce3de;--g:#3d3826;--gB:#dce3de;--p:#232d35;--pB:#9db8cf;--red:#d98a76;--redS:#3a2723;--acc:#7faea3;--accI:#141917;--soft:none}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.7 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
-h1,h2,h3,p{margin:0}
-button,input{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:2px solid var(--pB);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+<link rel="stylesheet" href="lesson.css">
 </head>
 <body>
 <header id="hdr" class="ab-hdr"></header>
 <div class="ab-layout"><aside id="side" class="ab-side" aria-label="전체 목차"></aside><div class="ab-body">
 
-<style>
-main{padding:18px 22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,390px);gap:18px;align-items:start;min-height:calc(100vh - 60px)}
-main>section{display:flex;flex-direction:column}
-@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);min-height:0}svg#d{flex:none;height:clamp(340px,60vh,560px)}}
-.panel{background:var(--card);border:1.5px solid var(--line);border-radius:8px;box-shadow:var(--soft)}
-.lesson{padding:16px 18px;flex:1;display:flex;flex-direction:column}
-.crumb{font-size:12px;color:var(--mute)}
-.thead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:4px}
-.thead h1{font-size:clamp(30px,3.6vw,40px);line-height:1.1;font-weight:600;letter-spacing:-.02em;flex:1 1 auto}
-.pills{display:flex;gap:6px;flex-wrap:wrap}
-.pill{font-size:12px;font-weight:600;padding:3px 9px;border-radius:4px;border:1.5px solid var(--line)}
-.p1{background:var(--o)}.p2{background:var(--p)}.p3{background:var(--l)}
-.sub{color:var(--mute);font-size:13px;margin-top:6px}
-.stage{flex:1;display:flex;flex-direction:column;margin-top:14px;border:1.5px solid var(--line);border-radius:6px;position:relative;overflow:hidden;background:var(--bg)}
-.chips{display:flex;gap:6px;flex-wrap:wrap;padding:10px 10px 0}
-.chip{background:var(--card);border:1.5px solid color-mix(in srgb,var(--ink) 35%,var(--line));border-radius:6px;padding:5px 12px;min-width:92px;transition:border-color .3s,background .3s}
-.chip small{display:block;font-size:12px;color:var(--mute)}
-.chip b{font-size:16px;font-weight:800;font-family:"JetBrains Mono",monospace}
-@media(max-width:600px){.chips{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px 8px 0}.chip{min-width:0}}
-.chip.warn{background:var(--redS);border-color:var(--red);box-shadow:inset 4px 0 0 var(--red)}
-.chip.good{background:var(--p);border-color:var(--pB);box-shadow:inset 4px 0 0 var(--pB)}
-svg#d{display:block;width:100%;flex:none;height:clamp(340px,calc(100vh - 480px),640px)}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);padding:8px 12px}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ink);vertical-align:-2px;margin-right:5px}
-.ctl{position:absolute;right:10px;bottom:8px;display:flex;gap:6px}
-.ctl button{width:38px;height:38px;border:1.5px solid var(--line);border-radius:5px;background:var(--card)}
-.track{margin-top:16px;padding:12px 16px}
-.trhead{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
-.trhead span{color:var(--mute);font-weight:400}
-.dots{display:flex;align-items:flex-start;margin-top:12px;position:relative}
-.dots::before{content:"";position:absolute;left:3%;right:3%;top:16px;height:2px;background:var(--line)}
-.dots button{position:relative;flex:1 1 0;min-width:0;background:none;border:0;padding:0 2px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;cursor:pointer}
-.dots i{width:32px;height:32px;border-radius:50%;border:2px solid color-mix(in srgb,var(--ink) 30%,var(--line));background:var(--card);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;font-family:"JetBrains Mono",monospace;transition:background .2s}
-.dots .done i{border-color:var(--acc);color:var(--acc)}
-.dots .on i{background:var(--acc);color:var(--accI);border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 22%,transparent)}
-.dots small{font-size:12.5px;line-height:1.3;color:var(--mute);text-align:center;word-break:keep-all}
-.dots .on small{color:var(--ink);font-weight:700}
-</style>
 <main>
 <section>
   <div class="panel lesson">
@@ -94,57 +46,6 @@ svg#d{display:block;width:100%;flex:none;height:clamp(340px,calc(100vh - 480px),
   </div>
 </section>
 
-<style>
-main>aside{display:flex;flex-direction:column;gap:18px}
-.step{padding:18px;display:flex;flex-direction:column;min-height:420px}
-.shead{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600}
-.tag{font-size:11px;font-weight:600;padding:2px 9px;border-radius:4px;border:1.5px solid var(--line);background:var(--p)}
-.step h2{font-size:24px;line-height:1.35;margin:12px 0 16px;font-weight:600;letter-spacing:-.02em}
-.step p,.sb{font-size:15.5px;line-height:1.85;color:var(--ink)}
-.sb p{margin:0 0 12px}.sb p:last-child{margin-bottom:0}.sb b{font-weight:650}
-.step pre{background:var(--l);border-radius:6px;padding:12px;margin:14px 0;font:12px/1.6 "JetBrains Mono",monospace;white-space:pre;overflow-x:auto}
-.step pre code{background:none;padding:0}
-.step code{background:var(--l);border-radius:3px;padding:1px 5px;font-size:12.5px;font-family:"JetBrains Mono",monospace;color:inherit}
-.ins{margin-top:20px;padding:16px 18px;border-radius:8px;background:var(--p);border:0;display:flex;gap:14px;font-size:14px;line-height:1.8}
-.ins>div>b:first-child{display:block;font-size:11.5px;color:var(--pB);margin-bottom:4px;letter-spacing:.02em}
-.ins svg{flex:none}
-.grow{flex:1}
-.nav{display:flex;gap:8px;margin-top:18px}
-.nav button{min-height:48px;border-radius:6px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;font-weight:600;font-size:14px}
-.nav #next{flex:1;background:var(--acc);color:var(--accI);display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px;border-color:var(--acc)}
-.nav #next:hover{filter:brightness(1.05)}
-.nav button:disabled{opacity:.4;cursor:default;box-shadow:none}
-.keys{margin-top:10px;font-size:11px;color:var(--mute)}
-kbd{border:1px solid var(--line);border-radius:4px;padding:0 4px;font:inherit}
-.learn{padding:16px 18px;flex:1}
-.learn h3{font-size:14px;margin-bottom:8px}
-.learn ul{list-style:none;margin:0;padding:0}
-.learn li{display:flex;gap:10px;padding:6px 0;font-size:13px}
-.learn li::before{content:"";flex:none;width:16px;height:16px;border:1.5px solid var(--line);border-radius:3px;margin-top:3px;background:var(--card)}
-.learn li.ok::before{background:var(--o) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6l3 3 5-6' fill='none' stroke='%232e2924' stroke-width='2'/%3E%3C/svg%3E") center/10px no-repeat}
-/* 한 화면 배치: 넓고 충분히 높은 화면에서는 페이지가 스크롤되지 않고, 그림이 남는 높이를 다 쓰고, 설명만 칸 안에서 스크롤 */
-@media(min-width:1180px) and (min-height:620px){
-main{height:calc(100vh - 60px);min-height:0;align-items:stretch;padding:14px 18px;gap:14px}
-main>section{min-height:0}
-.lesson{min-height:0;padding:14px 16px}
-.thead h1{font-size:clamp(26px,2.4vw,34px)}
-.sub{margin-top:4px}
-.stage{min-height:0;margin-top:10px}
-svg#d{flex:1 1 0;height:auto;min-height:200px}
-.track{margin-top:12px;padding:10px 14px}
-.dots{margin-top:8px}
-main>aside{min-height:0;gap:14px}
-.step{flex:1 1 0;min-height:0!important;padding:16px 18px}
-.sscroll{flex:1 1 0;min-height:0;overflow-y:auto;margin-right:-10px;padding-right:10px;scrollbar-width:thin}
-.step .grow{display:none}
-.nav{margin-top:12px}
-.learn{flex:0 1 auto;min-height:0;max-height:36%;overflow-y:auto;padding:12px 16px}
-.learn li{padding:4px 0}
-.chip{padding:4px 10px}.chip small{font-size:11.5px;white-space:nowrap}.chip b{font-size:14.5px;white-space:nowrap}
-.learn{max-height:32%}
-}
-@media(min-width:1180px) and (max-width:1500px) and (min-height:620px){main{grid-template-columns:minmax(0,1fr) minmax(300px,340px)}.thead h1{font-size:26px}}
-</style>
 <aside>
   <div class="panel step" aria-live="polite">
     <div class="shead"><span id="sNo"></span><span class="tag" id="sTag"></span></div>
@@ -284,7 +185,7 @@ function go(i){
   setT('trc',`${S.length}단계 중 ${cur+1}단계`);
   s.c.forEach((v,j)=>{const c=$('c'+j);c.querySelector('b').textContent=v;c.classList.toggle('warn',s.w===j);c.classList.toggle('good',s.good===j)});
   for(const k in N)G[k].setAttribute('opacity',s.show.includes(k)?1:0);
-  for(const [a,b] of LINKS)linkEl[a+b].setAttribute('opacity',s.show.includes(a)&&s.show.includes(b)&&!(a==='eve'&&!s.flow.some(f=>f.includes('eve')))?1:0);
+  for(const [a,b] of LINKS)linkEl[a+b].setAttribute('opacity',s.show.includes(a)&&s.show.includes(b)&&!(a==='eve'&&!s.flow.some(f=>f.includes('eve')&&f.includes(b)))?1:0);
   setNote(s.note);setHold(s.hold);
   const rb=el=>{const x=+el.getAttribute('x'),y=+el.getAttribute('y');return[x,y,x+ +el.getAttribute('width'),y+ +el.getAttribute('height')]};
   DR.fit(svg,s.show.map(k=>DR.box(N[k])).concat(s.note?[rb(noteR)]:[],s.hold?[rb(holdR)]:[]),s.zoom===false?{minW:800}:{});

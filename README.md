@@ -63,6 +63,7 @@
 content/lessons/<id>.js   노드(N), 연결(LINKS), 단계(S): 각 단계의 설명·보여 줄 노드·움직임·상태 칩
 content/lessons/meta.json 제목, 설명, 칩 이름
 tools/templates/tpl_*.html 순차 흐름 엔진(seq), 동시 요청 엔진(beat)
+site/lesson.css           모든 레슨이 함께 쓰는 스타일 (고쳐도 다시 빌드할 필요 없음)
         └─ tools/build_lessons.py ─→ site/<id>.html
 ```
 

@@ -17,8 +17,8 @@ site/                    배포되는 정적 사이트 (이 폴더만 올리면 
   index.html             메인 (질문 카드, 목표별 경로 고르기, 이어서 보기, 섹션 카드)
   curriculum.js          window.AB: 코스(COURSES)·섹션(CURR)·레슨 데이터, 목표별 경로(PATHS), 진행률, 헤더·사이드바 마운트, 레슨 경로 표시(crumb) 자동 갱신
   draw.js                window.DR: 아이소메트릭 블록·연결선·자동 확대 그리기
-  <lesson>.html          레슨 90개 (대부분 생성됨 — 직접 고치지 말 것, 아래 참고)
-  jwt.html, session-cookie.html, oauth.html   손으로 만든 레슨 (생성기 대상 아님)
+  <lesson>.html          레슨 90개 (모두 생성됨 — 직접 고치지 말 것, 아래 참고)
+  lesson.css             레슨 공통 스타일(색, 3단 배치, 한 화면 배치). 모든 레슨이 링크
   blueprints.html        설계도 목록
   bp-shop.html           설계도 원본(쇼핑몰) — 다른 설계도의 템플릿 역할
   bp-*.html              생성된 설계도 5개
@@ -47,7 +47,7 @@ tools/tests/             Playwright 검사 (shots/ 폴더에 이미지, check_*.
 
 - **생성된 파일은 직접 고치지 말고 원본을 고친 뒤 다시 빌드**한다.
   - 레슨 내용 → `content/lessons/<id>.js`, 제목·설명·칩 이름 → `meta.json`
-  - 레슨 엔진·스타일 → `tools/templates/tpl_*.html` (jwt/session-cookie/oauth는 별도로 같은 수정을 반영)
+  - 레슨 스타일 → `site/lesson.css` (빌드 필요 없음), 레슨 엔진·HTML 구조 → `tools/templates/tpl_*.html`
   - 설계도 → `content/blueprints/<key>.js`, 공통 틀 → `site/bp-shop.html`
 - 레슨 id `index`의 출력 파일은 `index-lesson.html` (meta의 `file`). 메인 `index.html`을 덮어쓰지 않게 주의.
 - 새 레슨을 추가하면 `site/curriculum.js`의 해당 섹션에 `href, steps, min, level`을 넣어야 사이드바에서 열린다.
@@ -112,7 +112,7 @@ const LEARN=[['배울 내용', 체크되는 단계 idx]];
   창 크기가 바뀌면 `DR.refit(svg)`로 다시 맞춘다.
 - 레슨은 한 화면 배치(가로 1180px 이상, 세로 620px 이상): 페이지가 스크롤되지 않고 그림이 남는 높이를 다 쓴다.
   오른쪽 설명은 `.sscroll` 안에서만 스크롤되고 이전/다음 버튼은 칸 아래에 고정, "배울 내용"은 최대 32% 높이.
-  더 좁거나 낮은 화면은 예전처럼 스크롤되는 배치. 템플릿 두 개와 jwt/session-cookie/oauth에 같은 CSS가 있다.
+  더 좁거나 낮은 화면은 예전처럼 스크롤되는 배치. 이 CSS는 모두 `site/lesson.css` 한 곳에 있다.
 - flow는 실제 처리 순서를 따른다. 서버가 데이터를 돌려주는 단계에서 DB가 보이면 서버 → DB → 서버 왕복을 먼저 넣는다
   (캐시 적중·1차 캐시처럼 일부러 DB를 건너뛰는 단계만 예외). 저장소에 묻는 flow에는 대답 flow도 넣는다.
 - 레슨 데이터는 페이지에서 블록 `{ }` 안에 들어가므로 템플릿 변수와 이름이 겹치면 오류(예: `const T`). 보조 배열은 긴 이름으로.
