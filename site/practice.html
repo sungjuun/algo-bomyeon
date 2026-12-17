@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>연습 · 실험실 · 알고 보면</title>
+<meta name="claude:search" content="알고 보면 실험실 연습. 약점 찾기(단일 장애점, 서버를 늘리면 깨지는 것, 보안 구멍), 계산하기(트래픽 어림 계산, 동시 요청과 커넥션 풀, 시간 복잡도로 실행 시간 가늠), 섹션별 빠른 점검.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef1ed;--card:#fafbf9;--ink:#2f3833;--mute:#6f7a74;--line:#d3dad4;--l:#e3e9e4;--grid:#cdd5ce;--p:#e6edf2;--pB:#4f7290;--acc:#6f9c91;--accD:#4f7a70;--accI:#fff;--red:#c4654f;--redS:#f5e4de;--amb:#b7862b;--ambS:#f6ecd6;--goodS:#e1efe9;--soft:0 1px 2px rgba(40,50,45,.05),0 4px 14px rgba(40,50,45,.05)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#181d1b;--card:#1f2523;--ink:#dce3de;--mute:#93a09a;--line:#323b37;--l:#252c29;--grid:#303935;--p:#232d35;--pB:#9db8cf;--acc:#7faea3;--accD:#9fc9be;--accI:#141917;--red:#d98a76;--redS:#3a2723;--amb:#d8b062;--ambS:#352d1d;--goodS:#1f2f2a;--soft:none}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.7 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;overflow-x:clip}
+h1,h2,h3,p{margin:0}a{color:inherit}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--pB);outline-offset:2px}
+code{font:600 .9em "JetBrains Mono",monospace;background:var(--l);padding:1px 5px;border-radius:4px}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:8px;box-shadow:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+
+/* 공통 2단 */
+.play{padding:18px 22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,420px);gap:18px;align-items:stretch;min-height:calc(100vh - 60px)}
+@media(max-width:1000px){.play{grid-template-columns:minmax(0,1fr);min-height:0}}
+@media(max-width:600px){.play{padding:12px}}
+/* 넓고 높은 화면: 한 화면에 고정하고 오른쪽 설명만 스크롤 */
+@media(min-width:1001px) and (min-height:620px){.play{height:calc(100vh - 60px);min-height:0}.right,.left{min-height:0}.right{overflow:hidden}.stage{min-height:0}}
+.left{display:flex;flex-direction:column;gap:14px}
+.head{padding:16px 18px}
+.crumb{font-size:12px;color:var(--mute)}.crumb a{color:inherit}
+.head h1{font-size:clamp(26px,2.4vw,34px);font-weight:800;letter-spacing:-.02em;line-height:1.2;margin:4px 0 6px}
+.head p{color:var(--mute);font-size:14.5px}
+.right{display:flex;flex-direction:column;padding:18px 20px}
+.right h2{font-size:21px;font-weight:800;letter-spacing:-.02em;line-height:1.35;margin-bottom:6px}
+.q{font-size:14.5px;line-height:1.8;color:var(--mute);margin-bottom:12px}.q b{color:var(--ink)}
+.body{flex:1;overflow-y:auto;margin-right:-8px;padding-right:8px}
+.nav{display:flex;gap:8px;margin-top:14px}
+.nav button,.nav a{min-height:48px;border-radius:6px;border:1.5px solid var(--line);background:var(--card);padding:0 16px;font-weight:600;font-size:14px;display:flex;align-items:center;text-decoration:none}
+.nav .pri{flex:1;justify-content:space-between;background:var(--acc);border-color:var(--acc);color:var(--accI)}
+.nav .pri[aria-disabled=true]{opacity:.45;cursor:default}
+.lks{display:flex;flex-wrap:wrap;gap:6px}
+.lks a{font-size:12.5px;font-weight:700;padding:3px 11px;border-radius:999px;border:1.5px solid var(--ink);text-decoration:none;background:var(--card)}
+.lks a:hover{background:var(--l)}
+.res h3{font-size:14px;font-weight:800;margin:16px 0 8px}
+.res p{font-size:14.5px}
+
+/* 약점 찾기 */
+.stage{flex:1;display:flex;flex-direction:column;padding:12px;position:relative;overflow:hidden}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--card);border:1.5px solid var(--acc);box-shadow:inset 4px 0 0 var(--acc);border-radius:6px;padding:5px 12px 5px 14px;min-width:110px;transition:border-color .3s,box-shadow .3s}
+.chip small{display:block;font-size:12px;color:var(--mute)}
+.chip b{font:700 16px "JetBrains Mono",monospace}
+.chip s{font:500 12px "JetBrains Mono",monospace;color:var(--mute);margin-left:6px}
+.chip.bad{border-color:var(--red);box-shadow:inset 4px 0 0 var(--red)}
+svg#d{display:block;width:100%;flex:1 1 0;height:0;min-height:340px;margin-top:6px}
+@media(max-width:1000px){svg#d{flex:none;height:clamp(340px,55vh,540px)}}
+svg#d .part{cursor:pointer}
+svg#d .part:hover .hov{opacity:1}
+svg#d .part:focus{outline:none}svg#d .part:focus-visible .hov{opacity:1;stroke:var(--pB)}
+.fine{font-size:11.5px;color:var(--mute)}
+.parts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.parts button{border:1.5px solid var(--line);border-radius:999px;background:var(--card);padding:4px 12px;font-size:13px;font-weight:700}
+.parts button:hover{border-color:var(--ink)}
+.parts button.bad{border-color:var(--red);background:var(--redS)}
+.parts button.ok{border-color:var(--acc);background:var(--goodS)}
+.parts button.on{box-shadow:0 0 0 2px var(--ink)}
+.found{font-size:13px;font-weight:700;margin-bottom:10px}
+.found i{display:inline-block;width:11px;height:11px;border-radius:50%;border:2px solid var(--red);margin-right:4px;vertical-align:-1px}
+.found i.on{background:var(--red)}
+.verd{border:1.5px solid var(--line);border-radius:8px;padding:12px 14px;font-size:14.5px;line-height:1.8}
+.verd .v{display:inline-block;font-size:11px;font-weight:700;padding:0 8px;border-radius:999px;margin-bottom:4px}
+.verd b.t{display:block;font-size:15.5px;margin-bottom:4px}
+.verd.bad{border-color:var(--red);background:var(--redS)}.verd.bad .v{background:var(--red);color:#fff}
+.verd.ok{border-color:var(--acc);background:var(--goodS)}.verd.ok .v{background:var(--acc);color:var(--accI)}
+.verd .lk{margin-top:8px}
+.empty{color:var(--mute);font-size:14px;border:1.5px dashed var(--line);border-radius:8px;padding:14px}
+.done{margin-top:12px;border:1.5px solid var(--acc);border-radius:8px;padding:12px 14px;background:var(--card)}
+.done>b{display:block;font-size:15px;margin-bottom:4px;color:var(--accD)}
+
+/* 계산하기 */
+.calc{padding:22px 24px;display:flex;flex-direction:column;gap:16px}
+.dots{display:flex;gap:6px;align-items:center}
+.dots i{width:28px;height:6px;border-radius:3px;background:var(--l)}
+.dots i.on{background:var(--ink)}.dots i.ok{background:var(--acc)}.dots i.no{background:var(--red)}
+.dots span{margin-left:auto;font-size:12.5px;color:var(--mute);font-weight:600}
+.cq{font-size:18px;line-height:1.75;font-weight:500}
+.cq b{background:color-mix(in srgb,var(--acc) 22%,transparent);padding:0 3px;border-radius:3px}
+.ans{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ans input{width:220px;min-height:48px;border:2px solid var(--ink);border-radius:8px;background:var(--card);padding:0 14px;font:700 18px "JetBrains Mono",monospace}
+.ans input:disabled{opacity:.7}
+.ans .u{font-size:14px;color:var(--mute);font-weight:600}
+.ans button{min-height:48px;padding:0 22px;border-radius:8px;border:1.5px solid var(--acc);background:var(--acc);color:var(--accI);font-weight:700}
+.ans button:disabled{opacity:.45;cursor:default}
+.fb{border-radius:8px;padding:14px 16px;font-size:15px;line-height:1.8;border:1.5px solid}
+.fb.ok{border-color:var(--acc);background:var(--goodS)}.fb.no{border-color:var(--red);background:var(--redS)}
+.fb .h{display:block;font-size:16px;margin-bottom:2px}
+.fb .mono{font-family:"JetBrains Mono",monospace;font-weight:700}
+.hint{font-size:12.5px;color:var(--mute);min-height:20px}
+.tips h3{font-size:14px;font-weight:800;margin-bottom:8px}
+.tips dl{margin:0}
+.tips div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.tips dt{font-weight:700;font-family:"JetBrains Mono",monospace}
+.tips dd{margin:0;color:var(--mute);text-align:right}
+.tips .rule{font-size:12.5px;color:var(--mute);margin-top:12px;line-height:1.7}
+p.big,.res p.big{font:800 44px "JetBrains Mono",monospace;letter-spacing:-.02em}
+
+/* 빠른 점검 */
+.wrap{max-width:1720px;margin:0 auto;padding:26px 28px 44px}
+.ey{font-size:13px;color:var(--mute);font-weight:600}
+.wrap h1{font-size:clamp(30px,2.6vw,40px);font-weight:800;letter-spacing:-.03em;line-height:1.2;margin:6px 0 10px}
+.lead{color:var(--mute);max-width:760px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:20px}
+@media(max-width:1200px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gc{display:flex;flex-direction:column;gap:6px;padding:16px 18px;text-decoration:none;transition:transform .15s,box-shadow .15s,border-color .15s}
+a.gc:hover{transform:translate(-2px,-2px);border-color:var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.gc .t{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute)}
+.gc .t i{width:9px;height:9px;border-radius:2px}
+.gc .t em{margin-left:auto;font-style:normal;font-weight:700;font-size:11.5px;padding:1px 9px;border-radius:999px;background:var(--goodS);color:var(--accD)}
+.gc b{font-size:17px;font-weight:800}
+.gc p{font-size:13px;color:var(--mute)}
+.qz{max-width:760px;margin:20px auto 0;padding:22px 24px}
+.qz .lsn{font-size:12.5px;color:var(--mute);margin:4px 0 12px}
+.op{display:block;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:8px;background:var(--card);padding:11px 14px;margin-bottom:8px;font-size:15px;line-height:1.7}
+.op:hover:not(:disabled){border-color:var(--ink)}
+.op:disabled{cursor:default}
+.op.ok{border-color:var(--acc);background:var(--goodS)}.op.no{border-color:var(--red);background:var(--redS)}
+.ex{margin-top:8px;font-size:14.5px;line-height:1.8;border-top:1px dashed var(--line);padding-top:10px}
+.wrong{margin:10px 0 0;padding-left:18px;font-size:14px}.wrong li{margin:6px 0}
+</style>
+</head>
+<body>
+<header id="hdr" class="ab-hdr"></header>
+
+<!-- 약점 찾기 -->
+<main class="play" id="weak" hidden>
+  <section class="left">
+    <div class="panel head">
+      <div class="crumb"><a href="lab.html">실험실</a> / 약점 찾기 · <span id="wSec"></span></div>
+      <h1 id="wTitle"></h1>
+      <p id="wCard"></p>
+    </div>
+    <div class="panel stage">
+      <div class="chips" id="wChips"></div>
+      <svg id="d" viewBox="0 0 800 480" role="group" aria-label="눌러서 확인할 수 있는 시스템 구성도"></svg>
+      <p class="fine">그림의 블록을 누르거나 오른쪽 이름을 눌러 보세요 · 수치는 예시예요</p>
+    </div>
+  </section>
+  <aside class="panel right" aria-live="polite">
+    <h2>질문</h2>
+    <p class="q" id="wQ"></p>
+    <div class="parts" id="wParts"></div>
+    <p class="found" id="wFound"></p>
+    <div class="body" id="wBody"></div>
+    <div class="nav" id="wNav"></div>
+  </aside>
+</main>
+
+<!-- 계산하기 -->
+<main class="play" id="calc" hidden>
+  <section class="left">
+    <div class="panel head">
+      <div class="crumb"><a href="lab.html">실험실</a> / 계산하기 · <span id="cSec"></span></div>
+      <h1 id="cTitle"></h1>
+      <p id="cCard"></p>
+    </div>
+    <div class="panel calc" id="cMain" aria-live="polite"></div>
+  </section>
+  <aside class="panel right tips">
+    <h3>쓸모 있는 숫자</h3>
+    <dl id="cTips"></dl>
+    <p class="rule">정답의 <b>절반~두 배</b> 안이면 통과예요. 어림 계산은 자릿수가 맞는지가 중요해요. <code>2300</code>, <code>2.3k</code>, <code>1.5만</code>, <code>3억</code>처럼 입력해도 돼요.</p>
+    <h3 style="margin-top:18px">관련 레슨</h3>
+    <div class="lks" id="cLessons"></div>
+  </aside>
+</main>
+
+<!-- 빠른 점검 -->
+<main class="wrap" id="check" hidden>
+  <p class="ey"><a href="lab.html">실험실</a> / 빠른 점검</p>
+  <h1 id="kTitle">섹션별 빠른 점검</h1>
+  <p class="lead" id="kLead">섹션 하나를 골라 그 섹션 레슨의 퀴즈에서 10문제를 섞어 풀어요. 틀린 문제는 어느 레슨에서 다시 보면 되는지 알려 드려요.</p>
+  <div class="grid" id="kGrid"></div>
+  <div class="panel qz" id="kQuiz" hidden aria-live="polite"></div>
+</main>
+
+<script src="draw.js"></script>
+<script src="curriculum.js"></script>
+<script src="practice-data.js"></script>
+<script src="quiz-data.js"></script>
+<script>
+{
+AB.mount({page:'lab'});
+const $=id=>document.getElementById(id);
+const SAVE='ab.practice',CHK='ab.check';
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
+const put=(k,id,v)=>{const s=get(k);s[id]=v;try{localStorage.setItem(k,JSON.stringify(s))}catch(e){}};
+const secOf=id=>AB.sec(id)||{no:'',name:'',color:'var(--acc)'};
+const lessonLinks=ids=>ids.map(id=>{const l=AB.find(id);return l&&l.href?`<a href="${l.href}">▶ ${l.name}</a>`:''}).join('');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[a[i],a[k]]=[a[k],a[i]]}return a};
+const views=['weak','calc','check'];
+function show(v,title){views.forEach(x=>$(x).hidden=x!==v);document.title=title+' · 실험실 · 알고 보면';scrollTo(0,0)}
+
+/* ---------- 약점 찾기 ---------- */
+const svg=$('d'),NS='http://www.w3.org/2000/svg';
+const E=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
+const T=(g,x,y,s,o)=>{const t=E('text',Object.assign({x,y,'text-anchor':'middle','font-size':12,fill:'var(--ink)','font-family':'Pretendard Variable, Pretendard, system-ui, sans-serif'},o||{}),g);t.textContent=s;return t};
+let W=null,ws=null,boxes=[];
+// 이름표 아래(꼬리표 자리). 사람·노트북·군중은 설정 글이 이름표 밑에 한 줄 더 있어 그만큼 내려요
+const labY=n=>n.k==='laptop'?n.y+66:n.k==='person'?n.y+56:n.k==='crowd'?n.y+52:null;
+function noteY(n){const base=(n.k==='laptop'?n.y+66:n.k==='person'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+80:n.y+58)+16;return labY(n)!=null&&n.sub?base+20:base}
+function ring(g,n,color,dash){return E('ellipse',{cx:n.x,cy:n.y+6,rx:n.k==='crowd'?112:n.k==='db'?78:88,ry:n.k==='crowd'?58:50,fill:'none',stroke:color,'stroke-width':3,'stroke-dasharray':dash||'none'},g)}
+function wDraw(){
+  svg.textContent='';const N=DR.snap(W.N,W.LINKS);DR.grid(E,svg);
+  const L=DR.links(E,N,W.LINKS),down=W.mode==='fail'?ws.cur:null;
+  for(const k in L){L[k].setAttribute('opacity',1);const [a,b]=W.LINKS.find(([a,b])=>a+b===k);if(down&&(a===down||b===down)){L[k].setAttribute('opacity',.3);L[k].path.setAttribute('stroke-dasharray','6 6')}}
+  boxes=[];
+  for(const k of Object.keys(N).sort((a,b)=>N[a].y-N[b].y)){
+    const n=N[k],p=W.parts[k];n.face=1;
+    const g=E('g',p?{class:'part',tabindex:0,role:'button','aria-label':`${n.label.replace('\n',' ')} 확인하기`}:{});
+    if(p){
+      const seen=ws.seen.has(k);
+      ring(g,n,'var(--ink)','6 6').setAttribute('class','hov');g.lastChild.setAttribute('opacity',0);
+      if(seen)ring(g,n,p.v==='bad'?'var(--red)':'var(--acc)',k===ws.cur?'none':'8 6');
+      g.addEventListener('click',()=>wPick(k));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();wPick(k)}});
+    }
+    const inner=E('g',{},g);DR.node(E,T,n,inner);boxes.push(DR.box(n));
+    if(labY(n)!=null&&n.sub){T(g,n.x,labY(n)+30,n.sub,{'font-size':12.5,'font-weight':600,opacity:.75});boxes.push([n.x-90,labY(n)+16,n.x+90,labY(n)+36])}
+    if(k===down){inner.setAttribute('opacity',.35);const s=26;E('path',{d:`M${n.x-s},${n.y-s-4}L${n.x+s},${n.y+s-4}M${n.x+s},${n.y-s-4}L${n.x-s},${n.y+s-4}`,stroke:'var(--red)','stroke-width':7,'stroke-linecap':'round'},g)}
+  }
+  const p=ws.cur&&W.parts[ws.cur],notes=p?p.note||{}:{};
+  for(const k in notes){
+    const n=N[k],txt=notes[k],w=Math.ceil(DR.tw(txt,13,700,DR.MONO))+24,y=noteY(n),g=E('g',{}),bad=p.v==='bad'||W.mode==='fail'&&k!==ws.cur;
+    E('rect',{x:n.x-w/2+1.5,y:y+2,width:w,height:30,rx:8,fill:'var(--ink)'},g);
+    E('rect',{x:n.x-w/2,y,width:w,height:30,rx:8,fill:bad?'var(--redS)':'var(--goodS)',stroke:bad?'var(--red)':'var(--acc)','stroke-width':2},g);
+    T(g,n.x,y+20,txt,{'font-size':13,'font-weight':700,'font-family':'JetBrains Mono, Pretendard Variable, monospace'});
+    boxes.push([n.x-w/2,y,n.x+w/2,y+32]);
+  }
+  wFit(true);
+}
+function wFit(instant){const r=svg.getBoundingClientRect();if(r.width)DR.fit(svg,boxes,{instant})}
+addEventListener('resize',()=>{if(W&&!$('weak').hidden)wFit(true)});
+function wStart(id){
+  W=WEAK.find(x=>x.id===id);if(!W)return location.replace('lab.html');
+  show('weak',W.title);const s=secOf(W.sec);
+  $('wSec').textContent=`${s.no}. ${s.name}`;$('wTitle').textContent=W.title;$('wCard').textContent=W.card;$('wQ').innerHTML=W.q;
+  ws={cur:null,seen:new Set(),saved:false};svg._vbInit=0;wDraw();wSide();
+}
+function wPick(k){ws.cur=ws.cur===k&&W.mode==='fail'?null:k;if(ws.cur)ws.seen.add(k);wDraw();wSide();
+  const n=[...ws.seen].filter(k=>W.parts[k].v==='bad').length;
+  if(n>=W.goal&&!ws.saved){ws.saved=true;put(SAVE,W.id,{done:true,at:Date.now()})}}
+function wSide(){
+  const p=ws.cur&&W.parts[ws.cur],m=p&&p.m||{};
+  $('wChips').innerHTML=(W.metrics||[]).map(([k,v])=>`<div class="chip${m[k]?' bad':''}"><small>${k}</small><b>${m[k]||v}</b>${m[k]?`<s>${v}</s>`:''}</div>`).join('');
+  $('wParts').innerHTML=Object.keys(W.parts).map(k=>{const q=W.parts[k],sn=ws.seen.has(k);return `<button data-k="${k}" class="${sn?q.v:''}${k===ws.cur?' on':''}" aria-pressed="${k===ws.cur}">${W.N[k].label.replace('\n',' ')}</button>`}).join('');
+  $('wParts').querySelectorAll('button').forEach(b=>b.onclick=()=>wPick(b.dataset.k));
+  const found=[...ws.seen].filter(k=>W.parts[k].v==='bad').length;
+  $('wFound').innerHTML=`${Array.from({length:W.goal},(_,i)=>`<i class="${i<found?'on':''}"></i>`).join('')} 약점 ${W.goal}개 중 ${found}개 찾음`;
+  let h=p?`<div class="verd ${p.v}"><span class="v">${p.v==='bad'?'약점':'버텨요'}</span><b class="t">${p.t}</b>${p.why}${p.les?`<div class="lks lk">${lessonLinks([p.les])}</div>`:''}</div>`
+    :`<p class="empty">${W.mode==='fail'?'블록을 누르면 그 기계가 꺼져요. 무슨 일이 생기는지 보고 다시 누르면 되살아나요.':'블록을 누르면 그 부분이 어떻게 되는지 보여 드려요.'}</p>`;
+  if(found>=W.goal)h+=`<div class="done res"><b>약점을 모두 찾았어요</b><p>${W.wrap}</p><h3>관련 레슨</h3><div class="lks">${lessonLinks(W.lessons)}</div></div>`;
+  $('wBody').innerHTML=h;
+  const i=WEAK.indexOf(W),next=WEAK[(i+1)%WEAK.length];
+  $('wNav').innerHTML=`<a href="lab.html">목록</a>${W.mode==='fail'&&ws.cur?'<button id="wRev">↺ 되살리기</button>':''}<a class="pri" href="#${next.id}">다음: ${next.title} <span>→</span></a>`;
+  if($('wRev'))$('wRev').onclick=()=>{ws.cur=null;wDraw();wSide()};
+}
+
+/* ---------- 계산하기 ---------- */
+let C=null,cs=null;
+const UNIT={k:1e3,K:1e3,m:1e6,M:1e6,b:1e9,B:1e9,'천':1e3,'만':1e4,'억':1e8};
+function parseNum(s){
+  s=String(s).replace(/[,\s]/g,'').replace(/(초|개|건|번|대|배|ms|GB|MB)$/,'');
+  const m=s.match(/^(-?\d*\.?\d+(?:e\d+)?)([kKmMbB천만억]?)$/);if(!m)return NaN;
+  return parseFloat(m[1])*(m[2]?UNIT[m[2]]:1);
+}
+function fmt(v){
+  if(!isFinite(v))return '-';
+  const a=Math.abs(v),r=x=>Math.round(x*10)/10;
+  if(a>=1e8)return r(v/1e8).toLocaleString('ko-KR')+'억';
+  if(a>=1e4)return r(v/1e4).toLocaleString('ko-KR')+'만';
+  if(a>=100)return Math.round(v).toLocaleString('ko-KR');
+  return (Math.round(v*100)/100).toLocaleString('ko-KR');
+}
+function cStart(id){
+  C=CALC.find(x=>x.id===id);if(!C)return location.replace('lab.html');
+  show('calc',C.title);const s=secOf(C.sec);
+  $('cSec').textContent=`${s.no}. ${s.name}`;$('cTitle').textContent=C.title;$('cCard').textContent=C.card;
+  $('cTips').innerHTML=C.tips.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  $('cLessons').innerHTML=lessonLinks(C.lessons||[]);
+  cs={i:0,list:C.qs.map(f=>f()),res:[]};cQ();
+}
+function cDots(){return `<div class="dots">${cs.list.map((_,j)=>`<i class="${j<cs.res.length?(cs.res[j]?'ok':'no'):j===cs.i?'on':''}"></i>`).join('')}<span>${cs.list.length}문제 중 ${Math.min(cs.i+1,cs.list.length)}번</span></div>`}
+function cQ(){
+  const q=cs.list[cs.i];
+  $('cMain').innerHTML=`${cDots()}<p class="cq">${q.q}</p>
+    <form class="ans" id="cF"><input id="cIn" inputmode="decimal" autocomplete="off" placeholder="어림값" aria-label="답 (${q.unit})"><span class="u">${q.unit}</span><button id="cGo">확인</button></form>
+    <p class="hint" id="cHint"></p><div id="cFb"></div>`;
+  $('cIn').focus();
+  $('cF').onsubmit=e=>{e.preventDefault();if(cs.res.length>cs.i)return cNext();
+    const v=parseNum($('cIn').value);if(!isFinite(v)||v<0){$('cHint').textContent='숫자로 입력해 주세요. 예: 2300, 2.3k, 1.5만';return}
+    const tol=q.tol||2,r=v/q.ans,ok=r>=1/tol&&r<=tol,near=Math.abs(r-1)<=.1;
+    cs.res.push(ok);$('cIn').disabled=true;$('cHint').textContent='';
+    $('cFb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><b class="h">${ok?(near?'정확해요':'통과! 자릿수가 맞아요'):r>1?'너무 커요':'너무 작아요'}</b>
+      내 답 <span class="mono">${fmt(v)}</span> · 정답 약 <span class="mono">${fmt(q.ans)}</span> ${q.unit}<br>${q.how}</div>`;
+    $('cGo').textContent=cs.i<cs.list.length-1?'다음 문제':'결과 보기';$('cGo').focus();
+    $('cMain').querySelector('.dots').outerHTML=cDots();
+  };
+}
+function cNext(){if(++cs.i<cs.list.length)return cQ();
+  const ok=cs.res.filter(Boolean).length,best=Math.max(ok,(get(SAVE)[C.id]||{}).score||0);put(SAVE,C.id,{done:true,score:best,at:Date.now()});
+  const i=CALC.indexOf(C),next=CALC[(i+1)%CALC.length];
+  $('cMain').innerHTML=`${cDots()}<div class="res"><p class="big">${ok} / ${cs.list.length}</p>
+    <p>${ok===cs.list.length?'모든 어림이 자릿수 안에 들어왔어요.':ok>=3?'대부분 맞았어요. 틀린 문제의 풀이를 다시 읽어 보세요.':'식을 오른쪽 "쓸모 있는 숫자"와 함께 다시 따라가 보세요.'} 다시 풀면 숫자가 새로 나와요. (최고 ${best}점)</p></div>
+    <div class="nav"><a href="lab.html">목록</a><button id="cAgain">새 숫자로 다시</button><a class="pri" href="#${next.id}">다음: ${next.title} <span>→</span></a></div>`;
+  $('cAgain').onclick=()=>cStart(C.id);
+}
+
+/* ---------- 빠른 점검 ---------- */
+const PER=10;
+function secQs(s){return s.lessons.flatMap(l=>(QZ[l.id]||[]).map(q=>({q,l})))}
+function kList(){
+  show('check','빠른 점검');$('kGrid').hidden=false;$('kQuiz').hidden=true;
+  $('kTitle').textContent='섹션별 빠른 점검';$('kLead').hidden=false;
+  const best=get(CHK);
+  $('kGrid').innerHTML=AB.CURR.map(s=>{const n=secQs(s).length;if(n<3)return '';const b=best[s.id];
+    return `<a class="panel gc" href="#check-${s.id}"><div class="t"><i style="background:${s.color}"></i>${s.no}. ${AB.course(s.course).name||''}${b!=null?`<em>최고 ${b}/${Math.min(PER,n)}</em>`:''}</div><b>${s.name}</b><p>${Math.min(PER,n)}문제 · 문제 은행 ${n}개</p></a>`}).join('');
+}
+let K=null;
+function kStart(sid){
+  const s=AB.sec(sid);if(!s)return kList();
+  show('check',s.name+' 빠른 점검');$('kGrid').hidden=true;$('kQuiz').hidden=false;
+  $('kTitle').textContent=`${s.no}. ${s.name} 빠른 점검`;$('kLead').hidden=true;
+  const qs=shuffle(secQs(s)).slice(0,PER).map(({q,l})=>{const o=shuffle(q[1].map((t,j)=>[t,j]));return {t:q[0],o:o.map(x=>x[0]),a:o.findIndex(x=>x[1]===q[2]),ex:q[3],l}});
+  K={s,qs,i:0,res:[]};kQ();
+}
+function kQ(){
+  const q=K.qs[K.i];
+  $('kQuiz').innerHTML=`<div class="dots">${K.qs.map((_,j)=>`<i class="${j<K.res.length?(K.res[j]?'ok':'no'):j===K.i?'on':''}"></i>`).join('')}<span>${K.qs.length}문제 중 ${K.i+1}번</span></div>
+    <h2 style="font-size:19px;margin-top:14px;line-height:1.5">${q.t}</h2><p class="lsn">레슨 · ${q.l.name}</p>
+    ${q.o.map((o,j)=>`<button class="op" data-j="${j}">${o}</button>`).join('')}<div id="kEx"></div><div class="nav" id="kNav"></div>`;
+  $('kQuiz').querySelectorAll('.op').forEach(b=>b.onclick=()=>{
+    const j=+b.dataset.j,ok=j===q.a;K.res.push(ok);
+    $('kQuiz').querySelectorAll('.op').forEach(x=>{x.disabled=true;const k=+x.dataset.j;if(k===q.a)x.classList.add('ok');else if(k===j)x.classList.add('no')});
+    $('kEx').innerHTML=`<p class="ex"><b>${ok?'정답':'오답'}</b> ${q.ex}</p>`;
+    $('kNav').innerHTML=`<button class="pri" id="kNx">${K.i<K.qs.length-1?'다음 문제':'결과 보기'} <span>→</span></button>`;
+    $('kNx').onclick=()=>{if(++K.i<K.qs.length)kQ();else kEnd()};$('kNx').focus();
+  });
+}
+function kEnd(){
+  const ok=K.res.filter(Boolean).length,best=Math.max(ok,get(CHK)[K.s.id]||0);put(CHK,K.s.id,best);
+  const wrong=K.qs.filter((_,j)=>!K.res[j]),seen=new Set();
+  $('kQuiz').innerHTML=`<div class="res"><p class="big">${ok} / ${K.qs.length}</p><p>${ok===K.qs.length?'이 섹션은 탄탄해요.':'틀린 문제가 나온 레슨을 다시 보면 좋아요.'} (최고 ${best}점)</p>
+    ${wrong.length?`<h3>다시 보면 좋은 레슨</h3><ul class="wrong">${wrong.map(q=>`<li>${q.t} <a href="${q.l.href}">▶ ${q.l.name}</a></li>`).join('')}</ul>`:''}</div>
+    <div class="nav"><a href="#check">섹션 목록</a><button id="kAgain">다른 문제로 다시</button><a class="pri" href="lab.html">실험실로 <span>→</span></a></div>`;
+  $('kAgain').onclick=()=>kStart(K.s.id);
+}
+
+function route(){
+  const h=location.hash.slice(1);
+  if(h.startsWith('weak-'))wStart(h);
+  else if(h.startsWith('calc-'))cStart(h);
+  else if(h==='check')kList();
+  else if(h.startsWith('check-'))kStart(h.slice(6));
+  else location.replace('lab.html');
+}
+window.PRACTICE={calc:()=>cs,check:()=>K}; // 자동 검사(check_lab.py)용
+addEventListener('hashchange',route);route();
+if(document.fonts)document.fonts.ready.then(()=>{if(W&&!$('weak').hidden)wDraw()});
+}
+</script>
+</body>
+</html>

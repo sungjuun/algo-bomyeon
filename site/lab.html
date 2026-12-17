@@ -32,6 +32,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .how em{font-style:normal;color:var(--mute);font-size:12px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:12px}
 .gh{font-size:17px;font-weight:800;margin-top:28px}
+.gh small{font-size:13px;font-weight:600;color:var(--mute);margin-left:8px}
 @media(max-width:1100px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.grid{grid-template-columns:minmax(0,1fr)}}
 .cd{display:flex;flex-direction:column;gap:10px;padding:20px 22px;min-height:200px;text-decoration:none;transition:transform .15s,box-shadow .15s,border-color .15s}
@@ -114,16 +115,21 @@ svg#d{display:block;width:100%;flex:1 1 0;height:0;min-height:320px;margin-top:6
 <header id="hdr" class="ab-hdr"></header>
 
 <main class="wrap" id="list">
-  <p class="ey">실험실 · 장애 해결</p>
-  <h1>이 장애, 어디서부터 볼까요?</h1>
-  <p class="lead">실무에서 자주 만나는 장애를 직접 풀어 봅니다. 알림을 받은 순간부터 단서를 모으고, 원인을 고르고, 해결책을 고를 때마다 왜 맞고 틀렸는지 바로 알려 드려요.</p>
-  <div class="how"><span><b>1</b>단서 모으기</span><em>→</em><span><b>2</b>원인 고르기</span><em>→</em><span><b>3</b>해결책 고르기</span><em>→</em><span><b>4</b>정리</span></div>
+  <p class="ey">실험실</p>
+  <h1>배운 걸 직접 써 볼 시간</h1>
+  <p class="lead">레슨에서 본 내용을 손으로 해 봅니다. 그림을 눌러 약점을 찾고, 어림 계산을 하고, 실제로 자주 만나는 장애를 단서부터 따라가며 풀어요. 고를 때마다 왜 맞고 틀렸는지 바로 알려 드려요.</p>
   <h2 class="gh">직접 해 보기</h2>
   <div class="grid">
     <a class="panel cd" href="lab-rush.html"><div class="t" data-sec="conc"></div><b>선착순 100명에 200건 보내 보기</b><p>락 없음, Atomic, 비관적 락, 낙관적 락, Redis 중 하나를 골라 동시 요청을 보내고, 정확히 100명만 성공하는지 확인해요.</p><div class="f"><span>입문~중급 · 약 5분</span><span>해 보기 →</span></div></a>
   </div>
-  <h2 class="gh">장애 해결</h2>
+  <h2 class="gh">약점 찾기 <small>그림의 블록을 눌러, 버티지 못하는 곳을 찾아요</small></h2>
+  <div class="grid" id="gWeak"></div>
+  <h2 class="gh">계산하기 <small>숫자는 풀 때마다 새로 나와요</small></h2>
+  <div class="grid" id="gCalc"></div>
+  <h2 class="gh">장애 해결 <small>단서 모으기 → 원인 고르기 → 해결책 고르기 → 정리</small></h2>
   <div class="grid" id="grid"></div>
+  <h2 class="gh">빠른 점검 <small>섹션 하나의 레슨 퀴즈를 섞어 10문제</small></h2>
+  <div class="grid"><a class="panel cd" href="practice.html#check"><div class="t"><i style="background:var(--acc)"></i>섹션별</div><b>섹션 하나, 10문제로 점검</b><p>공부한 섹션을 골라 그 섹션 레슨들의 퀴즈를 섞어 풀어요. 틀린 문제는 어느 레슨을 다시 보면 되는지 알려 드려요.</p><div class="f"><span>약 5분</span><span>섹션 고르기 →</span></div></a></div>
   <p class="note">모든 시나리오는 학습용으로 만든 가상 상황이고, 로그와 수치는 예시예요. 푼 기록은 이 브라우저에만 남아요.</p>
 </main>
 
@@ -153,6 +159,7 @@ svg#d{display:block;width:100%;flex:1 1 0;height:0;min-height:320px;margin-top:6
 <script src="draw.js"></script>
 <script src="curriculum.js"></script>
 <script src="lab-data.js"></script>
+<script src="practice-data.js"></script>
 <script>
 {
 AB.mount({page:'lab'});
@@ -168,6 +175,11 @@ document.querySelectorAll('[data-sec]').forEach(e=>{const s=secOf(e.dataset.sec)
 function list(){
   $('list').hidden=false;$('play').hidden=true;document.title='실험실 · 알고 보면';
   const S=store();
+  const P=(()=>{try{return JSON.parse(localStorage.getItem('ab.practice'))||{}}catch(e){return{}}})();
+  const card=(x,href,go)=>{const s=secOf(x.sec),d=P[x.id];
+    return `<a class="panel cd" href="${href}"><div class="t"><i style="background:${s.color}"></i>${s.no}. ${s.name}${d&&d.done?`<em>${d.score!=null?`최고 ${d.score}/${x.qs.length}`:'다 찾음'}</em>`:''}</div><b>${x.title}</b><p>${x.card}</p><div class="f"><span>${x.level} · 약 ${x.min}분</span><span>${d&&d.done?'다시 하기':go} →</span></div></a>`};
+  $('gWeak').innerHTML=WEAK.map(x=>card(x,'practice.html#'+x.id,'찾아보기')).join('');
+  $('gCalc').innerHTML=CALC.map(x=>card(x,'practice.html#'+x.id,'계산해 보기')).join('');
   $('grid').innerHTML=LAB.map(x=>{const s=secOf(x.sec),d=S[x.id];
     return `<a class="panel cd" href="#${x.id}"><div class="t"><i style="background:${s.color}"></i>${s.no}. ${s.name}${d&&d.done?'<em>해결함</em>':''}</div><b>${x.title}</b><p>${x.card}</p><div class="f"><span>${x.level} · 약 ${x.min}분</span><span>${d&&d.done?'다시 풀기':'풀어 보기'} →</span></div></a>`}).join('');
 }

@@ -29,6 +29,9 @@ site/                    배포되는 정적 사이트 (이 폴더만 올리면 
   glossary.js            용어 풀이: GLOSS 데이터 + 레슨·실험실 본문(#sBody, #sIns, #pWhen)에 밑줄과 풀이 상자. AB.mount가 불러옴
   lab.html, lab-data.js  실험실: 장애 해결 시나리오 23개 (목록 + #id로 풀이 화면)
   lab-rush.html          실험실: 선착순 직접 해 보기 (브라우저 안 시뮬레이션 + 실제 k6 측정값)
+  practice.html, practice-data.js  실험실 연습: 약점 찾기 WEAK(#weak-*, 그림의 블록을 눌러 확인),
+                         계산하기 CALC(#calc-*, 문제는 함수라 풀 때마다 숫자가 새로), 빠른 점검(#check-<섹션>, quiz-data.js에서 10문제).
+                         기록은 localStorage ab.practice / ab.check. 실험실 목록(lab.html)이 WEAK·CALC로 카드를 만든다
 examples/java/           직접 실행하는 예제(파일 하나 = 레슨 하나 이상, 마지막 줄 "통과"). 사이트에서 링크하지 않음(저장소에서만)
 examples/sql/            MySQL 예제(compose.yml + 01-schema.sql). 로컬 도커가 없으면 CI(examples job)에서만 검사
 examples/spring-shop/    Spring Boot 4 쇼핑몰(H2 기본, mysql 프로필). 테스트 21개, CI에서 test와 docker build.
@@ -69,7 +72,7 @@ python3 -m http.server 8765 -d site         # 로컬 확인 → http://localhost
 python3 tools/tests/shoot_lessons.py http-flow.html   # pip install playwright && playwright install chromium
 python3 tools/tests/shoot_blueprints.py rush board
 python3 tools/tests/check_examples.py      # Java 예제 전부 (--sql: MySQL 예제까지, MYSQL_HOST/PORT/PWD)
-python3 tools/tests/check_lab.py           # 실험실 전체 (특정만: ... deadlock rush)
+python3 tools/tests/check_lab.py           # 실험실 전체 (특정만: ... deadlock rush practice)
 python3 tools/tests/check_lessons.py       # 열린 레슨 전부: 단계 수·스크립트 오류·깨진 선·코드 넘침·잘림·선 각도·데이터 실수
                                            # (특정만: ... dns big-o, 그림 모음: --shots → shots/lessons/<id>.png)
 ```
@@ -138,3 +141,6 @@ const LEARN=[['배울 내용', 체크되는 단계 idx]];
    클라우드·로그·분산 추적·장애 대응 4개. 동시성·성능·배포를 3단계로 옮기고 자료구조를 1단계 앞쪽으로)
 10. ~~약점 보완~~ (완료: 레슨 끝 퀴즈 `quiz-data.js`, 실행 예제 `examples/`와 `check_examples.py`, 알고리즘 레슨 문제 풀이 코드,
    새 레슨 7개: Java 컬렉션·제네릭·예외, Spring Security, Kubernetes 기초, 실시간 통신, HTTP/2·3)
+11. ~~참고 사이트 비교 후 연습 추가~~ (완료: 실험실에 약점 찾기 3개, 계산하기 3세트, 섹션별 빠른 점검. 다크 모드에서 블록 면 글자가 안 보이던 문제 수정)
+12. 다음 후보: 알고리즘 레슨에 단계와 함께 줄이 강조되는 의사코드 패널과 연산 횟수 카운터(byte-sized-algorithms 방식),
+   네트워크 레슨에 패킷 표(번호·시간·출발·도착·프로토콜)와 시퀀스 다이어그램 보기(protocol-explorer 방식)

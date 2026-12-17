@@ -12,6 +12,8 @@
     red:    { top: '#f6dcd5', l: '#eac2b8', r: '#dca99c' }
   };
   const INK = 'var(--ink)';
+  // 블록 면은 다크 모드에서도 밝은 파스텔이라, 면 위의 글자와 아이콘은 늘 진한 색으로 (--ink를 그 묶음 안에서만 바꿈)
+  const onFace = (E, g) => E('g', { style: '--ink:#2f3833' }, g);
 
   // 꼭짓점을 둥글게 깎은 다각형 path
   function roundPoly(pts, r) {
@@ -428,10 +430,11 @@
       if (n.face && (n.k === 'server' || n.k === 'store' || n.k === 'redis')) {
         const tone = n.tone || (n.k === 'store' ? 'amber' : n.k === 'redis' ? 'coral' : 'blue');
         const b = block(E, g, x, y + 12, 68, 42, tone, 34); top = b.top;
-        ICON[n.icon || 'server'](E, g, x, b.cy - 14);
+        const fg = onFace(E, g);
+        ICON[n.icon || 'server'](E, fg, x, b.cy - 14);
         const lines = String(n.label).split('\n'), y0 = b.cy + 15;
-        lines.forEach((ln, i) => T(g, x, y0 + i * 19, ln, { 'font-weight': 800, 'font-size': 17 }));
-        if (n.sub) T(g, x, y0 + lines.length * 19 - 1, n.sub, { 'font-size': 12.5, 'font-weight': 600, fill: 'var(--ink)', opacity: .72 });
+        lines.forEach((ln, i) => T(fg, x, y0 + i * 19, ln, { 'font-weight': 800, 'font-size': 17 }));
+        if (n.sub) T(fg, x, y0 + lines.length * 19 - 1, n.sub, { 'font-size': 12.5, 'font-weight': 600, fill: 'var(--ink)', opacity: .72 });
         if (n.count > 1) { const tx = x - 40, ty = b.cy - 21; E('rect', { x: tx - 16, y: ty - 10, width: 32, height: 20, rx: 10, fill: 'var(--ink)' }, g); T(g, tx, ty + 4.5, '×' + n.count, { 'font-size': 12.5, 'font-weight': 800, fill: 'var(--card)' }); }
         return top;
       }
@@ -440,7 +443,7 @@
         E('path', { d: `M${x - 42},${y - 30} v48 a42,15 0 0 0 84,0 v-48`, fill: t.l, stroke: INK, 'stroke-width': 2.3 }, g);
         E('path', { d: `M${x},${y + 33} a42,15 0 0 0 42,-15 v-48 h-42z`, fill: t.r, opacity: .55 }, g);
         top = E('ellipse', { cx: x, cy: y - 30, rx: 42, ry: 15, fill: t.top, stroke: INK, 'stroke-width': 2.3 }, g);
-        ICON[n.icon || 'db'](E, g, x, y + 2);
+        ICON[n.icon || 'db'](E, onFace(E, g), x, y + 2);
         pill(E, T, g, x + 50, y - 26, n.label, 'db', false, true);
         if (n.sub) T(g, x + 52, y - 2, n.sub, { 'text-anchor': 'start', 'font-size': 12.5, 'font-weight': 600, opacity: .7 });
         return top;
@@ -460,7 +463,7 @@
         const tone = n.tone || (n.k === 'store' ? 'amber' : n.k === 'redis' ? 'coral' : 'blue');
         const b = block(E, g, x, y + 6, 46, 30, tone, 22); top = b.top;
         const ic = n.icon || (n.k === 'store' ? 'store' : n.k === 'redis' ? 'bolt' : 'server');
-        ICON[ic](E, g, b.cx, b.cy);
+        ICON[ic](E, onFace(E, g), b.cx, b.cy);
         if (n.count > 1) { const tx = x + 46, ty = y - 50; E('rect', { x: tx - 15, y: ty - 10, width: 30, height: 19, rx: 9.5, fill: 'var(--ink)' }, g); T(g, tx, ty + 4, '×' + n.count, { 'font-size': 11, 'font-weight': 700, fill: 'var(--card)' }); }
       }
       if (n.k === 'db') {
@@ -468,7 +471,7 @@
         E('path', { d: `M${x - 38},${y - 32} v42 a38,14 0 0 0 76,0 v-42`, fill: t.l, stroke: INK, 'stroke-width': 1.7 }, g);
         E('path', { d: `M${x},${y + 24} a38,14 0 0 0 38,-14 v-42 h-38z`, fill: t.r, opacity: .55 }, g);
         top = E('ellipse', { cx: x, cy: y - 32, rx: 38, ry: 14, fill: t.top, stroke: INK, 'stroke-width': 1.7 }, g);
-        ICON[n.icon || 'user'](E, g, x, y - 4);
+        ICON[n.icon || 'user'](E, onFace(E, g), x, y - 4);
       }
       const icon = n.k === 'person' || n.k === 'eve' || n.k === 'crowd' ? 'user' : n.k === 'db' ? 'db' : null;
       pill(E, T, g, x, ly, n.label, icon, n.k === 'eve');

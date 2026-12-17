@@ -91,7 +91,7 @@ push·PR마다 [GitHub Actions](.github/workflows/check.yml)에서 자동으로 
 |---|---|
 | 생성 파일 일치 | 원본(`content/`, 템플릿)을 고치고 다시 빌드하지 않은 채 커밋한 경우 |
 | `check_lessons.py` | 스크립트 오류, 커리큘럼과 다른 단계 수, 깨진 선(NaN), 설명 칸을 넘친 코드, 확대 후 화면 밖으로 잘린 블록, 격자 축을 벗어난 연결선, 없는 노드를 가리키는 데이터 실수 |
-| `check_lab.py` | 장애 시나리오 23개를 단서 → 오답 → 정답 → 정리까지 진행해 보고, 선착순 시뮬레이션은 전략마다 동시 요청 32개를 보내 "락 없음만 재고가 깨지는지" 확인 |
+| `check_lab.py` | 장애 시나리오 23개를 단서 → 오답 → 정답 → 정리까지 진행해 보고, 선착순 시뮬레이션은 전략마다 동시 요청 32개를 보내 "락 없음만 재고가 깨지는지" 확인. 연습 페이지는 약점을 다 찾는지, 계산 채점이 맞는지, 섹션별 빠른 점검이 끝까지 풀리는지 확인 |
 
 실제로 이 검사로 잡은 문제: 템플릿 변수와 이름이 겹친 레슨 데이터(`const T`)로 페이지가 통째로 깨진 것,
 노드가 적은 단계에서 블록이 화면 밖으로 잘리던 것 등.
@@ -108,6 +108,7 @@ site/                 배포되는 정적 사이트 (Vercel Root Directory)
   bp-*.html           설계도 (bp-shop.html이 틀, 나머지는 생성됨)
   cheatsheet.html     치트시트
   lab.html, lab-data.js, lab-rush.html   실험실
+  practice.html, practice-data.js        실험실 연습: 약점 찾기, 계산하기, 빠른 점검
   interview.html      면접 질문 (interview-data.js)
   quiz-data.js        레슨 끝 퀴즈
 examples/             직접 실행하는 Java 예제, SQL 예제(MySQL docker compose), Spring Boot 쇼핑몰(spring-shop, 테스트 21개)
