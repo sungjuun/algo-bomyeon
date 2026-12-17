@@ -78,6 +78,55 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 4px;font:inherit}
 .learn li{display:flex;gap:10px;padding:6px 0;font-size:13px}
 .learn li::before{content:"";flex:none;width:16px;height:16px;border:1.5px solid var(--line);border-radius:3px;margin-top:3px;background:var(--card)}
 .learn li.ok::before{background:var(--o) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6l3 3 5-6' fill='none' stroke='%232e2924' stroke-width='2'/%3E%3C/svg%3E") center/10px no-repeat}
+/* 의사코드 패널 (알고리즘 레슨): "배울 내용" 칸에 탭으로 */
+[hidden]{display:none!important}
+.ltabs{display:flex;gap:4px;margin-bottom:10px;border-bottom:1.5px solid var(--line)}
+.ltabs button{border:0;background:none;padding:4px 10px 7px;font-size:13.5px;font-weight:700;color:var(--mute);border-bottom:2.5px solid transparent;margin-bottom:-1.5px;cursor:pointer}
+.ltabs button.on{color:var(--ink);border-color:var(--ink)}
+.cnts{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.cnts div{flex:1 1 auto;border:1.5px solid var(--line);border-radius:6px;padding:3px 10px;background:var(--card);min-width:80px}
+.cnts small{display:block;font-size:11px;color:var(--mute)}
+.cnts b{font:700 13.5px "JetBrains Mono",monospace;white-space:nowrap}
+.code{list-style:none;margin:0;padding:6px 0;background:#2b302d;border-radius:6px;overflow-x:auto}
+.learn .code li{display:flex;gap:10px;padding:1px 10px 1px 0;font:12.5px/1.65 "JetBrains Mono",monospace;color:#d7ded9;border-left:3px solid transparent;transition:background .2s}
+.code li span{flex:none;width:26px;text-align:right;color:#7d8a83;user-select:none}
+.code li code{white-space:pre;background:none;padding:0;color:inherit;font:inherit}
+.code li.on{background:rgba(232,190,110,.2);border-left-color:#e8be6e;color:#fff}
+.code li.on span{color:#e8be6e}
+#codeBox{display:flex;flex-direction:column;min-height:0}
+#codeBox .code{flex:1 1 auto;min-height:0;overflow:auto}
+.learn .code li::before{content:none}
+/* 패킷 표와 시퀀스 보기 (네트워크 레슨) */
+.views{display:flex;border:1.5px solid var(--line);border-radius:5px;overflow:hidden;background:var(--card);margin-right:4px}
+.views button{border:0;background:none;padding:0 12px;font-size:13px;font-weight:700;color:var(--mute);height:35px;cursor:pointer}
+.views button+button{border-left:1.5px solid var(--line)}
+.views button.on{background:var(--ink);color:var(--card)}
+.pview{flex:1 1 0;min-height:300px;display:flex;flex-direction:column;padding:10px 12px 50px;background:var(--card)}
+.pempty{margin:auto;color:var(--mute);font-size:14px}
+.pfoot{font-size:11.5px;color:var(--mute);margin:6px 0 0}
+.ptbl{flex:1 1 0;min-height:120px;overflow:auto;border:1.5px solid var(--line);border-radius:6px}
+.ptbl table{border-collapse:collapse;width:100%;font-size:12.5px}
+.ptbl th{position:sticky;top:0;background:var(--l);text-align:left;font-weight:700;padding:6px 8px;white-space:nowrap}
+.ptbl td{padding:5px 8px;white-space:nowrap;border-top:1px solid var(--line);font-family:"JetBrains Mono",monospace;font-size:12px;vertical-align:top}
+.ptbl td small{display:block;font-size:10.5px;color:var(--mute)}
+.ptbl td i{font-style:normal;font-weight:700;padding:1px 7px;border-radius:4px;color:#2f3833}
+.ptbl td em{font-style:normal;color:var(--red);font-weight:700}
+.ptbl tr:not(.new) td{color:var(--mute)}
+.ptbl tr.new td{background:color-mix(in srgb,var(--pB) 9%,transparent)}
+.ptbl tr.lost td{text-decoration:line-through;text-decoration-color:var(--red)}
+.ptbl td:nth-child(6){white-space:normal}
+.ptbl tr.has{cursor:pointer}.ptbl tr.has td:nth-child(6){text-decoration:underline dotted;text-underline-offset:3px}
+.ptbl tr.sel td{background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--ink)}
+.pdet{flex:none;margin-top:8px;font-size:12.5px;color:var(--mute);min-height:18px;max-height:30%;overflow:auto}
+.pdet b{display:block;color:var(--ink);font-size:13px;margin-bottom:4px}
+.pdet dl{margin:0;display:grid;grid-template-columns:repeat(2,auto minmax(0,1fr));gap:2px 12px}
+.pdet div{display:contents}.pdet dt{font-weight:700;color:var(--ink)}.pdet dd{margin:0;font-family:"JetBrains Mono",monospace;color:var(--ink)}
+.pseqh{flex:none;border-bottom:1.5px solid var(--line)}
+.pseqw{flex:1 1 0;min-height:120px;overflow-y:auto;overflow-x:hidden}
+.pseq{display:block;font-family:"Pretendard Variable",Pretendard,sans-serif;fill:var(--ink)}
+.pseq .m{fill:var(--mute)}
+.pseq .lane{stroke:var(--line);stroke-width:1.5;stroke-dasharray:4 4}
+
 /* 한 화면 배치: 넓고 충분히 높은 화면에서는 페이지가 스크롤되지 않고, 그림이 남는 높이를 다 쓰고, 설명만 칸 안에서 스크롤 */
 @media(min-width:1180px) and (min-height:620px){
 main{height:calc(100vh - 60px);min-height:0;align-items:stretch;padding:14px 18px;gap:14px}
@@ -98,5 +147,8 @@ main>aside{min-height:0;gap:14px}
 .learn li{padding:4px 0}
 .chip{padding:4px 10px}.chip small{font-size:11.5px;white-space:nowrap}.chip b{font-size:14.5px;white-space:nowrap}
 .learn{max-height:32%}
+.learn.has-code{max-height:44%;display:flex;flex-direction:column;overflow:hidden}
+.learn.has-code #codeBox,.learn.has-code #learn{flex:1 1 auto;min-height:0}
+.learn.has-code #learn{overflow-y:auto}
 }
 @media(min-width:1180px) and (max-width:1500px) and (min-height:620px){main{grid-template-columns:minmax(0,1fr) minmax(300px,340px)}.thead h1{font-size:26px}}

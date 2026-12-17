@@ -17,3 +17,21 @@ const S=[
  {note:["web","keep-alive · 캐시 사용"],t:'두 번째 요청은 더 빨라요',tag:'정리',cap:'재사용',b:'성준이 다른 상품을 누르면 DNS는 캐시에서 바로, TCP·TLS 연결은 열어 둔 걸 그대로 다시 써요(keep-alive). 남은 건 HTTP 요청과 서버 처리뿐이에요.',i:'처음 한 번의 준비 비용을 아끼는 게 웹 성능의 큰 부분이에요.',show:['minji','web','dns','srv','db'],flow:[['web','web','ok','DNS 캐시 · 연결 재사용'],['web','srv','q','GET /product/77'],['srv','db','q','SELECT … id = 77'],['db','srv','ok','상품 정보'],['srv','web','ok','200 OK']],c:['재사용','연결 유지','60ms','캐시 적중'],good:2}
 ];
 const LEARN=[['DNS가 하는 일',1],['TCP 3-way handshake',2],['TLS와 인증서',3],['HTTP 요청 메시지',4],['서버 처리와 응답',6],['연결 재사용과 캐시',7]];
+const PKT={"hosts": {"pc": ["성준 노트북", "192.168.0.7"], "dns": ["DNS 리졸버", "1.1.1.1"], "srv": ["shop.example", "203.0.113.10"], "db": ["상품 DB", "10.0.0.5"]}, "rows": [
+ {"t": 0, "a": "pc", "b": "dns", "p": "DNS", "i": "A? shop.example", "n": 74, "d": [["질의 이름", "shop.example"], ["레코드 종류", "A (IPv4 주소)"], ["전송", "UDP 53번 포트"]]}, 
+ {"t": 18, "a": "dns", "b": "pc", "p": "DNS", "i": "답: 203.0.113.10 (TTL 300)", "n": 90}, 
+ {"t": 19, "a": "pc", "b": "srv", "p": "TCP", "i": "SYN Seq=0", "n": 66, "d": [["출발 포트", "52814 (운영체제가 고른 임시 포트)"], ["도착 포트", "443 (https)"], ["플래그", "SYN: 연결하고 싶어요"], ["Seq", "0 (상대값)"]]}, 
+ {"t": 31, "a": "srv", "b": "pc", "p": "TCP", "i": "SYN-ACK Seq=0 Ack=1", "n": 66}, 
+ {"t": 31, "a": "pc", "b": "srv", "p": "TCP", "i": "ACK Ack=1", "n": 54}, 
+ {"t": 32, "a": "pc", "b": "srv", "p": "TLS", "i": "ClientHello (SNI shop.example)", "n": 517}, 
+ {"t": 44, "a": "srv", "b": "pc", "p": "TLS", "i": "ServerHello · 인증서 · Finished", "n": 2980}, 
+ {"t": 45, "a": "pc", "b": "srv", "p": "TLS", "i": "Finished", "n": 80}, 
+ {"t": 46, "a": "pc", "b": "srv", "p": "HTTP", "i": "GET /product/42 (TLS 안에서)", "n": 412, "d": [["요청 줄", "GET /product/42 HTTP/1.1"], ["Host", "shop.example"], ["Cookie", "SESSION=8f2c…"], ["Accept", "text/html"], ["밖에서 보이는 것", "TLS Application Data (암호화됨)"]]}, 
+ {"t": 48, "a": "srv", "b": "db", "p": "MySQL", "i": "SELECT … WHERE id = 42", "n": 120}, 
+ {"t": 51, "a": "db", "b": "srv", "p": "MySQL", "i": "결과 1행", "n": 380}, 
+ {"t": 63, "a": "srv", "b": "pc", "p": "HTTP", "i": "200 OK text/html (18 KB)", "n": 18400, "d": [["상태 줄", "HTTP/1.1 200 OK"], ["Content-Type", "text/html; charset=utf-8"], ["Cache-Control", "no-cache"], ["Connection", "keep-alive (연결을 열어 둬요)"]]}, 
+ {"t": 64, "a": "pc", "b": "srv", "p": "TCP", "i": "ACK", "n": 54}, 
+ {"t": 2010, "a": "pc", "b": "srv", "p": "HTTP", "i": "GET /product/43 (연결 재사용)", "n": 410}, 
+ {"t": 2012, "a": "srv", "b": "db", "p": "MySQL", "i": "SELECT … WHERE id = 43", "n": 120}, 
+ {"t": 2015, "a": "db", "b": "srv", "p": "MySQL", "i": "결과 1행", "n": 380}, 
+ {"t": 2027, "a": "srv", "b": "pc", "p": "HTTP", "i": "200 OK text/html (17 KB)", "n": 17200}], "at": [0, 2, 5, 8, 9, 11, 13, 17], "foot": "시간·주소·크기는 학습용 예시예요. 실제로 보려면 Wireshark나 브라우저 개발자 도구의 Network 탭"};

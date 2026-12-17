@@ -26,3 +26,20 @@ const S=[
   flow:[['web','h1','q',''],['web','h2','q',''],['h2','tcp','q',''],['web','quic','q',''],['quic','srv','ok','']],c:['HTTP/1.1','HTTP/2','HTTP/3','의미는 그대로'],good:2}
 ];
 const LEARN=[['HTTP/1.1의 Head-of-Line 블로킹',1],['HTTP/2 멀티플렉싱',2],['HPACK 헤더 압축',3],['TCP 수준의 막힘',4],['HTTP/3와 QUIC',5],['Nginx에서 켜고 확인하기',6]];
+const PKT={"hosts": {"pc": ["브라우저", "192.168.0.7"], "srv": ["shop.example", "203.0.113.10"]}, "rows": [
+ {"t": 0, "a": "pc", "b": "srv", "p": "HTTP/1.1", "i": "GET /hero.jpg", "n": 420}, 
+ {"t": 180, "a": "srv", "b": "pc", "p": "HTTP/1.1", "i": "200 OK hero.jpg (900 KB)", "n": 900000}, 
+ {"t": 181, "a": "pc", "b": "srv", "p": "HTTP/1.1", "i": "GET /app.css (앞 응답이 끝난 뒤)", "n": 400}, 
+ {"t": 196, "a": "srv", "b": "pc", "p": "HTTP/1.1", "i": "200 OK app.css (12 KB)", "n": 12000}, 
+ {"t": 200, "a": "pc", "b": "srv", "p": "HTTP/2", "i": "HEADERS 스트림 1: GET /hero.jpg", "n": 160}, 
+ {"t": 200, "a": "pc", "b": "srv", "p": "HTTP/2", "i": "HEADERS 스트림 3: GET /app.css", "n": 40}, 
+ {"t": 214, "a": "srv", "b": "pc", "p": "HTTP/2", "i": "DATA 스트림 3: app.css 끝", "n": 12000}, 
+ {"t": 215, "a": "srv", "b": "pc", "p": "HTTP/2", "i": "DATA 스트림 1: hero.jpg 조각", "n": 16384}, 
+ {"t": 216, "a": "pc", "b": "srv", "p": "HTTP/2", "i": "HEADERS 스트림 5: GET /app.js (28 B)", "n": 28, "d": [["표 번호로 보낸 것", ":method GET, :scheme https, cookie, user-agent"], ["새로 보낸 것", ":path /app.js"], ["크기", "처음 요청 약 480 B → 28 B"]]}, 
+ {"t": 230, "a": "srv", "b": "pc", "p": "TCP", "i": "스트림 1 조각을 실은 패킷", "n": 1400, "lost": true}, 
+ {"t": 231, "a": "srv", "b": "pc", "p": "HTTP/2", "i": "DATA 스트림 5: app.js (TCP가 붙잡아 둠)", "n": 30000, "d": [["도착", "이미 노트북에 와 있어요"], ["못 쓰는 이유", "앞 순서의 TCP 조각이 빠져 앱으로 못 올라가요"], ["풀리는 때", "사라진 조각이 재전송되어 올 때"]]}, 
+ {"t": 260, "a": "srv", "b": "pc", "p": "TCP", "i": "재전송 → 이제야 스트림 5도 전달", "n": 1400}, 
+ {"t": 300, "a": "pc", "b": "srv", "p": "HTTP/3", "i": "QUIC 스트림 0: GET /hero.jpg", "n": 120}, 
+ {"t": 300, "a": "pc", "b": "srv", "p": "HTTP/3", "i": "QUIC 스트림 4: GET /app.js", "n": 60}, 
+ {"t": 330, "a": "srv", "b": "pc", "p": "HTTP/3", "i": "스트림 0 조각", "n": 1350, "lost": true}, 
+ {"t": 331, "a": "srv", "b": "pc", "p": "HTTP/3", "i": "스트림 4: app.js 도착 → 바로 사용", "n": 30000, "d": [["QUIC", "스트림마다 순서를 따로 관리해요"], ["결과", "스트림 0이 기다리는 동안에도 app.js는 바로 실행"]]}], "at": [0, 4, 8, 9, 12, 16, 16, 16]};

@@ -28,3 +28,6 @@ const S=[
   flow:[['mB','room','ok',''],['mC','room','ok',''],['mE','room','ok','']],c:['일찍 끝남','정렬 + 훑기','3건','반례부터'],good:3}
 ];
 const LEARN=[['그리디의 아이디어',0],['잘못된 기준과 반례',2],['일찍 끝나는 것부터',3],['정렬 + 한 번 훑기',4],['교환 논증',5],['그리디가 실패할 때',6]];
+const CODE={lines:["meetings.sort(by: 끝나는 시각)", "last_end = 0; picked = []", "for m in meetings:", "  if m.start >= last_end:", "    picked.add(m)", "    last_end = m.end"],
+ at:[[], [], [], [1, 2, 3, 4, 5, 6], [3, 4, 5, 6], [1], [], []],
+ cnt:{"받은 회의": ["–", "A (1건)", "B C E (3건)", "B", "B C E (3건)", "–", "–", "–"]}};

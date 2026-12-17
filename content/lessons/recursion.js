@@ -45,3 +45,6 @@ const S=[
   flow:[['a','root','ok',''],['b','root','ok','']],c:['재귀','깊이 주의','합치기','기저 조건 먼저'],good:3}
 ];
 const LEARN=[['재귀가 맞는 구조',0],['자기 자신을 다시 부르기',1],['기저 조건',2],['답을 위로 합치기',3],['호출 스택과 깊이',4],['분할 정복',5],['중복 호출 문제',6]];
+const CODE={lines:["count(cat):", "  if cat.children 없음:", "    return cat.items          // 기저 조건", "  total = cat.items", "  for child in cat.children:", "    total += count(child)     // 자기 자신 호출", "  return total", "", "fib(n): return fib(n-1) + fib(n-2)  // 중복!"],
+ at:[[1], [1, 5, 6], [2, 3], [4, 5, 6, 7], [6], [], [9], [1, 2, 3, 4, 5, 6, 7]],
+ cnt:{"스택 깊이": ["–", "2칸", "3칸", "1칸", "3칸", "–", "–", "–"]}};

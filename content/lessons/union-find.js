@@ -33,3 +33,6 @@ const S=[
   flow:[['tu','to','ok','1'],['tu','tc','ok','2'],['to','tp','ok','3'],['to','tr','ok','4']],c:['회원 → … → 통계','진입 차수','O(V + E)','사이클이면 불가'],good:2}
 ];
 const LEARN=[['같은 그룹 묻기',0],['parent와 대표',1],['union',2],['find',3],['경로 압축',4],['사이클 판별과 최소 신장 트리',5],['위상 정렬',6]];
+const CODE={lines:["find(x):", "  if parent[x] != x:", "    parent[x] = find(parent[x])   // 경로 압축", "  return parent[x]", "", "union(a, b):", "  ra, rb = find(a), find(b)", "  if ra != rb: parent[rb] = ra", "", "topo():                // 위상 정렬", "  q = 먼저 할 게 없는 작업들", "  while q: v = q.pop(); 결과 += v", "    for w in next[v]:", "      if --indeg[w] == 0: q.push(w)"],
+ at:[[], [], [6, 7, 8], [1, 2, 4], [3], [6, 7, 8], [10, 11], [11, 12, 13, 14]],
+ cnt:{"그룹 수": ["–", "6개", "3개", "3개", "3개", "–", "–", "–"]}};

@@ -31,3 +31,22 @@ const S=[
   flow:[['ML','F','ok',''],['MR','F','ok','']],c:['상황별','log n 단계','n log n','라이브러리 사용'],good:3}
 ];
 const LEARN=[['O(n²) 정렬의 한계',0],['삽입 정렬',1],['분할 정복으로 나누기',3],['정렬된 두 목록 합치기',4],['병합 정렬의 O(n log n)',5],['퀵 정렬과 TimSort',6],['안정 정렬',7]];
+const CODE={lines:[
+ 'insertion_sort(a):',
+ '  for i in 1 .. n-1:',
+ '    j = i',
+ '    while j > 0 and a[j-1] > a[j]:',
+ '      swap(a[j-1], a[j]); j -= 1',
+ '',
+ 'merge_sort(a):',
+ '  if len(a) <= 1: return a',
+ '  L = merge_sort(a[0 : mid])',
+ '  R = merge_sort(a[mid : n])',
+ '  return merge(L, R)',
+ '',
+ 'merge(L, R):',
+ '  while L and R:',
+ '    out += (L[0] <= R[0] ? L : R).pop_front()',
+ '  return out + L + R'],
+ at:[[],[1,2,3,4,5],[7,9,10],[8],[11,13,14,15],[13,14,15],[],[]],
+ cnt:{'병합 비교':['–','–','0','0','2','5','–','–'],'남은 목록':['–','–','2개','4개','2개','1개','–','–']}};

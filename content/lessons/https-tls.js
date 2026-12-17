@@ -25,3 +25,12 @@ const S=[
   flow:[['ca','api','ok','자동 갱신'],['api','web','ok','HSTS']],c:['HTTPS','암호화','인증 ✓','만료 관리 필수'],w:3}
 ];
 const LEARN=[['HTTP 평문의 위험',0],['TLS가 하는 세 가지',1],['인증서와 CA',2],['TLS 핸드셰이크',3],['인증서 검증',4],['세션 키 교환',5],['인증서 운영과 HSTS',7]];
+const PKT={"hosts": {"pc": ["브라우저", "192.168.0.7"], "api": ["shop.example", "203.0.113.10"]}, "rows": [
+ {"t": 0, "a": "pc", "b": "api", "p": "HTTP", "i": "POST /login (평문, 80번 포트)", "n": 380, "d": [["엿보는 사람에게 보이는 것", "POST /login HTTP/1.1"], ["본문", "id=sungjun&pw=cafe1234 (그대로 보여요)"]]}, 
+ {"t": 1000, "a": "pc", "b": "api", "p": "TLS", "i": "ClientHello (TLS 1.3, 키 교환 값)", "n": 517, "d": [["지원 버전", "TLS 1.3, 1.2"], ["암호 방식", "TLS_AES_128_GCM_SHA256 외"], ["키 교환 값", "X25519 공개 값 32 B"], ["SNI", "shop.example (이건 평문으로 보여요)"]]}, 
+ {"t": 1012, "a": "api", "b": "pc", "p": "TLS", "i": "ServerHello (방식 선택, 키 교환 값)", "n": 122}, 
+ {"t": 1012, "a": "api", "b": "pc", "p": "TLS", "i": "인증서 + 서명 (CertificateVerify)", "n": 2900, "d": [["주체", "shop.example"], ["발급자", "Example CA"], ["유효 기간", "2026-03-01 ~ 2026-12-31"], ["공개키", "ECDSA P-256"]]}, 
+ {"t": 1013, "a": "api", "b": "pc", "p": "TLS", "i": "Finished", "n": 74}, 
+ {"t": 1014, "a": "pc", "b": "api", "p": "TLS", "i": "Finished", "n": 74}, 
+ {"t": 1015, "a": "pc", "b": "api", "p": "TLS", "i": "Application Data (POST /login)", "n": 420, "d": [["엿보는 사람에게 보이는 것", "17 03 03 01 a4 8f 2c 91 …"], ["안에 든 것", "POST /login과 비밀번호 (세션 키로만 열려요)"]]}, 
+ {"t": 1030, "a": "api", "b": "pc", "p": "TLS", "i": "Application Data (응답)", "n": 1300}], "at": [1, 1, 1, 4, 4, 6, 8, 8], "foot": "1번은 http://로 보냈을 때, 2번부터는 https://로 TCP 연결 뒤에 오가는 패킷이에요. 값은 학습용 예시"};

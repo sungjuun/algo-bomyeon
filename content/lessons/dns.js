@@ -26,3 +26,16 @@ const S=[
   flow:[['web','res','q','이름'],['res','root','q',''],['res','tld','q',''],['res','auth','q',''],['res','web','ok','IP']],c:['전체','캐시 활용','3단계','TTL 설계가 중요'],good:3}
 ];
 const LEARN=[['이름을 IP로 바꾸는 이유',0],['리졸버의 역할',1],['루트·TLD·권한 서버',4],['TTL과 캐시',5],['레코드 종류',6],['dig로 확인하기',7]];
+const PKT={"hosts": {"pc": ["브라우저", "192.168.0.7"], "res": ["리졸버", "1.1.1.1"], "root": ["루트", "198.41.0.4"], "tld": [".com TLD", "192.5.6.30"], "auth": ["권한 서버", "ns1.example.com"]}, "rows": [
+ {"t": 0, "a": "pc", "b": "res", "p": "DNS", "i": "A? shop.example.com", "n": 74, "d": [["ID", "0x3a1f (답과 짝을 맞추는 번호)"], ["질의", "shop.example.com, A 레코드"], ["RD", "1: 끝까지 찾아 주세요"], ["전송", "UDP 53번 포트"]]}, 
+ {"t": 2, "a": "res", "b": "root", "p": "DNS", "i": "A? shop.example.com", "n": 74}, 
+ {"t": 14, "a": "root", "b": "res", "p": "DNS", "i": "위임: .com은 a.gtld-servers.net", "n": 520}, 
+ {"t": 15, "a": "res", "b": "tld", "p": "DNS", "i": "A? shop.example.com", "n": 74}, 
+ {"t": 31, "a": "tld", "b": "res", "p": "DNS", "i": "위임: example.com은 ns1.example.com", "n": 260}, 
+ {"t": 32, "a": "res", "b": "auth", "p": "DNS", "i": "A? shop.example.com", "n": 74}, 
+ {"t": 47, "a": "auth", "b": "res", "p": "DNS", "i": "답: 203.0.113.10 (TTL 300)", "n": 90, "d": [["답", "shop.example.com A 203.0.113.10"], ["TTL", "300초 동안 기억해도 돼요"], ["AA", "1: 권한 있는 답"]]}, 
+ {"t": 48, "a": "res", "b": "pc", "p": "DNS", "i": "답: 203.0.113.10 (TTL 300)", "n": 90}, 
+ {"t": 60000, "a": "pc", "b": "res", "p": "DNS", "i": "A? shop.example.com (1분 뒤)", "n": 74}, 
+ {"t": 60002, "a": "res", "b": "pc", "p": "DNS", "i": "답: 203.0.113.10 (캐시, TTL 240 남음)", "n": 90}, 
+ {"t": 60100, "a": "pc", "b": "res", "p": "DNS", "i": "A? www.example.com", "n": 74}, 
+ {"t": 60103, "a": "res", "b": "pc", "p": "DNS", "i": "답: CNAME shop.example.com → A 203.0.113.10", "n": 120, "d": [["CNAME", "www.example.com은 shop.example.com의 다른 이름"], ["A", "shop.example.com 203.0.113.10"], ["한 번에", "리졸버가 별명을 따라가 최종 주소까지 함께 줘요"]]}], "at": [0, 1, 3, 5, 8, 10, 12, 12]};

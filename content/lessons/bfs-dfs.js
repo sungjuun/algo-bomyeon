@@ -28,3 +28,6 @@ const S=[
   flow:[['s','a','q',''],['s','b','q',''],['a','c','q',''],['a','d','q',''],['b','e','q',''],['d','f','ok','']],c:['BFS','큐','거리 순서','최단 거리'],good:3}
 ];
 const LEARN=[['그래프와 인접 리스트',0],['BFS와 큐',1],['방문 표시',2],['BFS의 최단 거리',3],['DFS와 스택·재귀',4],['DFS가 맞는 문제',5],['BFS와 DFS 비교',6]];
+const CODE={lines:["bfs(start):", "  queue = [start]; visited = {start}", "  while queue:", "    v = queue.pop_front()", "    for w in adj[v]:", "      if w not in visited:", "        visited.add(w); queue.push(w)", "", "dfs(v):", "  visited.add(v)", "  for w in adj[v]:", "    if w not in visited: dfs(w)"],
+ at:[[], [1, 2, 4, 5, 6, 7], [3, 4, 5, 6, 7], [3, 4, 5, 6, 7], [9, 10, 11, 12], [11, 12], [], [1, 2, 3, 4, 5, 6, 7]],
+ cnt:{"큐": ["–", "지우 민호", "서연 하준 유나", "유나 도윤", "–", "–", "–", "–"], "방문": ["–", "3명", "6명", "7명", "3명", "7명", "–", "–"]}};

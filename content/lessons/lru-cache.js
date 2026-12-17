@@ -31,3 +31,6 @@ const S=[
   flow:[['map','p9','ok',''],['hd','p9','ok','']],c:['맵 + 리스트','O(1)','LRU','설계 감각'],good:1}
 ];
 const LEARN=[['캐시가 가득 찼을 때',0],['LRU 정책',1],['맵과 리스트를 합치는 이유',2],['이중 연결 리스트',3],['get: 맨 앞으로',4],['put: 맨 뒤 제거',5],['LinkedHashMap과 Redis',6]];
+const CODE={lines:["get(key):", "  node = map.get(key)            // O(1)", "  if node 없음: return 없음", "  list.remove(node)              // O(1)", "  list.add_front(node)", "  return node.value", "", "put(key, value):", "  if map.size == capacity:", "    old = list.remove_last()     // 가장 오래 안 쓴 것", "    map.delete(old.key)", "  node = list.add_front(key, value)", "  map.set(key, node)"],
+ at:[[8, 9], [10], [2, 4, 5, 10], [4, 5], [1, 2, 4, 5, 6], [8, 9, 10, 11, 12, 13], [], []],
+ cnt:{"캐시 (앞 → 뒤)": ["9 → 3 → 7", "9 → 3 → 7", "9 → 3 → 7", "9 → 3 → 7", "3 → 9 → 7", "5 → 3 → 9", "–", "–"]}};

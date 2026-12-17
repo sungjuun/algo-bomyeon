@@ -47,7 +47,9 @@ def data_source(html):
         z = next(i for i, l in enumerate(lines) if i > a and l.startswith('const LEARN='))
     except StopIteration:
         return None
-    return '\n'.join(lines[a:z + 1])
+    # LEARN 뒤에 의사코드(CODE)·패킷(PKT) 데이터가 붙어 있으면 거기까지
+    e = next((i for i, l in enumerate(lines) if i > z and l.startswith('const svg=document.getElementById')), z + 1)
+    return '\n'.join(lines[a:e])
 
 
 DATA_CHECK = r"""(src) => {
@@ -76,7 +78,21 @@ DATA_CHECK = r"""(src) => {
     ['w', 'good'].forEach(f => { if (s[f] !== undefined && (s[f] < 0 || s[f] >= nc)) out.push(`${tag}: ${f}=${s[f]}가 칩 ${nc}개 범위 밖`); });
   });
   LEARN.forEach(([t, i]) => { if (i < 0 || i >= S.length) out.push(`LEARN '${t}': 없는 단계 ${i}`); });
-  return {out, warn};
+  // 의사코드 패널: 단계 수, 줄 번호 범위, 카운터 길이
+  const X = new Function(src + ';return {C: typeof CODE === "undefined" ? null : CODE, P: typeof PKT === "undefined" ? null : PKT};')();
+  if (X.C) {
+    if (X.C.at.length !== S.length) out.push(`CODE.at이 ${X.C.at.length}개, 단계는 ${S.length}개`);
+    X.C.at.forEach((a, i) => a.forEach(n => { if (n < 1 || n > X.C.lines.length) out.push(`CODE.at 단계 ${i + 1}: 없는 줄 ${n}`); }));
+    Object.entries(X.C.cnt || {}).forEach(([k, v]) => { if (v.length !== S.length) out.push(`CODE.cnt '${k}'가 ${v.length}개, 단계는 ${S.length}개`); });
+    X.C.lines.forEach((l, i) => { if (l.length > 48) warn.push(`CODE ${i + 1}번 줄이 ${l.length}자 (길면 가로 스크롤)`); });
+  }
+  // 패킷 표: 단계 수, 늘어나기만 하는지, 호스트 이름
+  if (X.P) {
+    if (X.P.at.length !== S.length) out.push(`PKT.at이 ${X.P.at.length}개, 단계는 ${S.length}개`);
+    X.P.at.forEach((n, i) => { if (n > X.P.rows.length) out.push(`PKT.at 단계 ${i + 1}: 줄 ${n}개 > 전체 ${X.P.rows.length}개`); if (i && n < X.P.at[i - 1]) out.push(`PKT.at 단계 ${i + 1}: 줄 수가 줄어듦`); });
+    X.P.rows.forEach((r, j) => { [r.a, r.b].forEach(h => { if (!X.P.hosts[h]) out.push(`PKT ${j + 1}번 줄: 없는 호스트 '${h}'`); }); if (j && r.t < X.P.rows[j - 1].t) out.push(`PKT ${j + 1}번 줄: 시간이 앞 줄보다 이름`); });
+  }
+  return {out, warn, pat: X.P ? X.P.at : null};
 }"""
 
 # 단계마다: 깨진 경로, 넘친 코드 블록, 그리고 보여야 할 블록이 확대된 화면(viewBox) 밖으로 잘리는지.
@@ -178,6 +194,16 @@ def lesson(pg, les, errs, shots):
         check(not r['cut'], f'{lid}: 단계 {i + 1} 블록이 화면 밖으로 잘림 {r["cut"]} (좌표를 0~800, 0~480 쪽으로)')
         if shots and pg.locator('svg#d').count():
             imgs.append(base64.b64encode(pg.locator('svg#d').screenshot()).decode())
+    # 패킷 표·시퀀스 보기: 단계마다 보이는 줄 수가 PKT.at과 같은지
+    if d.get('pat'):
+        for i, k in enumerate(d['pat']):
+            pg.click(f'.dots button >> nth={i}')
+            pg.click('#views button[data-v="pk"]')
+            rows = pg.locator('#pview tbody tr').count()
+            check(rows == k, f'{lid}: 단계 {i + 1} 패킷 표 {rows}줄, 데이터는 {k}줄')
+            pg.click('#views button[data-v="seq"]')
+            check(pg.locator('#pview .pseqw svg.pseq').count() == (1 if k else 0), f'{lid}: 단계 {i + 1} 시퀀스 보기')
+        pg.click('#views button[data-v="d"]')
     for e in errs:
         check(False, f'{lid}: 오류 {e}')
     if shots and imgs:

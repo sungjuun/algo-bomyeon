@@ -31,13 +31,14 @@
         <div class="chip" id="c2"><small>보안</small><b>–</b></div>
         <div class="chip" id="c3"><small>핵심</small><b>–</b></div>
       </div>
+      <div class="pview" id="pview" hidden></div>
       <svg id="d" viewBox="0 0 800 480" role="img" aria-label="사용자들, 로드 밸런서, EC2 서버 두 대, RDS, S3 사이의 다이어그램"></svg>
       <div class="legend">
         <span><i style="background:var(--pB)"></i>요청·호출</span>
         <span><i style="background:var(--acc)"></i>응답·결과</span>
         <span><i style="background:var(--red)"></i>실패·위험</span>
       </div>
-      <div class="ctl"><button id="replay" aria-label="다시 보기">↻</button><button id="pause" aria-label="일시정지">❚❚</button></div>
+      <div class="ctl"><span class="views" id="views" role="tablist" aria-label="보기 방식" hidden><button data-v="d" role="tab">그림</button><button data-v="seq" role="tab">시퀀스</button><button data-v="pk" role="tab">패킷</button></span><button id="replay" aria-label="다시 보기">↻</button><button id="pause" aria-label="일시정지">❚❚</button></div>
     </div>
   </div>
   <div class="panel track">
@@ -56,7 +57,7 @@
     <div class="nav"><button id="prev">← 이전</button><button id="next"><span id="nextLbl"></span><span>→</span></button></div>
     <div class="keys"><kbd>←</kbd> <kbd>→</kbd> 단계 · <kbd>R</kbd> 다시 보기 · <kbd>Space</kbd> 일시정지</div>
   </div>
-  <div class="panel learn"><h3>배울 내용</h3><ul id="learn"></ul></div>
+  <div class="panel learn"><div class="ltabs" id="ltabs" role="tablist" hidden><button data-t="code" role="tab">의사코드</button><button data-t="learn" role="tab">배울 내용</button></div><h3 id="lh">배울 내용</h3><div id="codeBox" hidden><div class="cnts" id="cnts"></div><ol class="code" id="code"></ol></div><ul id="learn"></ul></div>
 </aside>
 </main>
 
@@ -181,6 +182,61 @@ function paraHTML(h){
 dots.innerHTML=S.map((s,i)=>`<button data-i="${i}" aria-label="${i+1}단계: ${s.cap}"><i>${i+1}</i><small>${s.cap}</small></button>`).join('');
 $('learn').innerHTML=LEARN.map(l=>`<li>${l[0]}</li>`).join('');
 
+const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* 의사코드 패널 (알고리즘 레슨). CODE={lines:[...], at:[[강조할 줄 번호(1부터)], ...단계마다], cnt:{이름:[단계마다 값]}} */
+const HASC=typeof CODE!=='undefined',HASP=typeof PKT!=='undefined';
+function ltab(t){[...$('ltabs').children].forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t)});$('codeBox').hidden=t!=='code';$('learn').hidden=t!=='learn'}
+if(HASC){
+  $('ltabs').hidden=false;$('lh').hidden=true;document.querySelector('.learn').classList.add('has-code');
+  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code>${esc(l)||' '}</code></li>`).join('');
+  $('ltabs').onclick=e=>{const b=e.target.closest('button');if(b)ltab(b.dataset.t)};ltab('code');
+}
+function codeStep(i){
+  if(!HASC)return;const on=new Set(CODE.at[i]||[]),box=$('code');let first=null;
+  [...$('code').children].forEach((li,j)=>{const h=on.has(j+1);li.classList.toggle('on',h);if(h&&!first)first=li});
+  if(first&&!$('codeBox').hidden){const r=first.getBoundingClientRect(),b=box.getBoundingClientRect();box.scrollTop+=r.top-b.top-8}
+  const cn=Object.entries(CODE.cnt||{});$('cnts').hidden=!cn.length;
+  $('cnts').innerHTML=cn.map(([k,v])=>`<div><small>${k}</small><b>${v[i]==null?'–':v[i]}</b></div>`).join('');
+}
+/* 패킷 표와 시퀀스 보기 (네트워크 레슨). PKT={hosts:{키:[이름, 주소]}, rows:[{t,a,b,p,i,n,d,lost}], at:[단계마다 보일 줄 수], foot} */
+let view='d';
+function setView(v){
+  view=v;[...$('views').children].forEach(b=>{b.classList.toggle('on',b.dataset.v===v);b.setAttribute('aria-selected',b.dataset.v===v)});
+  svg.style.display=v==='d'?'':'none';$('pview').hidden=v==='d';document.querySelector('.legend').style.visibility=v==='d'?'':'hidden';
+  if(v==='d')DR.refit(svg);else pktStep(cur);
+}
+if(HASP){$('views').hidden=false;$('views').onclick=e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)};setView('d')}
+const PCOL={DNS:'#8fbfa6',TCP:'#a9c4d8',UDP:'#e8a36b',TLS:'#c9b6e4',HTTP:'#d9c08f','HTTP/1.1':'#e8c27a','HTTP/2':'#a9c4d8','HTTP/3':'#c9b6e4',QUIC:'#c9b6e4',MySQL:'#b9c8d6'};
+function pktStep(i){
+  if(!HASP||view==='d')return;
+  const n=PKT.at[i]||0,p0=i?PKT.at[i-1]||0:0,rows=PKT.rows.slice(0,n),H=PKT.hosts,pv=$('pview');
+  if(!n){pv.innerHTML='<p class="pempty">이 단계에서는 아직 오간 패킷이 없어요. 다음 단계로 넘겨 보세요.</p>';return}
+  const foot=`<p class="pfoot">${PKT.foot||'시간과 주소는 학습용 예시예요.'} · 새로 오간 패킷은 색으로 표시돼요</p>`;
+  if(view==='pk'){
+    pv.innerHTML=`<div class="ptbl"><table><thead><tr><th>번호</th><th>시간</th><th>출발</th><th>도착</th><th>프로토콜</th><th>정보</th><th>크기</th></tr></thead><tbody>${rows.map((r,j)=>`<tr class="${j>=p0?'new':''}${r.lost?' lost':''}${r.d?' has':''}" data-j="${j}"${r.d?' tabindex="0"':''}><td>${j+1}</td><td>${r.t.toLocaleString()}ms</td><td title="${H[r.a][1]}">${esc(H[r.a][0])}</td><td title="${H[r.b][1]}">${esc(H[r.b][0])}</td><td><i style="background:${PCOL[r.p]||'var(--l)'}">${r.p}</i></td><td>${esc(r.i)}${r.lost?' <em>사라짐</em>':''}</td><td>${r.n?r.n.toLocaleString()+' B':''}</td></tr>`).join('')}</tbody></table></div><div class="pdet" id="pdet">${rows.some(r=>r.d)?'밑줄 친 줄을 누르면 패킷 안을 열어 볼 수 있어요.':''}</div>${foot}`;
+    const det=j=>{const r=rows[j];pv.querySelectorAll('tr.sel').forEach(x=>x.classList.remove('sel'));const tr=pv.querySelector(`tr[data-j="${j}"]`);tr.classList.add('sel');tr.scrollIntoView({block:'nearest'});$('pdet').innerHTML=`<b>${j+1}. ${esc(r.p)} · ${esc(r.i)}</b><dl>${r.d.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`};
+    pv.querySelectorAll('tr.has').forEach(tr=>{tr.onclick=()=>det(+tr.dataset.j);tr.onkeydown=e=>{if(e.key==='Enter')det(+tr.dataset.j)}});
+    const last=pv.querySelector('tr.new:last-child')||pv.querySelector('tbody tr:last-child');const tb=pv.querySelector('.ptbl');if(last)tb.scrollTop=last.offsetTop-tb.clientHeight+60;
+    return;
+  }
+  // 시퀀스 다이어그램: 호스트마다 세로줄, 패킷마다 화살표. 이름 줄은 위에 고정
+  const keys=Object.keys(H),W=Math.max(520,pv.clientWidth-24),L=64,lw=(W-L-20)/keys.length,X=k=>L+lw*(keys.indexOf(k)+.5),RH=32,Hh=rows.length*RH+14;
+  let hd=`<svg class="pseq" viewBox="0 0 ${W} 44" width="${W}" height="44">`,o=`<svg class="pseq" viewBox="0 0 ${W} ${Hh}" width="${W}" height="${Hh}" role="img" aria-label="패킷 시퀀스 다이어그램">`;
+  keys.forEach(k=>{const x=X(k);hd+=`<text x="${x}" y="18" text-anchor="middle" font-weight="800" font-size="13.5">${esc(H[k][0])}</text><text x="${x}" y="35" text-anchor="middle" font-size="11.5" class="m">${H[k][1]}</text>`;o+=`<line x1="${x}" y1="0" x2="${x}" y2="${Hh}" class="lane"/>`});
+  rows.forEach((r,j)=>{
+    const y=j*RH+RH/2+10,xa=X(r.a),xb=X(r.b),nw=j>=p0,dir=xb>xa?1:-1,xe=r.lost?xa+(xb-xa)*.6:xb-dir*4;
+    const col=r.lost?'var(--red)':nw?'var(--pB)':'var(--mute)',lab=`${r.p} · ${r.i}`,x0=Math.min(xa,xb)+10,mx=W-x0-8;
+    let t=lab;while(t.length>4&&DR.tw(t,12,nw?700:500)>mx)t=t.slice(0,-2);if(t!==lab)t=t.slice(0,-1)+'…';
+    o+=`<text x="${L-10}" y="${y+4}" text-anchor="end" font-size="11" class="m">${r.t.toLocaleString()}ms</text>`;
+    o+=`<line x1="${xa}" y1="${y}" x2="${xe}" y2="${y}" stroke="${col}" stroke-width="${nw?2.4:1.6}"${r.lost?' stroke-dasharray="5 4"':''}/>`;
+    o+=r.lost?`<path d="M${xe-6},${y-6}l12,12M${xe+6},${y-6}l-12,12" stroke="var(--red)" stroke-width="2.4"/>`:`<path d="M${xe-dir*9},${y-5}L${xe},${y}L${xe-dir*9},${y+5}" fill="none" stroke="${col}" stroke-width="${nw?2.4:1.6}" stroke-linejoin="round"/>`;
+    o+=`<text x="${x0}" y="${y-7}" font-size="12" font-weight="${nw?700:500}"${nw?'':' class="m"'}>${esc(t)}</text>`;
+  });
+  pv.innerHTML=`<div class="pseqh">${hd}</svg></div><div class="pseqw">${o}</svg></div>${foot}`;
+  const w=pv.querySelector('.pseqw'),ly=(n-1)*RH;if(ly>w.clientHeight-40)w.scrollTop=ly-w.clientHeight+70;
+}
+addEventListener('resize',()=>{if(view==='seq')pktStep(cur)});
+
 function go(i){
   cur=Math.max(0,Math.min(S.length-1,i));const s=S[cur];
   setT('sNo',`단계 ${cur+1} / ${S.length}`);setT('sTag',s.tag);setT('sTitle',s.t);$('sBody').innerHTML=paraHTML(s.b);{const sc=document.querySelector('.sscroll');if(sc)sc.scrollTop=0}$('sIns').innerHTML=s.i;
@@ -193,6 +249,7 @@ function go(i){
   DR.fit(svg,s.show.map(k=>DR.box(N[k])).concat(s.note?[rb(noteR)]:[],s.hold?[rb(holdR)]:[]),s.zoom===false?{minW:800}:{});
   [...dots.children].forEach((b,j)=>{b.className=j===cur?'on':j<cur?'done':'';b.toggleAttribute('aria-current',j===cur)});
   [...$('learn').children].forEach((li,j)=>li.classList.toggle('ok',cur>=LEARN[j][1]));
+  codeStep(cur);pktStep(cur);
   $('prev').disabled=cur===0;AB.save(LID,cur,S.length);
   if(cur<S.length-1)setT('nextLbl','다음: '+S[cur+1].cap);
   {const nx=$('next'),end=cur===S.length-1;if(end&&document.activeElement===nx)$('prev').focus();nx.style.display=end?'none':''}

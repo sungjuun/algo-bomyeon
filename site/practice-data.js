@@ -105,9 +105,37 @@ window.WEAK = [
   },
   wrap: '보안은 <b>가장 약한 한 곳</b>에서 깨져요. HTTPS와 bcrypt처럼 잘 알려진 곳은 지켜도, 화면 출력, 토큰 보관 위치, 로그처럼 "보안 기능이 아닌 곳"에서 새는 일이 많아요. 특히 XSS 하나가 localStorage 토큰 탈취로 이어지듯, 약점은 서로 엮여서 커져요.',
   lessons: ['xss-csrf', 'jwt', 'logging', 'password-hash']
+},
+{
+  id: 'weak-slow', title: '주문 목록이 3초 걸려요', sec: 'perf', level: '중급', min: 3, mode: 'inspect', goal: 3,
+  card: '"내 주문 목록"이 점점 느려져 3초가 넘게 걸려요. 각 부분의 측정값을 보고 진짜 병목을 찾아보세요. 원인이 아닌 곳도 섞여 있어요.',
+  q: '"내 주문 목록" API의 p95 응답 시간이 <b>3.2초</b>예요. 이름표 아래 측정값을 보고 <b>느리게 만드는 곳을 눌러 보세요.</b> 세 곳이에요.',
+  metrics: [['p95 응답 시간', '3.2초'], ['DB CPU', '85%'], ['요청당 쿼리', '21개'], ['orders', '500만 행']],
+  N: {
+    user: { x: 105, y: 475, label: '사용자', k: 'crowd' },
+    app: { x: 300, y: 365, label: '주문 목록 API', sub: '주문마다 상품 따로 조회', k: 'server', tone: 'blue', icon: 'api' },
+    cache: { x: 300, y: 145, label: '상품 캐시', sub: '적중률 97%', k: 'redis', tone: 'coral', icon: 'bolt' },
+    ship: { x: 495, y: 255, label: '배송 조회 API', sub: '외부 · 타임아웃 없음', k: 'server', tone: 'amber', icon: 'globe' },
+    pool: { x: 495, y: 475, label: '커넥션 풀', sub: '대기 0건', k: 'store', tone: 'cream', icon: 'queue' },
+    db: { x: 690, y: 365, label: 'MySQL', sub: 'user_id 인덱스 없음', k: 'db', tone: 'lav' }
+  },
+  LINKS: [['user', 'app'], ['app', 'cache'], ['app', 'ship'], ['app', 'pool'], ['pool', 'db']],
+  parts: {
+    db: { v: 'bad', t: '주문 조회: 500만 행을 처음부터 끝까지', note: { db: 'EXPLAIN type=ALL · rows 5,000,000' }, les: 'index',
+      why: '<code>WHERE user_id = ? ORDER BY created_at</code>로 찾는데 user_id에 인덱스가 없어서 매번 테이블 전체를 읽어요(풀 스캔). 주문이 쌓일수록 느려지고 DB CPU도 같이 올라가요.<br>해결: <code>(user_id, created_at)</code> 복합 인덱스를 만들면 그 사용자의 주문만 바로 찾고 정렬도 인덱스 순서로 끝나요. 바꾼 뒤 EXPLAIN에서 type=ref, rows가 줄었는지 꼭 확인해요.' },
+    app: { v: 'bad', t: 'N+1: 주문 20건에 쿼리 21번', note: { app: 'SELECT … FROM product WHERE id=? ×20' }, les: 'n-plus-one',
+      why: '주문 목록을 1번 조회한 뒤 주문마다 상품을 따로 꺼내서 쿼리가 1 + 20번 나가요. 하나하나는 빨라도 왕복이 쌓이고, 그동안 커넥션도 오래 잡아요.<br>해결: fetch join이나 @EntityGraph로 한 번에 가져오거나, 상품 id를 모아 IN 쿼리 한 번으로 가져와요(batch size).' },
+    ship: { v: 'bad', t: '배송 조회: 상대가 느리면 같이 멈춰요', note: { ship: '가끔 5초 · 기다리는 동안 스레드가 묶임' }, les: 'resilience',
+      why: '주문마다 외부 배송 API를 차례로 부르는데 타임아웃이 없어서, 상대가 느려지면 그만큼 그대로 기다려요. 그동안 Tomcat 스레드가 묶여 다른 요청까지 밀려요.<br>해결: 타임아웃(예: 1초)과 서킷 브레이커를 걸고, 목록에서는 배송 상태를 따로 불러오거나 저장해 둔 값을 보여 줘요.' },
+    cache: { v: 'ok', t: '상품 캐시: 잘 버티고 있어요', note: { cache: '97%는 DB까지 안 감' }, les: 'cache-aside',
+      why: '자주 읽는 상품 정보는 Redis에서 1ms 안에 나와요. 캐시는 "같은 값을 여러 번 읽는" 부분에 효과가 있을 뿐, 느린 주문 쿼리 자체를 고쳐 주지는 않아요. 사용자마다 다른 주문 목록은 캐시하기도 어려워요.' },
+    pool: { v: 'ok', t: '커넥션 풀: 원인이 아니라 결과', note: { pool: '대기 0건 · 사용 6/10' }, les: 'conn-pool',
+      why: '느리면 풀부터 키우고 싶어지지만, 지금 풀에는 기다리는 요청이 없어요. 쿼리가 느려져 커넥션을 오래 잡으면 그때 대기가 생기는데, 그때도 풀만 키우면 느린 쿼리가 DB에 더 많이 몰려 더 느려져요. 느린 쿼리를 먼저 고쳐요.' }
+  },
+  wrap: '느린 API의 원인은 대개 <b>요청 하나가 하는 일</b>에 있어요. 쿼리 계획(EXPLAIN), 요청당 쿼리 수, 바깥 호출의 대기 시간을 차례로 보세요. 서버나 풀을 늘리는 건 원인을 고친 다음이에요. 측정하고, 한 가지만 고치고, 다시 측정해요.',
+  lessons: ['index', 'n-plus-one', 'resilience', 'join-plan']
 }
 ];
-
 window.CALC = [
 {
   id: 'calc-traffic', title: '트래픽 어림 계산', sec: 'arch', level: '입문', min: 4, lessons: ['scale-out', 'k6', 'cache-aside'],
@@ -173,6 +201,28 @@ window.CALC = [
     () => { const size = pick([1e4, 1e5, 1e6]); const ans = size / 2;
       return { q: `두 배열(각 <b>${n(size)}</b>개)에 같이 들어 있는 값을 찾아요. 이중 반복문(n²번) 대신 한쪽을 HashSet에 넣고 다른 쪽을 확인하면(약 2n번) 몇 배쯤 빨라질까요?`, unit: '배', ans,
         how: `n² ÷ 2n = n ÷ 2 ≈ <b>${n(size / 2)}</b>배(대략 n배). 입력이 클수록 차이가 커져요.<br>HashSet 조회는 평균 O(1)이라서 가능한 일이에요(해시 테이블 레슨).` }; }
+  ]
+},
+{
+  id: 'calc-db', title: 'DB 용량과 복제 지연 계산', sec: 'db', level: '중급', min: 4, lessons: ['index', 'replication', 'conn-pool', 'scale-out'],
+  card: '테이블이 몇 년 뒤 얼마나 커질지, 인덱스가 몇 단계로 찾는지, 복제본이 몇 초 뒤처지는지 어림해요. DB 설계와 운영 결정을 숫자로 해 봐요.',
+  tips: [['1 GB', '약 10억 바이트'], ['1년', '365일'], ['B+트리 한 노드', '키 수백 개'], ['500² · 500³', '25만 · 1억 2,500만'], ['MySQL 기본 max_connections', '151']],
+  qs: [
+    () => { const k = pick([1, 5, 10]), b = pick([200, 500, 1000]), y = pick([1, 3]); const ans = k * 1e4 * b * 365 * y / 1e9;
+      return { q: `하루에 주문이 <b>${k}만 건</b> 쌓이고 한 행은 평균 <b>${b}바이트</b>예요. <b>${y}년</b> 뒤 orders 테이블 데이터는 약 몇 GB일까요? (인덱스 제외)`, unit: 'GB', ans,
+        how: `${k}만 × ${b}B = 하루 ${n(k * 1e4 * b / 1e6)}MB.<br>× 365일 × ${y}년 = <b>${n(Math.round(ans * 10) / 10)}</b>GB. 인덱스까지 더하면 보통 1.5~2배를 잡아요. 이 숫자로 디스크와 백업 시간, 오래된 데이터를 따로 옮길지 정해요.` }; },
+    () => { const r = pick([1e6, 1e8, 1e9]); const ans = Math.ceil(Math.log(r) / Math.log(500));
+      return { q: `B+트리 인덱스 한 노드(페이지)에 키가 약 <b>500개</b> 들어가요. 행이 <b>${n(r)}개</b>일 때 인덱스로 한 행을 찾으려면 몇 단계(트리 높이)를 내려가야 할까요?`, unit: '단계', ans, tol: 1.25,
+        how: `한 단계 내려갈 때마다 범위가 500분의 1로 줄어요. 500² = 25만, 500³ = 1억 2,500만, 500⁴ = 625억.<br>${n(r)}개는 500의 ${ans}제곱 안에 들어가니 <b>${ans}</b>단계. 위쪽 노드는 메모리에 있어서 실제 디스크 읽기는 한두 번뿐이에요. 행이 1,000배 늘어도 단계는 한 번 정도만 늘어요.` }; },
+    () => { const r = pick([1e6, 1e7, 5e7]); const ans = r / 1e6;
+      return { q: `인덱스가 없어서 <b>${n(r)}행</b> 테이블을 풀 스캔해요. DB가 초당 약 <b>100만 행</b>을 읽는다면 쿼리 한 번에 몇 초 걸릴까요?`, unit: '초', ans,
+        how: `${n(r)} ÷ 100만 = <b>${n(ans)}</b>초.<br>인덱스를 타면 3~4단계만 내려가니 1ms 안팎이에요. 같은 쿼리가 초당 여러 번 오면 풀 스캔은 DB CPU를 그대로 채워 버려요.` }; },
+    () => { const w = pick([2000, 4000, 5000]), f = pick([0.5, 0.75, 0.8]), d = pick([60, 120, 300]); const a = w * f, ans = d * (1 - f);
+      return { q: `이벤트가 시작되자 주 DB에 초당 <b>${n(w)}건</b>의 쓰기가 <b>${d}초</b> 동안 몰렸어요. 복제본은 초당 <b>${n(a)}건</b>까지만 따라 적용할 수 있어요. 이벤트가 끝난 순간 복제본은 주 DB보다 몇 초 뒤처져 있을까요?`, unit: '초', ans,
+        how: `${d}초 동안 복제본이 적용한 양 = ${n(a)} × ${d} = ${n(a * d)}건. 이건 주 DB가 ${n(a * d)} ÷ ${n(w)} = ${n(d * f)}초 동안 쓴 양이에요.<br>그래서 ${d} − ${n(d * f)} = <b>${n(ans)}</b>초 뒤처져요. 그동안 복제본에서 읽으면 방금 낸 주문이 안 보여요. 쓰기 직후의 조회는 주 DB에서 읽고, 복제 지연(Seconds_Behind_Source)을 모니터링해요.` }; },
+    () => { const s = pick([3, 5, 10]), p = pick([10, 20, 30]); const ans = s * p;
+      return { q: `앱 서버 <b>${s}대</b>가 각각 커넥션 풀 <b>${p}개</b>로 같은 MySQL에 붙어요. 모두 차면 DB 연결은 몇 개일까요? (MySQL 기본 max_connections는 151)`, unit: '개', ans, tol: 1.25,
+        how: `${s} × ${p} = <b>${ans}</b>개. ${ans > 151 ? '기본 한도 151을 넘어서 일부 서버는 "Too many connections"로 연결하지 못해요.' : '기본 한도 151 안이지만, 배포 중 새 서버와 옛 서버가 잠깐 함께 떠 있으면 두 배가 될 수 있어요.'}<br>서버를 늘릴 때는 풀 크기 × 서버 수가 DB 한도와 DB가 감당할 동시 쿼리 수 안에 드는지 같이 봐요.` }; }
   ]
 }
 ];
