@@ -179,6 +179,7 @@ function pause(){
   else{pAt=performance.now();paused=true;cancelAnimationFrame(raf);setT('pause','▶')}
 }
 const $=id=>document.getElementById(id),setT=(id,v)=>$(id).textContent=v;
+if(DR.expand)DR.expand(svg,{prev:()=>go(cur-1),next:()=>go(cur+1),label:()=>`${cur+1}/${S.length} · ${S[cur].t}`,tools:document.querySelector('.ctl')});
 const dots=$('dots');
 // 본문을 문장 두 개씩 문단으로 나눠 읽기 쉽게 (<pre>·목록·표는 그대로, 태그 안에서는 자르지 않음)
 function paraHTML(h){

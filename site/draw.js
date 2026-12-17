@@ -12,6 +12,7 @@
     red:    { top: '#f6dcd5', l: '#eac2b8', r: '#dca99c' }
   };
   const INK = 'var(--ink)';
+  const NARROW = 640; // 이 너비보다 좁은 그림 칸은 휴대폰 배치
   // 블록 면은 다크 모드에서도 밝은 파스텔이라, 면 위의 글자와 아이콘은 늘 진한 색으로 (--ink를 그 묶음 안에서만 바꿈)
   const onFace = (E, g) => E('g', { style: '--ink:#2f3833' }, g);
 
@@ -493,7 +494,8 @@
     fit(svg, rects, o) {
       o = o || {}; svg._fit = [rects, o]; const W = o.W || 800, H = o.H || 480, r = svg.getBoundingClientRect();
       const A = r.width && r.height ? r.height / r.width : H / W;
-      const full = Math.max(W, H / A), minW = Math.max(o.minW || 0, full / (o.zoom || 1.15));
+      // 휴대폰처럼 좁은 칸에서는 그림이 작게 줄어드니 블록이 적은 단계는 더 크게(최대 2배, 크게 보기에서는 2.5배)
+      const full = Math.max(W, H / A), minW = Math.max(o.minW || 0, full / (o.zoom || (svg._drx && svg._drx.big() ? 2.5 : r.width && r.width < NARROW ? 2 : 1.15)));
       let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
       rects.forEach(r => { if (!r) return; a = Math.min(a, r[0]); b = Math.min(b, r[1]); c = Math.max(c, r[2]); d = Math.max(d, r[3]); });
       if (!isFinite(a)) { a = 0; b = 0; c = W; d = H; }
@@ -503,6 +505,7 @@
       const to = [x, y, w, h], from = svg._vb || [0, 0, W, H];
       cancelAnimationFrame(svg._vbr); svg._vb = to;
       const set = v => svg.setAttribute('viewBox', v.map(n => n.toFixed(1)).join(' '));
+      if (svg._drx) svg._drx.upd();
       if (o.instant || !svg._vbInit || matchMedia('(prefers-reduced-motion: reduce)').matches) { svg._vbInit = 1; set(to); return; }
       const t0 = performance.now(), D = 650;
       const step = now => { const p = Math.min(1, (now - t0) / D), e = p < .5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2; set(from.map((f, i) => f + (to[i] - f) * e)); if (p < 1) svg._vbr = requestAnimationFrame(step); };
@@ -513,6 +516,88 @@
     pill,
     pillW: (text, icon) => Math.ceil(tw(text, 13, 700)) + (icon ? 42 : 24),
     tw, relay, SANS, MONO
+  };
+  // 좁은 화면(휴대폰)용: 그림 칸을 가로 4:3으로 맞추고, "크게 보기"로 화면 가득(가능하면 가로로 돌려서),
+  // 단계가 있는 화면은 그림을 좌우로 밀거나 크게 보기 위쪽 ◀ ▶로 넘겨요.
+  // DR.expand(svg, {prev, next, label}): 첫 DR.fit 전에 부르면 처음부터 새 비율로 맞춰요.
+  let cssDone = 0;
+  function mobileCss() {
+    if (cssDone++) return;
+    const st = document.createElement('style');
+    st.textContent = `
+@media(max-width:${NARROW}px){svg.dr-m{height:auto!important;flex:none!important;min-height:0!important;aspect-ratio:4/3}}
+.dr-x{position:absolute;z-index:6;display:none;align-items:center;gap:5px;height:32px;padding:0 10px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:700 12.5px/1 Pretendard,sans-serif;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+@media(max-width:${NARROW}px){.dr-x{display:inline-flex}}
+.dr-bar,.dr-hint{display:none}
+.dr-big{position:fixed!important;inset:0!important;z-index:2000!important;margin:0!important;border:0!important;border-radius:0!important;max-width:none!important;width:auto!important;height:auto!important;max-height:none!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;background:var(--bg,#fff)!important;padding:6px 8px 8px!important}
+.dr-big svg.dr-m{display:block;flex:1 1 0!important;height:auto!important;min-height:0!important;aspect-ratio:auto!important;width:100%!important}
+.dr-big .dr-x{display:none!important}
+.dr-big .dr-bar{display:flex;flex:none;order:-2;align-items:center;gap:8px;font:700 14px/1.3 Pretendard,sans-serif;color:var(--ink)}
+.dr-big .dr-hint{display:block;flex:none;order:-1;font-size:12px;color:var(--mute);text-align:center;padding-top:4px}
+@media(orientation:landscape){.dr-big .dr-hint{display:none}}
+.dr-bar span{flex:1;min-width:0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dr-bar>*{flex:none}.dr-bar .ctl{position:static!important;padding:0!important;display:flex;gap:6px}
+.dr-bar button{flex:none;min-width:42px;height:36px;padding:0 10px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:700 14px/1 Pretendard,sans-serif;cursor:pointer}
+body.dr-lock{overflow:hidden}`;
+    document.head.appendChild(st);
+  }
+  DR.expand = function (svg, o) {
+    o = o || {}; mobileCss(); svg.classList.add('dr-m');
+    const box = o.box || svg.parentElement;
+    if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
+    const x = document.createElement('button');
+    x.type = 'button'; x.className = 'dr-x'; x.textContent = '⤢ 크게 보기'; x.setAttribute('aria-label', '그림을 화면 가득 크게 보기');
+    const bar = document.createElement('div'); bar.className = 'dr-bar';
+    bar.innerHTML = '<button type="button" data-a="close" aria-label="크게 보기 닫기">✕ 닫기</button>' +
+      (o.next ? '<button type="button" data-a="prev" aria-label="이전 단계">◀</button><span></span><button type="button" data-a="next" aria-label="다음 단계">▶</button>' : '<span></span>');
+    const hint = document.createElement('div'); hint.className = 'dr-hint';
+    hint.textContent = '휴대폰을 가로로 돌리면 더 크게 보여요' + (o.next ? ' · 그림을 좌우로 밀면 단계가 넘어가요' : '');
+    box.appendChild(bar); box.appendChild(hint); box.appendChild(x);
+    let big = false;
+    // svg에는 offsetTop이 없어서 화면 좌표의 차이로 자리를 잡아요 (칸의 테두리 두께는 clientTop/Left로 빼요)
+    const place = () => {
+      const a = box.getBoundingClientRect(), b = svg.getBoundingClientRect();
+      x.style.top = Math.max(8, b.top - a.top - box.clientTop + 8) + 'px';
+      x.style.right = Math.max(8, a.right - b.right - box.clientLeft + 8) + 'px';
+    };
+    // 가로 화면의 크게 보기에서는 그림 아래 버튼 묶음(o.tools)을 위쪽 막대로 옮겨 그림을 가리지 않게
+    const home = o.tools && [o.tools.parentNode, o.tools.nextSibling];
+    const dock = () => {
+      if (!home) return; const up = big && innerWidth > innerHeight;
+      if (up && o.tools.parentNode !== bar) bar.appendChild(o.tools);
+      else if (!up && o.tools.parentNode === bar) home[0].insertBefore(o.tools, home[1]);
+    };
+    const upd = () => { if (o.label) bar.querySelector('span').textContent = o.label(); place(); };
+    const set = v => {
+      if (big === v) return; big = v;
+      box.classList.toggle('dr-big', v); document.body.classList.toggle('dr-lock', v);
+      if (v) {
+        const fs = box.requestFullscreen || box.webkitRequestFullscreen;
+        if (fs) Promise.resolve(fs.call(box)).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => {});
+        bar.querySelector('button').focus();
+      } else {
+        try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch (e) {}
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        x.focus();
+      }
+      dock(); upd(); requestAnimationFrame(() => { DR.refit(svg); place(); });
+    };
+    const move = d => { if (d > 0) o.next(); else o.prev(); upd(); };
+    x.onclick = () => set(true);
+    bar.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'close') set(false); else move(b.dataset.a === 'next' ? 1 : -1); };
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && big) set(false); });
+    addEventListener('keydown', e => { if (big && e.key === 'Escape') set(false); });
+    addEventListener('resize', () => { dock(); place(); if (big) DR.refit(svg); });
+    if (o.next) {
+      let t0 = null;
+      svg.addEventListener('touchstart', e => { const t = e.touches[0]; t0 = e.touches.length === 1 ? [t.clientX, t.clientY] : null; }, { passive: true });
+      svg.addEventListener('touchend', e => {
+        if (!t0) return; const t = e.changedTouches[0], dx = t.clientX - t0[0], dy = t.clientY - t0[1]; t0 = null;
+        if (Math.abs(dx) > 50 && Math.abs(dy) < Math.abs(dx) * .6) move(dx < 0 ? 1 : -1);
+      }, { passive: true });
+    }
+    svg._drx = { upd, set, big: () => big };
+    requestAnimationFrame(place);
   };
   window.DR = DR;
 })();

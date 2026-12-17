@@ -146,7 +146,7 @@ a.gc:hover{transform:translate(-2px,-2px);border-color:var(--ink);box-shadow:4px
     <div class="panel stage">
       <div class="chips" id="wChips"></div>
       <svg id="d" viewBox="0 0 800 480" role="group" aria-label="눌러서 확인할 수 있는 시스템 구성도"></svg>
-      <p class="fine">그림의 블록을 누르거나 오른쪽 이름을 눌러 보세요 · 수치는 예시예요</p>
+      <p class="fine">그림의 블록이나 질문 칸의 이름을 눌러 보세요 · 수치는 예시예요</p>
     </div>
   </section>
   <aside class="panel right" aria-live="polite">
@@ -205,7 +205,7 @@ const views=['weak','calc','check'];
 function show(v,title){views.forEach(x=>$(x).hidden=x!==v);document.title=title+' · 실험실 · 알고 보면';scrollTo(0,0)}
 
 /* ---------- 약점 찾기 ---------- */
-const svg=$('d'),NS='http://www.w3.org/2000/svg';
+const svg=$('d'),NS='http://www.w3.org/2000/svg';if(DR.expand)DR.expand(svg);
 const E=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
 const T=(g,x,y,s,o)=>{const t=E('text',Object.assign({x,y,'text-anchor':'middle','font-size':12,fill:'var(--ink)','font-family':'Pretendard Variable, Pretendard, system-ui, sans-serif'},o||{}),g);t.textContent=s;return t};
 let W=null,ws=null,boxes=[];

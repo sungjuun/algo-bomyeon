@@ -117,6 +117,7 @@ a.lk:hover{background:var(--l)}
 .nav #n-next{flex:1;background:var(--acc);border-color:var(--acc);color:var(--accI);display:flex;justify-content:space-between;align-items:center}
 .nav button:disabled{opacity:.4;cursor:default}
 @media(max-width:1000px){.bp{grid-template-columns:minmax(0,1fr)}.right{position:static;max-height:none}}
+@media(max-width:600px){.bp{padding:10px 8px 20px;gap:12px}.scale{flex-wrap:wrap;gap:6px 12px;padding:12px}.scale label{flex:1}.scale .rng{order:3;flex:1 1 100%}.ticks{font-size:11px}}
 </style>
 <aside class="panel right" aria-live="polite">
   <div class="sn" id="sn"></div>
@@ -200,6 +201,7 @@ const linkL=E('g',{}),nodeL=E('g',{}),dotL=E('g',{});
 const $=id=>document.getElementById(id);
 
 let cur=0,prev=-1,sel=null,raf=0,t0=0,paused=false,pAt=0,links=[];
+if(DR.expand)DR.expand(svg,{prev:()=>go(cur-1),next:()=>go(cur+1),label:()=>`${cur+1}/6 · `+$('st').textContent});
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function info(k,s){const st=STAGES[s];return Object.assign({},C[k],(st.desc||{})[k]||{})}
