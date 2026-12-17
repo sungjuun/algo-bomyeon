@@ -178,7 +178,7 @@ function draw(){
   fit(true);
 }
 function note(k,txt,tone){const n=notes[k];if(!txt){n.g.style.display='none';return}n.g.style.display='';n.t.textContent=txt;
-  const w=[...txt].reduce((s,c)=>s+(c.charCodeAt(0)>255?14:8),0)+22;
+  const w=Math.ceil(DR.tw(txt,13,700,DR.MONO))+24;
   n.r0.setAttribute('x',n.x-w/2+1.5);n.r0.setAttribute('width',w);n.r.setAttribute('x',n.x-w/2);n.r.setAttribute('width',w);
   n.r.setAttribute('fill',tone==='bad'?'var(--redS)':tone==='ok'?'var(--goodS)':'var(--card)');n.r.setAttribute('stroke',tone==='bad'?'var(--red)':tone==='ok'?'var(--acc)':'var(--ink)')}
 function fit(instant){const r=svg.getBoundingClientRect();if(r.width)DR.fit(svg,boxes,{W:800,H:460,instant})}

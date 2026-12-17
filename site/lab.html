@@ -190,7 +190,7 @@ function draw(fixed){
   }
   const notes=fixed?X.noteOk:X.noteBad;
   for(const k in notes){
-    const n=N[k],txt=notes[k],w=[...txt].reduce((s,c)=>s+(c.charCodeAt(0)>255?14:8),0)+22,y=noteY(n),g=E('g',{});
+    const n=N[k],txt=notes[k],w=Math.ceil(DR.tw(txt,13,700,DR.MONO))+24,y=noteY(n),g=E('g',{});
     E('rect',{x:n.x-w/2+1.5,y:y+2,width:w,height:30,rx:8,fill:'var(--ink)'},g);
     E('rect',{x:n.x-w/2,y,width:w,height:30,rx:8,fill:fixed?'var(--goodS)':'var(--redS)',stroke:fixed?'var(--acc)':'var(--red)','stroke-width':2},g);
     T(g,n.x,y+20,txt,{'font-size':13,'font-weight':700,'font-family':'JetBrains Mono, Pretendard Variable, monospace'});
@@ -283,6 +283,7 @@ function stepWrap(){
 
 function route(){const id=location.hash.slice(1);id?start(id):list()}
 addEventListener('hashchange',route);route();
+if(document.fonts)document.fonts.ready.then(()=>{if(X)render()});
 }
 </script>
 </body>

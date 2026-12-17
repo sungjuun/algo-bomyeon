@@ -237,7 +237,7 @@ function draw(){
 }
 // 실제 그림 영역의 가로세로 비율에 맞춰 확대 (svg 높이가 화면 높이에 따라 바뀜)
 let fitBoxes=[];
-function fit(instant){const r=svg.getBoundingClientRect();DR.fit(svg,fitBoxes,{W:1040,H:r.width?1040*r.height/r.width:600,minW:640,instant})}
+function fit(instant){const r=svg.getBoundingClientRect();DR.fit(svg,fitBoxes,{W:1040,H:600,instant})}
 addEventListener('resize',()=>fit(true));
 
 function frame(now){

@@ -58,13 +58,39 @@
     store: (E, g, x, y) => { E('rect', { x: x - 10, y: y - 8, width: 20, height: 16, rx: 2, fill: 'none', stroke: INK, 'stroke-width': 1.6 }, g); E('path', { d: `M${x - 6},${y - 3}h12M${x - 6},${y + 2}h8`, stroke: INK, 'stroke-width': 1.5 }, g) }
   };
 
-  // 이름표: 둥근 알약 + 아래 그림자 + 아이콘
-  function pill(E, T, g, x, y, text, icon, bad) {
-    const w = [...text].reduce((s, c) => s + (c.charCodeAt(0) > 255 ? 13 : 7.4), 0) + (icon ? 44 : 24);
-    E('rect', { x: x - w / 2 + 1.5, y: y - 13, width: w, height: 23, rx: 11.5, fill: INK }, g);
-    E('rect', { x: x - w / 2, y: y - 14.5, width: w, height: 23, rx: 11.5, fill: bad ? 'var(--redS)' : 'var(--card)', stroke: INK, 'stroke-width': 2 }, g);
-    if (icon) ICON[icon](E, g, x - w / 2 + 16, y - 2.5, bad ? 'var(--red)' : INK);
-    T(g, x + (icon ? 10 : 0), y + 1, text, { 'font-weight': 700, 'font-size': 13 });
+  // 글자 폭: 그림과 같은 글꼴로 canvas에서 잰다(글자 수 추정은 영문·숫자·기호에서 어긋남)
+  const SANS = 'Pretendard Variable, Pretendard, system-ui, sans-serif';
+  const MONO = 'JetBrains Mono, Pretendard Variable, monospace';
+  let CTX = null;
+  function tw(text, size, weight, family) {
+    if (!CTX) CTX = document.createElement('canvas').getContext('2d');
+    CTX.font = `${weight || 700} ${size || 13}px ${family || SANS}`;
+    return CTX.measureText(String(text)).width;
+  }
+  // 웹 글꼴이 늦게 도착하면 폭이 달라지므로, 그려 둔 이름표를 한 번 더 맞춘다
+  let RELAY = [];
+  function relay(fn) {
+    RELAY.push(fn);
+    if (RELAY.length === 1 && document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => { RELAY.forEach(f => f()); RELAY = [] });
+    else if (document.fonts && document.fonts.status === 'loaded') RELAY = [];
+  }
+
+  // 이름표: 둥근 알약 + 아래 그림자 + 아이콘. left가 참이면 x는 왼쪽 끝
+  function pill(E, T, g, x, y, text, icon, bad, left) {
+    const pg = E('g', {}, g);
+    const sh = E('rect', { y: y - 13, height: 23, rx: 11.5, fill: INK }, pg);
+    const bg = E('rect', { y: y - 14.5, height: 23, rx: 11.5, fill: bad ? 'var(--redS)' : 'var(--card)', stroke: INK, 'stroke-width': 2 }, pg);
+    let ig = null;
+    if (icon) { ig = E('g', {}, pg); ICON[icon](E, ig, 16, y - 2.5, bad ? 'var(--red)' : INK) }
+    const t = T(pg, x, y + 1, text, { 'font-weight': 700, 'font-size': 13 });
+    const lay = () => {
+      const w = DR.pillW(text, icon), cx = left ? x + w / 2 : x;
+      sh.setAttribute('x', cx - w / 2 + 1.5); sh.setAttribute('width', w);
+      bg.setAttribute('x', cx - w / 2); bg.setAttribute('width', w);
+      if (ig) ig.setAttribute('transform', `translate(${cx - w / 2},0)`);
+      t.setAttribute('x', cx + (icon ? 11 : 0));
+    };
+    lay(); relay(lay);
   }
 
   function person(E, g, x, y, body, hair, platTone) {
@@ -415,8 +441,7 @@
         E('path', { d: `M${x},${y + 33} a42,15 0 0 0 42,-15 v-48 h-42z`, fill: t.r, opacity: .55 }, g);
         top = E('ellipse', { cx: x, cy: y - 30, rx: 42, ry: 15, fill: t.top, stroke: INK, 'stroke-width': 2.3 }, g);
         ICON[n.icon || 'db'](E, g, x, y + 2);
-        const w = DR.pillW(n.label, 'db');
-        pill(E, T, g, x + 50 + w / 2, y - 26, n.label, 'db');
+        pill(E, T, g, x + 50, y - 26, n.label, 'db', false, true);
         if (n.sub) T(g, x + 52, y - 2, n.sub, { 'text-anchor': 'start', 'font-size': 12.5, 'font-weight': 600, opacity: .7 });
         return top;
       }
@@ -483,7 +508,8 @@
     // 창 크기가 바뀌면 마지막으로 맞춘 내용을 새 비율로 바로 다시 맞춰요
     refit(svg) { if (svg._fit) DR.fit(svg, svg._fit[0], Object.assign({}, svg._fit[1], { instant: true })); },
     pill,
-    pillW: (text, icon) => [...text].reduce((s, c) => s + (c.charCodeAt(0) > 255 ? 14 : 8), 0) + (icon ? 44 : 24)
+    pillW: (text, icon) => Math.ceil(tw(text, 13, 700)) + (icon ? 42 : 24),
+    tw, relay, SANS, MONO
   };
   window.DR = DR;
 })();

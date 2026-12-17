@@ -111,23 +111,23 @@ for(const k of Object.keys(N).sort((a,b)=>N[a].y-N[b].y)){N[k].face=1;const g=E(
 const noteG=E('g',{opacity:0});noteG.style.transition='opacity .4s';
 const noteR=E('rect',Object.assign({x:0,y:0,width:10,height:30,rx:8,fill:'var(--card)'},ST,{'stroke-width':2}),noteG);
 const noteT=T(noteG,0,0,'',{'font-size':13,'font-weight':700,'font-family':'JetBrains Mono, Pretendard Variable, monospace'});
-function setNote(nt){noteG.setAttribute('opacity',nt?1:0);if(!nt)return;const n=N[nt[0]],w=[...nt[1]].reduce((s,c)=>s+(c.charCodeAt(0)>255?14:8),0)+20,ly=(n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.y+58)+16,cx=n.x+(n.k==='laptop'?Math.max(0,w/2-60):0);noteR.setAttribute('x',cx-w/2);noteR.setAttribute('y',ly);noteR.setAttribute('width',w);noteT.setAttribute('x',cx);noteT.setAttribute('y',ly+16);noteT.textContent=nt[1]}
+function setNote(nt){noteG.setAttribute('opacity',nt?1:0);if(!nt)return;const n=N[nt[0]],w=Math.ceil(DR.tw(nt[1],13,700,DR.MONO))+24,ly=(n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.y+58)+16,cx=n.x+(n.k==='laptop'?Math.max(0,w/2-60):0);noteR.setAttribute('x',cx-w/2);noteR.setAttribute('y',ly);noteR.setAttribute('width',w);noteT.setAttribute('x',cx);noteT.setAttribute('y',ly+16);noteT.textContent=nt[1]}
 const holdG=E('g',{opacity:0});holdG.style.transition='opacity .4s';
 const holdR=E('rect',Object.assign({x:0,y:N.web.y-42,width:10,height:22,rx:5,fill:'#efd9a8'},ST),holdG);
 const holdT=T(holdG,0,N.web.y-27,'',{'font-size':11,'font-weight':700,'font-family':'JetBrains Mono, monospace'});
-function setHold(h){holdG.setAttribute('opacity',h?1:0);if(!h)return;const w=h.length*7+18;holdR.setAttribute('x',N.web.x+22);holdR.setAttribute('width',w);holdT.setAttribute('x',N.web.x+22+w/2);holdT.textContent=h}
+function setHold(h){holdG.setAttribute('opacity',h?1:0);if(!h)return;const w=Math.ceil(DR.tw(h,11,700,DR.MONO))+18;holdR.setAttribute('x',N.web.x+22);holdR.setAttribute('width',w);holdT.setAttribute('x',N.web.x+22+w/2);holdT.textContent=h}
 const pk=E('g',{}),bub=E('g',{});
 
 const COL={cred:'#f6efe2',cookie:'#c4955f',q:'var(--pB)',bad:'var(--red)',ok:'var(--acc)',wait:'#e3c37a',jwt:'#efd9a8',code:'#d9cdea',token:'#efd9a8'};
 function token(x,y,kind){
   if(kind==='cred'){E('rect',Object.assign({x:x-11,y:y-8,width:22,height:16,rx:2,fill:COL.cred},ST),pk);E('path',{d:`M${x-11},${y-8} l11,8 l11,-8`,fill:'none',stroke:'var(--ink)','stroke-width':1.3},pk);return}
-  if(kind==='jwt'||kind==='token'||kind==='code'){const lb=kind==='jwt'?'JWT':kind==='token'?'TOKEN':'CODE',w=lb.length*7+12;E('rect',Object.assign({x:x-w/2,y:y-9,width:w,height:18,rx:4,fill:COL[kind]},ST),pk);T(pk,x,y+4,lb,{'font-size':10,'font-weight':700,'font-family':'JetBrains Mono, monospace'});return}
+  if(kind==='jwt'||kind==='token'||kind==='code'){const lb=kind==='jwt'?'JWT':kind==='token'?'TOKEN':'CODE',w=Math.ceil(DR.tw(lb,10,700,DR.MONO))+12;E('rect',Object.assign({x:x-w/2,y:y-9,width:w,height:18,rx:4,fill:COL[kind]},ST),pk);T(pk,x,y+4,lb,{'font-size':10,'font-weight':700,'font-family':'JetBrains Mono, monospace'});return}
   E('circle',Object.assign({cx:x,cy:y,r:9,fill:COL[kind]},ST),pk);
   if(kind==='cookie')[[-3,-2],[3,2],[-1,4]].forEach(([a,b])=>E('circle',{cx:x+a,cy:y+b,r:1.4,fill:'#5a3a1f'},pk));
 }
 function bubble(k,txt,kind,j){
   if(!txt)return;const n=N[k];j=j||0;
-  const w=[...txt].reduce((s,c)=>s+(c.charCodeAt(0)>255?14.5:8.2),0)+24;
+  const w=Math.ceil(DR.tw(txt,13.5,700))+26;
   const y=n.y-(n.k==='server'||n.k==='store'?92:n.k==='db'?66:n.k==='laptop'?78:56)-j*28;
   const g=E('g',{},bub);
   E('rect',Object.assign({x:n.x-w/2,y:y-18,width:w,height:27,rx:13,fill:kind==='bad'?'var(--redS)':'var(--card)'},ST,{'stroke-width':1.8,stroke:kind==='bad'?'var(--red)':'var(--ink)'}),g);
@@ -219,7 +219,7 @@ function fitStep(){
   S.forEach(s=>{tag.textContent=s.tag;h.textContent=s.t;b.innerHTML=paraHTML(s.b);ins.innerHTML=s.i;mx=Math.max(mx,c.offsetHeight)});
   c.remove();st.style.minHeight=Math.max(420,Math.ceil(mx))+'px';
 }
-fitStep();if(document.fonts)document.fonts.ready.then(fitStep);
+fitStep();if(document.fonts)document.fonts.ready.then(()=>{setNote(S[cur].note);setHold(S[cur].hold);fitStep()});
 let fitT;addEventListener('resize',()=>{clearTimeout(fitT);fitT=setTimeout(()=>{fitStep();DR.refit(svg)},120)});
 go(AB.status(LID)==='done'?0:Math.min(AB.savedStep(LID),S.length-1));
 }

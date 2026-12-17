@@ -141,7 +141,7 @@ function token(x,y,kind,txt){
 }
 function bubble(k,txt,kind,j){
   if(!txt)return;const n=N[k];
-  const w=[...txt].reduce((s,c)=>s+(c.charCodeAt(0)>255?14.5:8.2),0)+24;
+  const w=Math.ceil(DR.tw(txt,13.5,700))+26;
   const y=n.y-(n.k==='server'||n.k==='redis'?92:n.k==='db'?66:n.k==='crowd'?70:56)-j*28;
   const bad=kind==='fail',g=E('g',{},bub);
   E('rect',Object.assign({x:n.x-w/2,y:y-18,width:w,height:27,rx:13,fill:bad?'var(--redS)':'var(--card)'},ST,{'stroke-width':1.8,stroke:bad?'var(--red)':'var(--ink)'}),g);
