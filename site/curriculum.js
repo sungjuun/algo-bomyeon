@@ -304,7 +304,6 @@
     if ((ctx.page === 'lesson' || ctx.page === 'lab') && !document.getElementById('ab-gloss')) {
       const g = document.createElement('script'); g.id = 'ab-gloss'; g.src = 'glossary.js'; document.body.appendChild(g);
     }
-    if (ctx.page === 'lesson' && ctx.id) examplesBox(ctx.id);
     // 레슨 끝 확인 퀴즈 (site/quiz-data.js)
     if (ctx.page === 'lesson' && ctx.id && !document.getElementById('ab-qz')) {
       const g = document.createElement('script'); g.id = 'ab-qz'; g.src = 'quiz-data.js';
@@ -312,76 +311,6 @@
     }
     document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); const q = document.getElementById('q'); if (q) q.focus(); } });
   };
-
-  /* 실행 가능한 예제 (저장소 examples/). 레슨 오른쪽 "따라 해 보기" 상자에 보여요 */
-  const REPO = 'https://github.com/sungjuun/algo-bomyeon/blob/main/examples/';
-  const EXAMPLES = {
-    'variables-types': ['java/VariablesTypes.java'], 'control-flow': ['java/ControlFlow.java'],
-    'functions-stack': ['java/FunctionsStack.java'], 'binary': ['java/Binary.java'], 'java-oop': ['java/JavaOop.java', 'spring-shop/src/main/java/shop/domain/Order.java'],
-    'array-list': ['java/ArrayListDemo.java'], 'stack-queue': ['java/StackQueue.java'], 'hash-table': ['java/HashTable.java'],
-    'tree-heap': ['java/TreeHeap.java'], 'big-o': ['java/BigO.java'], 'recursion': ['java/Recursion.java'],
-    'sorting': ['java/Sorting.java'], 'binary-search': ['java/BinarySearch.java'],
-    'two-pointer': ['java/TwoPointerPrefixSum.java'], 'prefix-sum': ['java/TwoPointerPrefixSum.java'],
-    'bfs-dfs': ['java/Graphs.java'], 'dijkstra': ['java/Graphs.java'], 'union-find': ['java/Graphs.java'],
-    'greedy': ['java/GreedyBacktracking.java'], 'backtracking': ['java/GreedyBacktracking.java'],
-    'dp-basics': ['java/DynamicProgramming.java'], 'dp-apply': ['java/DynamicProgramming.java'], 'lru-cache': ['java/LruCache.java'],
-    'process-thread': ['java/Concurrency.java'], 'sync': ['java/Concurrency.java'],
-    'seonchaksun': ['java/Concurrency.java', 'sql/transactions.sql', 'spring-shop/src/main/java/shop/repository/ProductRepository.java', 'spring-shop/src/test/java/shop/ConcurrencyTest.java'],
-    'sql-basics': ['sql/sql-basics.sql'], 'join-plan': ['sql/sql-basics.sql'], 'normalize': ['sql/01-schema.sql'],
-    'index': ['sql/index.sql'], 'isolation': ['sql/transactions.sql'], 'atomic-mvcc': ['sql/transactions.sql'], 'dedupe': ['sql/transactions.sql'],
-    // spring-shop: Spring Boot로 실행하는 쇼핑몰 예제 (examples/spring-shop)
-    'java-exception': ['spring-shop/src/main/java/shop/service/BusinessException.java', 'spring-shop/src/main/java/shop/service/ErrorCode.java'],
-    'spring-di': ['spring-shop/src/main/java/shop/service/OrderService.java', 'spring-shop/src/test/java/shop/OrderServiceTest.java'],
-    'controller': ['spring-shop/src/main/java/shop/web/OrderController.java', 'spring-shop/src/main/java/shop/web/ProductController.java'],
-    'rest-status': ['spring-shop/src/main/java/shop/web/ProductController.java', 'spring-shop/requests.http'],
-    'validation': ['spring-shop/src/main/java/shop/web/Dtos.java'],
-    'error-response': ['spring-shop/src/main/java/shop/web/GlobalExceptionHandler.java', 'spring-shop/src/main/java/shop/service/ErrorCode.java'],
-    'jpa-basics': ['spring-shop/src/main/java/shop/domain/Order.java', 'spring-shop/src/main/java/shop/repository/OrderRepository.java'],
-    'transactional': ['spring-shop/src/main/java/shop/service/OrderService.java', 'spring-shop/src/test/java/shop/ApiTest.java'],
-    'n-plus-one': ['spring-shop/src/main/java/shop/repository/OrderRepository.java', 'spring-shop/src/test/java/shop/NPlusOneTest.java'],
-    'locks': ['spring-shop/src/main/java/shop/repository/ProductRepository.java', 'spring-shop/src/test/java/shop/ConcurrencyTest.java'],
-    'password-hash': ['spring-shop/src/main/java/shop/config/SecurityConfig.java'],
-    'jwt': ['spring-shop/src/main/java/shop/security/TokenService.java', 'spring-shop/src/test/java/shop/TokenServiceTest.java'],
-    'spring-security': ['spring-shop/src/main/java/shop/security/JwtFilter.java', 'spring-shop/src/main/java/shop/config/SecurityConfig.java'],
-    'unit-test': ['spring-shop/src/test/java/shop/OrderTest.java', 'spring-shop/src/test/java/shop/OrderServiceTest.java', 'spring-shop/src/test/java/shop/TokenServiceTest.java'],
-    'integration-test': ['spring-shop/src/test/java/shop/ApiTest.java'],
-    'docker': ['spring-shop/Dockerfile'],
-    'k8s-basics': ['spring-shop/src/main/resources/application.yml']
-  };
-  // 쇼핑몰 파일마다 "여기서 무엇을 보면 되는지" 한 줄
-  const EX_DESC = {
-    'Order.java': '상태를 바꾸는 규칙(pay, cancel)을 객체 안에', 'OrderService.java': '생성자 주입, @Transactional로 주문을 한 번에',
-    'OrderServiceTest.java': '저장소를 Mock으로 바꿔 서비스 규칙만 확인', 'OrderController.java': '로그인한 사용자로 주문, 201 + Location',
-    'ProductController.java': '목록·단건 조회와 관리자 등록', 'requests.http': '로그인부터 취소까지 직접 보내 볼 요청',
-    'Dtos.java': '@NotEmpty, @Min, @Valid로 입력 검증', 'GlobalExceptionHandler.java': '예외를 {code, message, errors} 응답으로',
-    'ErrorCode.java': '오류마다 상태 코드와 메시지', 'BusinessException.java': '업무 규칙 위반을 알리는 언체크 예외',
-    'OrderRepository.java': 'fetch join으로 N+1 없애기', 'ApiTest.java': 'HTTP 요청부터 DB까지 통합 테스트',
-    'NPlusOneTest.java': '쿼리 수를 세어 11번 → 1번 확인', 'ProductRepository.java': '조건부 UPDATE로 재고 줄이기',
-    'ConcurrencyTest.java': '100명이 동시에 주문해도 10명만 성공', 'SecurityConfig.java': '필터 체인 규칙, BCrypt, 401·403 응답',
-    'TokenService.java': 'HMAC 서명과 만료 검증', 'TokenServiceTest.java': '위조·만료 토큰은 거부',
-    'JwtFilter.java': '요청마다 토큰을 검증해 SecurityContext에', 'OrderTest.java': '스프링 없이 도메인 규칙만 테스트',
-    'Dockerfile': '빌드 단계와 실행 단계 나누기', 'application.yml': '헬스 체크(probes)와 설정 값'
-  };
-  function examplesBox(id) {
-    const ex = EXAMPLES[id], learn = document.querySelector('.panel.learn');
-    if (!ex || !learn || document.getElementById('ab-ex')) return;
-    const box = document.createElement('div'); box.className = 'panel ab-ex'; box.id = 'ab-ex';
-    const name = f => f.split('/').pop();
-    const card = f => { const d = EX_DESC[name(f)];
-      return `<a class="ab-exf" href="${REPO}${f}" target="_blank" rel="noopener"><span><code>${name(f)}</code>${d ? `<small>${d}</small>` : ''}</span><i aria-hidden="true">↗</i></a>`; };
-    const group = (title, tag, desc, files, foot) => files.length ?
-      `<section class="ab-exg"><h4>${title}${tag ? `<em>${tag}</em>` : ''}</h4><p>${desc}</p>${files.map(card).join('')}${foot}</section>` : '';
-    const java = ex.filter(f => f.startsWith('java/')), sql = ex.filter(f => f.startsWith('sql/')),
-      spring = ex.filter(f => f.startsWith('spring-shop/'));
-    box.innerHTML = `<h3>따라 해 보기</h3>` +
-      group('바로 실행', 'Java 17+', '파일 하나를 그대로 실행해요. 결과가 맞으면 마지막 줄에 "통과"가 나와요.', java,
-        java.length ? `<code class="ab-cmd">java -Dfile.encoding=UTF-8 ${name(java[0])}</code>` : '') +
-      group('MySQL에서 실행', 'Docker', '예제 DB를 띄우고 SQL을 한 줄씩 실행해 봐요. 기대 결과가 주석에 있어요.', sql,
-        `<a class="ab-more" href="${REPO}README.md" target="_blank" rel="noopener">실행 방법 보기 ↗</a>`) +
-      group('Spring Boot 쇼핑몰에서 보기', 'spring-shop', '이 레슨의 내용이 실제 프로젝트에서 쓰인 곳이에요.', spring,
-        `<code class="ab-cmd">./gradlew test</code><a class="ab-more" href="${REPO}spring-shop/README.md" target="_blank" rel="noopener">프로젝트 안내 보기 ↗</a>`);
-    learn.after(box);
-  }
 
   /* 확인 퀴즈: 마지막 단계에서 버튼 → 대화 상자. 데이터 QZ[id] = [[질문, [보기...], 정답 idx, 풀이], ...] */
   function quizButton(id) {
@@ -422,16 +351,6 @@
   }
 
   const css = `
-.ab-ex{padding:16px 18px;flex:none}.ab-ex h3{font-size:14px;margin:0 0 10px}
-.ab-exg{padding-top:12px;margin-top:12px;border-top:1px solid var(--line)}.ab-exg:first-of-type{border-top:0;padding-top:2px;margin-top:4px}
-.ab-exg h4{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:13.5px;font-weight:700}
-.ab-exg h4 em{font:600 10.5px "JetBrains Mono",monospace;font-style:normal;color:var(--mute);background:var(--l);border-radius:999px;padding:1px 8px}
-.ab-exg p{margin:0 0 10px;font-size:12.5px;line-height:1.6;color:var(--mute)}
-.ab-exf{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;padding:8px 11px;border:1.5px solid var(--line);border-radius:6px;text-decoration:none;color:var(--ink);background:var(--card)}
-.ab-exf:hover{border-color:var(--acc)}.ab-exf span{display:flex;flex-direction:column;gap:2px;min-width:0}
-.ab-exf code{font:600 12.5px "JetBrains Mono",monospace}.ab-exf small{font-size:12px;line-height:1.45;color:var(--mute)}.ab-exf i{font-style:normal;color:var(--acc)}
-.ab-cmd{display:block;margin:8px 0 0;padding:7px 10px;border-radius:6px;background:var(--l);font:500 11.5px/1.5 "JetBrains Mono",monospace;color:var(--ink);overflow-wrap:anywhere}
-.ab-more{display:inline-block;margin-top:8px;font-size:12.5px;font-weight:600;color:var(--acc);text-decoration:none}.ab-more:hover{text-decoration:underline}
 .nav .ab-quiz{flex:none;display:flex;flex-direction:column;justify-content:center;min-height:48px;padding:6px 14px;border-radius:6px;border:1.5px solid var(--acc);background:var(--card);color:var(--ink);font-weight:600;font-size:14px;line-height:1.35;text-align:left;cursor:pointer}
 .nav .ab-quiz[hidden]{display:none}.nav .ab-quiz small{font-size:11px;font-weight:500;color:var(--mute)}.nav .ab-quiz:hover{background:var(--l)}
 .ab-qdlg{width:min(640px,92vw);max-height:86vh;padding:0;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.25)}

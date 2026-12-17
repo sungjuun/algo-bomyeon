@@ -60,6 +60,6 @@ cd ../sql && docker compose up -d && cd ../spring-shop
 1. `ProductRepository.decreaseStock` 대신 "조회 → 재고 확인 → 저장"으로 바꾸고 `ConcurrencyTest`를 돌려 보세요. 10명보다 많이 성공해요(Lost Update).
 2. `OrderService.place`의 `@Transactional`을 지우고 `ApiTest`를 돌려 보세요. 재고가 부족한 주문에서 앞 상품의 재고만 줄어든 채로 남아요.
 3. `OrderService.findMine`이 `findByMemberIdOrderByIdDesc`를 쓰게 바꾸고 `application.yml`의 SQL 로그를 보세요. 주문 수만큼 쿼리가 늘어요.
-4. `SecurityConfig`에서 `.anyRequest().authenticated()`를 맨 위로 올리면 어떤 테스트가 깨지는지 보세요.
+4. `SecurityConfig`의 규칙 맨 위에 `.requestMatchers("/api/**").authenticated()`를 넣고 `ApiTest`를 돌려 보세요. 관리자 규칙에 닿지 못해서, 일반 회원이 관리자 API를 부르는 테스트가 403 대신 201을 받아 깨져요(로그인 없이 상품 목록 보기도 401로 바뀌어요).
 
 `TokenService`는 JWT의 원리를 보이려고 직접 만들었어요. 실제 서비스에서는 `spring-boot-starter-oauth2-resource-server`나 jjwt 같은 검증된 라이브러리를 쓰세요.

@@ -27,9 +27,9 @@ site/                    배포되는 정적 사이트 (이 폴더만 올리면 
                          마지막 단계에서 버튼이 보이고 최고 점수는 localStorage ab.quiz. 새 레슨에는 3문제를 꼭 추가
   interview.html, interview-data.js  면접 질문: IV = [섹션, 레슨 id, 질문, 답]. 표시는 localStorage ab.iv
   glossary.js            용어 풀이: GLOSS 데이터 + 레슨·실험실 본문(#sBody, #sIns, #pWhen)에 밑줄과 풀이 상자. AB.mount가 불러옴
-  lab.html, lab-data.js  실험실: 장애 해결 시나리오 20개 (목록 + #id로 풀이 화면)
+  lab.html, lab-data.js  실험실: 장애 해결 시나리오 23개 (목록 + #id로 풀이 화면)
   lab-rush.html          실험실: 선착순 직접 해 보기 (브라우저 안 시뮬레이션 + 실제 k6 측정값)
-examples/java/           직접 실행하는 예제(파일 하나 = 레슨 하나 이상, 마지막 줄 "통과"). 레슨 연결은 curriculum.js EXAMPLES (spring-shop 파일도 같은 맵)
+examples/java/           직접 실행하는 예제(파일 하나 = 레슨 하나 이상, 마지막 줄 "통과"). 사이트에서 링크하지 않음(저장소에서만)
 examples/sql/            MySQL 예제(compose.yml + 01-schema.sql). 로컬 도커가 없으면 CI(examples job)에서만 검사
 examples/spring-shop/    Spring Boot 4 쇼핑몰(H2 기본, mysql 프로필). 테스트 21개, CI에서 test와 docker build.
                          이 PC에서는 Claude의 Bash 안에서 Gradle 데몬 연결이 막혀 터미널 탭에서 gradlew.bat --no-daemon 실행

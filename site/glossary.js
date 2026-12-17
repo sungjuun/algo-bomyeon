@@ -158,6 +158,31 @@ window.GLOSS = [
   ['분산 추적', '요청 하나가 여러 서비스를 거치는 동안 구간별 시간을 이어서 기록하는 방법이에요.', 'tracing'],
   ['롤백', '변경을 취소하고 이전 상태로 되돌리는 일이에요. 배포에서는 이전 버전으로 되돌리는 것이에요.', 'incident-response', ['transactional', 'isolation', 'jpa-basics']],
   ['포스트모템', '장애가 끝난 뒤 타임라인과 원인, 재발 방지 작업을 정리하는 회고 문서예요.', 'incident-response'],
+  // Java 컬렉션·제네릭·예외
+  ['컬렉션', '여러 값을 묶어 담는 자바의 그릇이에요. List(순서), Set(중복 없음), Map(키로 찾기)이 대표예요.', 'java-collections'],
+  ['ConcurrentHashMap', '여러 스레드가 동시에 읽고 써도 안전한 Map이에요. merge, compute로 한 번에 바꿔요.', 'java-collections'],
+  ['제네릭', 'List<Order>처럼 담을 타입을 정해 두는 문법이에요. 타입 실수를 컴파일할 때 잡아 줘요.', 'java-generics'],
+  ['체크 예외', '잡거나 throws로 넘기지 않으면 컴파일이 안 되는 예외예요(예: IOException).', 'java-exception'],
+  ['언체크 예외', 'RuntimeException 계열 예외예요. 처리를 강제하지 않고, @Transactional이 기본으로 롤백해요.', 'java-exception'],
+  ['try-with-resources', 'try (...) 괄호 안에서 연 파일·연결을 블록이 끝나면 예외가 나도 자동으로 닫는 문법이에요.', 'java-exception'],
+  // Spring Security
+  ['SecurityFilterChain', '요청이 컨트롤러에 닿기 전에 차례로 지나는 보안 필터 묶음이에요. 인증과 인가가 여기서 일어나요.', 'spring-security'],
+  ['SecurityContext', '지금 요청을 보낸 사용자(인증 정보)를 요청이 끝날 때까지 보관하는 곳이에요.', 'spring-security'],
+  // Kubernetes
+  ['Kubernetes', '"항상 3개 떠 있어야 해"처럼 원하는 상태를 적으면 컨테이너를 그 상태로 계속 맞춰 주는 도구예요.', 'k8s-basics'],
+  ['Pod', 'Kubernetes가 컨테이너를 실행하는 가장 작은 단위예요. 언제든 교체되고 그때마다 IP가 바뀌어요.', 'k8s-basics'],
+  ['OOMKilled', '컨테이너가 정해진 메모리 한도를 넘어 강제로 종료된 상태예요.', 'k8s-basics'],
+  // 실시간 통신
+  ['웹소켓', '한 번 연결하면 서버와 브라우저가 서로 아무 때나 메시지를 보낼 수 있는 양방향 연결이에요.', 'websocket'],
+  ['SSE', 'HTTP 연결 하나를 열어 두고 서버가 브라우저로 이벤트를 계속 보내는 방식이에요(한 방향).', 'websocket'],
+  ['롱 폴링', '서버가 새 소식이 생길 때까지 응답을 미뤘다가 주는 방식이에요. 받으면 바로 다시 요청해요.', 'websocket'],
+  ['폴링', '새 소식이 있는지 몇 초마다 서버에 물어보는 방식이에요. 단순하지만 빈 요청이 많아요.', 'websocket'],
+  ['Pub/Sub', '보내는 쪽이 채널에 발행하면 그 채널을 구독한 모든 쪽이 받는 메시지 전달 방식이에요.', 'websocket'],
+  // HTTP 버전
+  ['HTTP/2', '연결 하나에서 여러 요청과 응답을 섞어 주고받는(멀티플렉싱) HTTP 버전이에요.', 'http2-3'],
+  ['HTTP/3', 'TCP 대신 UDP 위의 QUIC을 쓰는 HTTP 버전이에요. 패킷 하나가 사라져도 다른 요청이 막히지 않아요.', 'http2-3'],
+  ['QUIC', 'UDP 위에서 순서 보장, 재전송, 암호화를 스트림마다 해 주는 전송 프로토콜이에요. HTTP/3가 써요.', 'http2-3'],
+  ['멀티플렉싱', '연결 하나에 여러 요청을 잘게 쪼개 섞어 보내고, 받는 쪽이 다시 조립하는 방식이에요.', 'http2-3'],
 ];
 
 /* 표시: 레슨(#sBody, #sIns)과 실험실(#sBody, #pWhen) 본문이 바뀔 때마다 용어를 찾아 밑줄을 긋는다.

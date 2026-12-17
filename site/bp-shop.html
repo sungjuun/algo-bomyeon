@@ -166,13 +166,13 @@ const C={
 };
 // links: [a,b,kind]  kind: req(요청·응답 왕복) | write(쓰기·복제) | job(작업)
 const STAGES=[
- {t:'서버 한 대에 다 담기',les:['client-server','sql-basics','spring-di'],chips:['100','1 미만','5GB','1','약 3만 원'],
+ {t:'서버 한 대에 다 담기',les:['client-server','sql-basics','spring-di','java-exception'],chips:['100','1 미만','5GB','1','약 3만 원'],
   p:['사용자 100명, 아직은 동네 가게 규모예요. 앱 서버 한 대가 화면과 API를 모두 처리하고, 같은 서버나 바로 옆에 DB 하나를 둡니다.','이 단계에서 가장 중요한 건 기능을 빨리 바꾸는 일이에요. 부품을 늘릴수록 관리할 것도 늘어나니, 할 수 있는 한 단순하게 갑니다. 대신 백업만큼은 첫날부터 챙겨요.'],
   nodes:['users','app','db'],links:[['users','app','req'],['app','db','req']]},
- {t:'로그인과 상품 이미지가 생겼어요',les:['session-cookie','cloud-basics'],chips:['1K','5','30GB','1','약 8만 원'],
+ {t:'로그인과 상품 이미지가 생겼어요',les:['session-cookie','spring-security','cloud-basics'],chips:['1K','5','30GB','1','약 8만 원'],
   p:['회원 기능이 생기면서 로그인 상태를 어딘가에 기억해야 해요. 세션을 서버 메모리가 아닌 별도 저장소(Redis)에 두면, 나중에 서버를 늘릴 때 그대로 쓸 수 있어요.','상품 사진이 늘어나 서버 디스크가 금방 찹니다. 이미지는 전용 저장소로 옮기고, 브라우저가 거기서 직접 받아 가게 해요.'],
   nodes:['users','app','db','redis','bucket'],links:[['users','app','req'],['users','bucket','req'],['app','db','req'],['app','redis','req']]},
- {t:'서버를 두 대로, 앞에는 문지기',les:['scale-out','zero-downtime','cloud-basics'],chips:['10K','50','200GB','2','약 40만 원'],
+ {t:'서버를 두 대로, 앞에는 문지기',les:['scale-out','zero-downtime','k8s-basics','cloud-basics'],chips:['10K','50','200GB','2','약 40만 원'],
   p:['서버 한 대가 쉬는 동안(배포, 장애) 쇼핑몰 전체가 멈추면 안 되니 앱 서버를 두 대로 늘려요. 앞에는 요청을 나눠 주는 로드 밸런서를 둡니다.','두 대가 아무 문제 없이 번갈아 일할 수 있는 건 세션을 서버 밖(Redis)에 둔 덕분이에요. 이미지는 CDN이 사용자 가까이에서 대신 내려줘요.'],
   nodes:['users','lb','app','db','redis','bucket','cdn'],count:{app:2},links:[['users','lb','req'],['lb','app','req'],['users','cdn','req'],['cdn','bucket','req'],['app','db','req'],['app','redis','req']]},
  {t:'읽기가 몰리면, 기억해 두기',les:['cache-aside','replication','monitoring'],chips:['100K','500','1TB','4','약 250만 원'],

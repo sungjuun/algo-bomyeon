@@ -707,5 +707,112 @@ window.LAB = [
   wrap: '로그는 "많은 사람이 오래 보는 곳"이에요. 토큰, 비밀번호, 카드 번호처럼 그 자체로 권한이 되는 값은 남기지 않거나 가려야 하고, 토큰은 유출돼도 금방 쓸모없도록 짧게 만들어요.',
   prevent: ['로그 공통 마스킹 규칙(Authorization, Cookie, password, card)', '로그에 토큰 패턴(eyJ…)이 보이면 알림', '액세스 토큰은 짧게, 갱신 토큰은 서버에서 무효화 가능하게'],
   lessons: ['logging', 'jwt', 'incident-response']
+},
+{
+  id: 'chat-scaleout', title: '서버를 늘렸더니 채팅이 반만 와요', sec: 'web', level: '중급', min: 6,
+  card: '채팅 서버를 2대로 늘린 뒤부터, 같은 방에 있는데도 어떤 사람의 메시지는 보이고 어떤 사람의 메시지는 안 보여요.',
+  when: '금요일 20:10', alert: '[문의] "친구 메시지가 안 보여요" 31건 · 채팅 서버 2대 증설 직후',
+  metrics: [['메시지 전달률', '52%', '100%'], ['메시지 안 보임 문의', '31건', '0건'], ['서버 수', '2대', '2대']],
+  N: {
+    me: { x: 100, y: 135, label: '성준', k: 'person' },
+    web: { x: 100, y: 365, label: '지우', k: 'person' },
+    lb: { x: 300, y: 250, label: '로드\n밸런서', sub: '웹소켓 연결 분배', k: 'server', tone: 'orange', icon: 'split' },
+    a: { x: 500, y: 135, label: '채팅 서버 A', sub: '성준 연결', k: 'server', tone: 'blue', icon: 'chat' },
+    b: { x: 500, y: 365, label: '채팅 서버 B', sub: '지우 연결', k: 'server', tone: 'blue', icon: 'chat' },
+    redis: { x: 700, y: 250, label: 'Redis', sub: 'Pub/Sub', k: 'redis' }
+  },
+  LINKS: [['me', 'lb'], ['web', 'lb'], ['lb', 'a'], ['lb', 'b'], ['a', 'redis'], ['b', 'redis']],
+  bad: ['a', 'b'], noteBad: { a: '내 연결에만 전송', b: '메시지를 모름' }, noteOk: { a: '채널에 발행', b: '구독 → 지우에게 전송' },
+  checks: [
+    { q: '채팅 서버 A 로그', key: true, a: '<pre>20:10:04 room=42 from=성준 "지금 출발해"\n20:10:04 broadcast room=42 → 연결 1개 (성준)</pre>방 42에는 두 사람이 있는데, 서버 A는 <b>자기에게 붙은 연결 1개에만</b> 메시지를 보냈어요.' },
+    { q: '채팅 서버 B 로그', key: true, a: '<pre>20:10:02 room=42 connect user=지우\n(20:10:04 room=42 메시지 기록 없음)</pre>지우는 서버 B에 연결돼 있어요. 서버 B는 성준의 메시지가 왔다는 사실조차 <b>알지 못해요</b>.' },
+    { q: '브로드캐스트 코드', key: true, a: '<pre>sessions.get(roomId).forEach(s -&gt; s.send(msg));\n// sessions: 이 서버 메모리의 Map</pre>방 참가자 목록이 <b>서버 메모리</b>에 있어요. 서버가 1대일 때는 모두가 한 곳에 있어서 문제가 없었어요.' },
+    { q: '로드 밸런서 지표', a: '웹소켓 연결 1,840개가 A 921개, B 919개로 고르게 나뉘어 있어요. 연결 끊김이나 오류는 없어요.' }
+  ],
+  causes: [
+    { t: '웹소켓 연결은 서버마다 따로 있는데, 메시지를 자기 서버에 붙은 연결에만 보냈다', ok: true, why: '맞아요. 웹소켓은 연결이 특정 서버에 붙어 있어요. 같은 방 사람이 다른 서버에 있으면 그 서버에도 메시지를 알려 줘야 해요.' },
+    { t: '로드 밸런서가 웹소켓 연결을 자꾸 끊는다', why: '연결 끊김은 0건이에요. 지우는 연결된 채로 메시지만 못 받았어요.' },
+    { t: '서버 B가 느려서 메시지가 늦게 간다', why: '늦게라도 도착한 메시지가 없어요. 서버 B 로그에는 그 메시지 기록 자체가 없어요.' },
+    { t: '브라우저가 웹소켓을 지원하지 않는다', why: '같은 서버에 붙은 사람끼리는 잘 주고받아요. 브라우저 문제가 아니에요.' }
+  ],
+  fixes: [
+    { t: '메시지를 받은 서버가 Redis Pub/Sub(또는 메시지 브로커) 채널에 발행하고, 모든 채팅 서버가 구독해서 자기 연결에 전달한다', v: 'best', why: '서버가 몇 대로 늘어나도 모든 서버가 같은 메시지를 받아요. 각 서버는 자기에게 붙은 사람에게만 보내면 돼요.' },
+    { t: '로드 밸런서에서 같은 방 사람을 같은 서버로 보낸다', v: 'part', why: '연결할 때는 어느 방에 들어갈지 모르고, 한 사람이 여러 방에 있으면 맞출 수 없어요. 인기 방 하나가 서버 한 대에 몰리기도 해요.' },
+    { t: '서버를 다시 1대로 줄인다', v: 'bad', why: '증설한 이유(연결 수)가 그대로 남아요. 문제를 해결한 게 아니라 늘릴 수 없게 된 거예요.' },
+    { t: '브라우저가 2초마다 새 메시지를 묻게(폴링) 바꾼다', v: 'bad', why: '메시지를 DB에서 읽으면 보이긴 하지만 실시간이 아니고, 빈 요청이 수십 배로 늘어요. 웹소켓을 쓴 이유가 사라져요.' }
+  ],
+  wrap: '웹소켓은 "연결이 서버에 붙어 있다"는 점이 HTTP와 달라요. 서버가 여러 대가 되면 서버끼리 메시지를 나눠 갖는 통로(Pub/Sub)가 필요해요.',
+  prevent: ['채팅 서버 2대 이상으로 통합 테스트 (서로 다른 서버에 붙은 두 사용자)', '방 참가자 정보는 서버 메모리가 아니라 공유 저장소나 브로커 채널 기준으로', '메시지 전달률(보낸 수 대비 받은 수) 지표 만들기'],
+  lessons: ['websocket', 'redis', 'mq']
+},
+{
+  id: 'k8s-restart', title: '배포했더니 Pod가 계속 재시작돼요', sec: 'ops', level: '중급', min: 6,
+  card: 'Kubernetes에 새 버전을 올렸더니 Pod가 뜨다가 죽고, 다시 뜨다가 죽기를 반복해요. 로컬에서는 잘 돌아요.',
+  when: '화요일 10:40', alert: '[알림] shop-api Pod 재시작 14회 · 상태 CrashLoopBackOff',
+  metrics: [['Pod 재시작', '14회', '0회'], ['준비된 Pod', '0/3', '3/3'], ['기동 시간', '35초', '35초']],
+  N: {
+    me: { x: 100, y: 250, label: '성준', k: 'laptop', sub: 'kubectl' },
+    web: { x: 300, y: 135, label: 'Kubernetes', sub: '원하는 상태: 3개', k: 'server', tone: 'lav', icon: 'gear' },
+    pod: { x: 500, y: 250, label: 'Pod', sub: 'shop-api', k: 'server', tone: 'blue', icon: 'server' },
+    db: { x: 700, y: 365, label: 'DB', k: 'db' }
+  },
+  LINKS: [['me', 'web'], ['web', 'pod'], ['pod', 'db']],
+  bad: ['pod'], noteBad: { pod: '기동 중 강제 종료', web: 'liveness 실패 → 재시작' }, noteOk: { pod: 'Running 3/3', web: 'startup 통과 후 검사' },
+  checks: [
+    { q: 'kubectl describe pod', key: true, a: '<pre>Liveness probe failed: Get "http://10.0.3.7:8080/actuator/health/liveness":\n  connection refused\nContainer shop-api failed liveness probe, will be restarted</pre>Kubernetes가 <b>살아 있는지 검사(liveness)</b>에 실패했다고 판단해서 컨테이너를 다시 시작하고 있어요.' },
+    { q: 'Pod 로그 (kubectl logs --previous)', key: true, a: '<pre>10:40:01 Starting ShopApplication\n10:40:31 (로그 끝, 종료 신호 받음)</pre>앱은 <b>시작하는 중</b>이었어요. 기동에 약 35초가 걸리는데 30초쯤에 꺼졌어요.' },
+    { q: 'deployment.yaml', key: true, a: '<pre>livenessProbe:\n  httpGet: { path: /actuator/health/liveness, port: 8080 }\n  initialDelaySeconds: 10\n  periodSeconds: 5\n  failureThreshold: 3</pre>10초 뒤부터 5초마다 검사하고 3번 실패하면 재시작해요. 즉 <b>약 25초 안에 떠야</b> 살아남아요.' },
+    { q: '메모리 사용량', a: '한도 1Gi 중 최대 410Mi. <b>OOMKilled 기록은 없어요.</b> 메모리 문제는 아니에요.' }
+  ],
+  causes: [
+    { t: '앱이 다 뜨기도 전에 liveness 검사가 시작돼, 기동 중인 Pod를 죽은 것으로 보고 계속 재시작했다', ok: true, why: '맞아요. 기동에 35초가 걸리는데 검사는 25초 안에 응답하길 기대했어요. 재시작하면 다시 처음부터 기동하니 영원히 끝나지 않아요.' },
+    { t: '메모리가 부족해서 OOMKilled됐다', why: '사용량은 한도의 절반 정도이고 OOMKilled 기록이 없어요.' },
+    { t: 'DB에 연결하지 못해 앱이 죽었다', why: '로그에 DB 오류가 없어요. 앱은 스스로 죽은 게 아니라 종료 신호를 받았어요.' },
+    { t: '이미지가 잘못 빌드됐다', why: '로컬에서 같은 이미지가 35초 만에 정상으로 떠요. 이미지가 아니라 검사 설정이 문제예요.' }
+  ],
+  fixes: [
+    { t: 'startupProbe를 넣어 기동이 끝날 때까지(예: 최대 2분) liveness 검사를 미루고, 트래픽은 readiness를 통과한 뒤에만 받게 한다', v: 'best', why: '기동 시간은 startup이, 살아 있는지는 liveness가, 요청을 받을 준비는 readiness가 맡아요. 검사마다 역할이 분명해져요.' },
+    { t: 'initialDelaySeconds를 60으로 늘린다', v: 'part', why: '이번엔 통하지만 기동이 60초를 넘는 날 같은 일이 생기고, 매번 60초 동안 죽은 Pod도 알아채지 못해요.' },
+    { t: 'livenessProbe를 지운다', v: 'bad', why: '재시작은 멈추지만, 앱이 멈춰서 응답하지 않을 때 Kubernetes가 되살려 주지 못해요.' },
+    { t: 'liveness 검사에 DB 연결 확인도 넣는다', v: 'bad', why: 'DB가 잠깐 느려지면 모든 Pod가 동시에 재시작돼 장애가 커져요. 외부 의존성은 readiness에서 봐야 해요.' }
+  ],
+  wrap: 'Kubernetes는 "죽은 것 같으면 다시 시작"을 성실히 해요. 그래서 "아직 켜지는 중"과 "죽었다"를 구분해 알려 주는 게 중요해요.',
+  prevent: ['startup, liveness, readiness 검사를 역할에 맞게 나눠 설정', '기동 시간을 지표로 보고 검사 시간에 여유 두기', '재시작 횟수 알림 (CrashLoopBackOff 감지)'],
+  lessons: ['k8s-basics', 'zero-downtime', 'monitoring']
+},
+{
+  id: 'checked-no-rollback', title: '결제는 실패했는데 주문이 남아요', sec: 'java', level: '중급', min: 6,
+  card: '결제 API가 타임아웃으로 실패했는데, DB에는 "결제 대기" 주문과 줄어든 재고가 그대로 남아 있어요. @Transactional을 분명히 붙였는데요.',
+  when: '월요일 13:15', alert: '[CS] 결제 실패한 주문이 주문 목록에 보여요 · 재고 불일치 17건',
+  metrics: [['결제 실패 후 남은 주문', '17건', '0건'], ['재고 불일치', '17개', '0개'], ['결제 실패율', '2%', '2%']],
+  N: {
+    me: { x: 100, y: 250, label: '성준', k: 'person' },
+    app: { x: 300, y: 365, label: '주문 서비스', sub: '@Transactional', k: 'server', tone: 'blue', icon: 'server' },
+    pay: { x: 500, y: 250, label: '결제 API', sub: '외부', k: 'server', tone: 'coral', icon: 'api' },
+    db: { x: 500, y: 480, label: 'DB', k: 'db' }
+  },
+  LINKS: [['me', 'app'], ['app', 'pay'], ['app', 'db']],
+  bad: ['app', 'db'], noteBad: { app: 'IOException → 커밋', db: '주문·재고 남음' }, noteOk: { app: '업무 예외 → 롤백', db: '변경 없음' },
+  checks: [
+    { q: '서버 로그', key: true, a: '<pre>13:15:22 ERROR 결제 실패 orderId=9182\njava.io.IOException: 결제 API 응답 없음 (3초 타임아웃)\n13:15:22 DEBUG Committing JPA transaction</pre>예외가 났는데 그다음 줄이 <b>커밋</b>이에요. 롤백이 아니에요.' },
+    { q: 'OrderService 코드', key: true, a: '<pre>@Transactional\npublic void place(...) throws IOException {\n  stock.decrease(...);  orders.save(order);\n  payment.pay(order);   // IOException 발생\n}</pre>던진 예외가 <b>IOException(체크 예외)</b>이에요.' },
+    { q: 'Spring 문서의 롤백 규칙', key: true, a: '기본 설정에서 @Transactional은 <b>RuntimeException과 Error에서만 롤백</b>하고, 체크 예외는 <b>커밋</b>해요.' },
+    { q: 'DB 커넥션 풀', a: '사용 중 6/20, 대기 0. 커넥션 문제는 없어요.' }
+  ],
+  causes: [
+    { t: '체크 예외(IOException)는 @Transactional의 기본 롤백 대상이 아니라서, 예외가 났는데도 커밋됐다', ok: true, why: '맞아요. 예외가 났다고 항상 롤백되는 게 아니에요. 기본 규칙은 언체크 예외만 롤백이에요.' },
+    { t: '같은 클래스 안에서 호출해서 프록시를 거치지 않았다', why: '컨트롤러에서 서비스를 바로 불렀고, 로그에 트랜잭션 시작과 커밋이 찍혀 있어요. 트랜잭션은 걸렸어요.' },
+    { t: 'DB가 롤백을 지원하지 않는다', why: 'InnoDB는 트랜잭션을 지원하고, 언체크 예외가 난 다른 주문은 롤백돼 있어요.' },
+    { t: '결제 API가 성공 응답을 보냈다', why: '로그에 타임아웃 예외가 분명히 찍혀 있어요.' }
+  ],
+  fixes: [
+    { t: 'IOException을 잡아 원인을 담은 업무 예외(RuntimeException)로 바꿔 던진다', v: 'best', why: '업무 규칙 위반은 언체크 예외로 표현하는 게 Spring의 기본과 맞아요. 원인(cause)을 담아 두면 로그에서 진짜 이유도 보여요.' },
+    { t: '@Transactional(rollbackFor = Exception.class)을 붙인다', v: 'part', why: '이번 메서드는 고쳐지지만 다른 메서드마다 같은 실수를 반복할 수 있어요. 팀 규칙으로 정해 두면 쓸 만해요.' },
+    { t: 'catch에서 로그만 남기고 넘어간다', v: 'bad', why: '예외를 삼키면 무조건 커밋돼요. 결제는 실패했는데 주문이 "완료"로 남는 더 나쁜 상태가 돼요.' },
+    { t: '결제가 실패하면 직접 주문을 지우는 코드를 추가한다', v: 'bad', why: '재고 되돌리기 같은 다른 변경을 빼먹기 쉽고, 그 코드도 실패할 수 있어요. 트랜잭션에 맡기는 게 맞아요.' }
+  ],
+  wrap: '"예외가 나면 롤백된다"는 반만 맞아요. Spring은 기본으로 언체크 예외에서만 롤백해요. 체크 예외를 업무 예외로 감싸 던지면 롤백과 원인 추적을 함께 얻어요.',
+  prevent: ['서비스 계층에서는 체크 예외를 업무 예외(언체크)로 바꿔 던지기', '결제 실패 테스트: 실패 뒤 주문과 재고가 그대로인지 확인', '외부 API 호출은 가능하면 트랜잭션 밖으로 (커넥션을 오래 잡지 않게)'],
+  lessons: ['java-exception', 'transactional', 'error-response']
 }
 ];

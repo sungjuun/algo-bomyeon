@@ -1,7 +1,6 @@
 # 따라 해 보는 예제
 
 레슨에 나오는 코드를 **그대로 붙여 넣어 실행할 수 있는** 전체 예제예요. 각 예제는 결과를 스스로 확인하고, 모두 맞으면 마지막 줄에 `통과`를 출력해요.
-레슨 화면 오른쪽 "따라 해 보기" 상자에서 해당 파일로 바로 갈 수 있어요.
 
 ## Spring Boot 쇼핑몰 (`spring-shop/`)
 
@@ -34,6 +33,9 @@ java -Dfile.encoding=UTF-8 Sorting.java
 | `FunctionsStack.java` | 함수와 호출 스택 |
 | `Binary.java` | 0과 1로 표현하기 |
 | `JavaOop.java` | 객체지향 |
+| `JavaCollections.java` | 컬렉션 (List·Set·Map, 순회 중 삭제, ConcurrentHashMap) |
+| `JavaGenerics.java` | 제네릭 (raw 타입, 제네릭 클래스·메서드, 와일드카드, 타입 소거) |
+| `JavaException.java` | 예외 처리 (감싸기와 cause, 삼키기, try-with-resources) |
 | `ArrayListDemo.java` | 배열과 연결 리스트 |
 | `StackQueue.java` | 스택과 큐 (괄호 짝 맞추기) |
 | `HashTable.java` | 해시 테이블 (two sum, equals·hashCode) |
