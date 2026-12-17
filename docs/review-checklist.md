@@ -102,8 +102,18 @@
 나머지(퀴즈 정답, 기본값: HikariCP 30초·풀 10, MySQL max_connections 151, innodb_lock_wait_timeout 50초,
 Tomcat 스레드 200, ArrayList 1.5배, HashMap 0.75·트리화 8, MaxRAMPercentage 25%, TLS 1.3 1-RTT 등)는 맞음.
 
-## 6. 다음에 검토할 곳
+## 6. 3차 검토 (치트시트·설계도) — 고쳤음
 
-1. 치트시트(`site/cheatsheet.html`의 `SH`) 문장
-2. 설계도 5개의 단계 설명
-3. 3장의 사용자 프로젝트 수치 원본 대조
+범위: 치트시트 19개 섹션 전체(용어·흐름·실수·꼬리질문 약 430줄), 설계도 6개(쇼핑몰 원본 + 생성 5개)의 부품 설명과 단계 설명.
+
+| 곳 | 문제 | 고친 내용 |
+|---|---|---|
+| 치트시트 intro: 인터프리터 | "한 줄씩 읽으며 바로 실행" | 실행하면서 번역, JavaScript 엔진은 JIT도 함 |
+| 치트시트 java: @Transactional을 private에 | "프록시는 public 호출만 가로챔"(Spring 6은 protected·package도 적용될 수 있음) | private은 가로챌 수 없고 같은 클래스 안 호출도 마찬가지 |
+| 설계도 chat 3단계 | 제목은 "서버가 둘이면"인데 본문은 "세 대로 늘렸더니" | "여러 대로 늘렸더니" |
+
+나머지 설명(Redis `SET … NX EX` 선점, Lua 원자 차감, 복제 지연 대응, HLS 적응형 스트리밍, 샤딩·아웃박스 등)은 맞음.
+
+## 7. 다음에 검토할 곳
+
+1. 3장의 사용자 프로젝트 수치 원본 대조 (선착순 k6 결과, StackUp 실험)

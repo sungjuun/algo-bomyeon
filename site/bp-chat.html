@@ -172,7 +172,7 @@ const STAGES=[
   p:['사진과 파일은 파일 저장소에 따로 올리고, 메시지에는 주소만 담아요. CDN이 사용자 가까이에서 내려줘요.','메시지가 수백만 건이 되면 지난 대화 불러오기가 느려져요. <code>(방 ID, 보낸 시각)</code> 인덱스로 "이 방의 최근 50개"를 빠르게 찾아요.'],
   nodes:['users','app','db','bucket','cdn'],links:[['users','app','req'],['users','cdn','req'],['cdn','bucket','req'],['app','db','write']]},
  {t:'서버가 둘이면 메시지는 어떻게?',les:['scale-out','redis','websocket'],chips:['10K','1,000','200GB','3','약 40만 원'],
-  p:['서버를 세 대로 늘렸더니 문제가 생겨요. 성준은 서버 1에, 친구는 서버 2에 연결돼 있어서 서버 1이 받은 메시지를 친구에게 직접 보낼 수 없어요.','메시지 브로커(Pub/Sub)를 둬요. 서버 1이 방 채널에 메시지를 발행하면, 그 방을 구독 중인 모든 서버가 받아 자기에게 연결된 사람에게 전달해요. 누가 접속 중인지는 접속 상태 저장소에 기록해요.'],
+  p:['서버를 여러 대로 늘렸더니 문제가 생겨요. 성준은 서버 1에, 친구는 서버 2에 연결돼 있어서 서버 1이 받은 메시지를 친구에게 직접 보낼 수 없어요.','메시지 브로커(Pub/Sub)를 둬요. 서버 1이 방 채널에 메시지를 발행하면, 그 방을 구독 중인 모든 서버가 받아 자기에게 연결된 사람에게 전달해요. 누가 접속 중인지는 접속 상태 저장소에 기록해요.'],
   nodes:['users','lb','app','db','bucket','cdn','presence','broker'],count:{app:3},links:[['users','lb','req'],['lb','app','req'],['users','cdn','req'],['cdn','bucket','req'],['app','broker','job'],['app','presence','req'],['app','db','write']]},
  {t:'꺼진 앱에도 알림을',les:['mq','dedupe'],chips:['100K','1만','2TB','10','약 300만 원'],
   p:['앱을 꺼 둔 사람은 웹소켓 연결이 없어요. 접속 상태에 없는 사람에게 온 메시지는 알림 큐에 넣고, 푸시 워커가 휴대폰 알림으로 보내요.','방 목록, 프로필, 지난 대화 같은 "물어보고 답하는" 요청은 API 서버로 분리해요. 채팅 서버는 연결 유지와 실시간 전달에만 집중해요.'],
@@ -238,7 +238,7 @@ function draw(){
 }
 // 실제 그림 영역의 가로세로 비율에 맞춰 확대 (svg 높이가 화면 높이에 따라 바뀜)
 let fitBoxes=[];
-function fit(instant){const r=svg.getBoundingClientRect();DR.fit(svg,fitBoxes,{W:1040,H:r.width?1040*r.height/r.width:600,minW:640,instant})}
+function fit(instant){const r=svg.getBoundingClientRect();DR.fit(svg,fitBoxes,{W:1040,H:600,instant})}
 addEventListener('resize',()=>fit(true));
 
 function frame(now){
