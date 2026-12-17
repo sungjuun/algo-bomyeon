@@ -562,7 +562,7 @@ window.LAB = [
     { t: '직접 만든 static Map 대신 크기 제한과 만료가 있는 캐시(Caffeine, Redis)를 쓰고, Old 영역 사용률과 GC 시간에 알림을 건다', v: 'best', why: '캐시는 "언제 지우는가"가 함께 있어야 해요. 지표 알림을 걸어 두면 다음 누수는 사용자가 겪기 전에 보여요.' },
     { t: '서버를 매일 새벽에 재시작한다', v: 'part', why: '증상은 사라지지만 누수는 그대로이고, 트래픽이 늘면 하루를 버티지 못하는 날이 와요.' },
     { t: '힙을 8GB로 늘린다', v: 'bad', why: '시간만 벌고, 결국 Full GC 한 번이 더 오래 걸리는 더 큰 멈춤이 돼요.' },
-    { t: 'GC를 다른 종류(G1→ZGC)로 바꾼다', v: 'part', why: '멈춤 시간은 줄일 수 있지만, 메모리가 꽉 차는 문제는 GC 종류로 해결되지 않아요. 결국 OutOfMemoryError로 이어져요.' }
+    { t: 'GC를 다른 종류(G1, ZGC)로 바꾼다', v: 'part', why: '멈춤 시간은 줄일 수 있지만, 메모리가 꽉 차는 문제는 GC 종류로 해결되지 않아요. 결국 OutOfMemoryError로 이어져요.' }
   ],
   wrap: '"주기적으로 모든 요청이 동시에 멈춘다"는 GC를 의심할 신호예요. Full GC 후에도 메모리가 줄지 않으면 누군가 객체를 붙잡고 있는 거고, 힙 덤프가 범인을 알려 줘요.',
   prevent: ['캐시는 크기 제한과 만료를 함께', 'GC 시간·Old 영역 사용률 대시보드와 알림', 'OutOfMemoryError 때 힙 덤프 자동 저장 옵션(-XX:+HeapDumpOnOutOfMemoryError)'],
@@ -760,12 +760,12 @@ window.LAB = [
   bad: ['pod'], noteBad: { pod: '기동 중 강제 종료', web: 'liveness 실패 → 재시작' }, noteOk: { pod: 'Running 3/3', web: 'startup 통과 후 검사' },
   checks: [
     { q: 'kubectl describe pod', key: true, a: '<pre>Liveness probe failed: Get "http://10.0.3.7:8080/actuator/health/liveness":\n  connection refused\nContainer shop-api failed liveness probe, will be restarted</pre>Kubernetes가 <b>살아 있는지 검사(liveness)</b>에 실패했다고 판단해서 컨테이너를 다시 시작하고 있어요.' },
-    { q: 'Pod 로그 (kubectl logs --previous)', key: true, a: '<pre>10:40:01 Starting ShopApplication\n10:40:31 (로그 끝, 종료 신호 받음)</pre>앱은 <b>시작하는 중</b>이었어요. 기동에 약 35초가 걸리는데 30초쯤에 꺼졌어요.' },
-    { q: 'deployment.yaml', key: true, a: '<pre>livenessProbe:\n  httpGet: { path: /actuator/health/liveness, port: 8080 }\n  initialDelaySeconds: 10\n  periodSeconds: 5\n  failureThreshold: 3</pre>10초 뒤부터 5초마다 검사하고 3번 실패하면 재시작해요. 즉 <b>약 25초 안에 떠야</b> 살아남아요.' },
+    { q: 'Pod 로그 (kubectl logs --previous)', key: true, a: '<pre>10:40:01 Starting ShopApplication\n10:40:21 (로그 끝, 종료 신호 받음)</pre>앱은 <b>시작하는 중</b>이었어요. 기동에 약 35초가 걸리는데 20초쯤에 꺼졌어요.' },
+    { q: 'deployment.yaml', key: true, a: '<pre>livenessProbe:\n  httpGet: { path: /actuator/health/liveness, port: 8080 }\n  initialDelaySeconds: 10\n  periodSeconds: 5\n  failureThreshold: 3</pre>10초 뒤부터 5초마다 검사하고 3번 실패하면 재시작해요. 즉 <b>약 20초 안에 떠야</b> 살아남아요.' },
     { q: '메모리 사용량', a: '한도 1Gi 중 최대 410Mi. <b>OOMKilled 기록은 없어요.</b> 메모리 문제는 아니에요.' }
   ],
   causes: [
-    { t: '앱이 다 뜨기도 전에 liveness 검사가 시작돼, 기동 중인 Pod를 죽은 것으로 보고 계속 재시작했다', ok: true, why: '맞아요. 기동에 35초가 걸리는데 검사는 25초 안에 응답하길 기대했어요. 재시작하면 다시 처음부터 기동하니 영원히 끝나지 않아요.' },
+    { t: '앱이 다 뜨기도 전에 liveness 검사가 시작돼, 기동 중인 Pod를 죽은 것으로 보고 계속 재시작했다', ok: true, why: '맞아요. 기동에 35초가 걸리는데 검사는 20초 안에 응답하길 기대했어요. 재시작하면 다시 처음부터 기동하니 영원히 끝나지 않아요.' },
     { t: '메모리가 부족해서 OOMKilled됐다', why: '사용량은 한도의 절반 정도이고 OOMKilled 기록이 없어요.' },
     { t: 'DB에 연결하지 못해 앱이 죽었다', why: '로그에 DB 오류가 없어요. 앱은 스스로 죽은 게 아니라 종료 신호를 받았어요.' },
     { t: '이미지가 잘못 빌드됐다', why: '로컬에서 같은 이미지가 35초 만에 정상으로 떠요. 이미지가 아니라 검사 설정이 문제예요.' }
@@ -806,7 +806,7 @@ window.LAB = [
     { t: '결제 API가 성공 응답을 보냈다', why: '로그에 타임아웃 예외가 분명히 찍혀 있어요.' }
   ],
   fixes: [
-    { t: 'IOException을 잡아 원인을 담은 업무 예외(RuntimeException)로 바꿔 던진다', v: 'best', why: '업무 규칙 위반은 언체크 예외로 표현하는 게 Spring의 기본과 맞아요. 원인(cause)을 담아 두면 로그에서 진짜 이유도 보여요.' },
+    { t: 'IOException을 잡아 원인을 담은 업무 예외(RuntimeException)로 바꿔 던진다', v: 'best', why: '여기서 되살릴 수 없는 실패는 언체크 예외로 표현하는 게 Spring의 기본 롤백 규칙과 맞아요. 원인(cause)을 담아 두면 로그에서 진짜 이유도 보여요.' },
     { t: '@Transactional(rollbackFor = Exception.class)을 붙인다', v: 'part', why: '이번 메서드는 고쳐지지만 다른 메서드마다 같은 실수를 반복할 수 있어요. 팀 규칙으로 정해 두면 쓸 만해요.' },
     { t: 'catch에서 로그만 남기고 넘어간다', v: 'bad', why: '예외를 삼키면 무조건 커밋돼요. 결제는 실패했는데 주문이 "완료"로 남는 더 나쁜 상태가 돼요.' },
     { t: '결제가 실패하면 직접 주문을 지우는 코드를 추가한다', v: 'bad', why: '재고 되돌리기 같은 다른 변경을 빼먹기 쉽고, 그 코드도 실패할 수 있어요. 트랜잭션에 맡기는 게 맞아요.' }

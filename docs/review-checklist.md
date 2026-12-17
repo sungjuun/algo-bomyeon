@@ -81,9 +81,29 @@
 
 ---
 
-## 5. 다음에 검토할 곳
+## 5. 2차 검토 (코드 밖 내용) — 고쳤음
 
-1. 면접 답변 89개 — 짧은 답이라 단정적 표현(예: "항상", "절대")이 틀리기 쉬움
-2. 실험실 시나리오 20개의 원인·해결 설명
-3. 용어 풀이 137개
-4. 레슨 본문 설명(코드 밖 문장) — 특히 운영체제·네트워크의 수치(타임아웃 기본값, 핸드셰이크 왕복 수 등)
+범위: 새 레슨 7개 전체, 퀴즈 270문제, 면접 답변 97개, 레슨 본문의 수치·단정 문장(80개 레슨), 실험실 23개, 용어 풀이 157개.
+
+| 곳 | 문제 | 고친 내용 |
+|---|---|---|
+| java-collections 레슨·퀴즈 | for-each 중 remove가 "항상 예외"처럼 설명 | 보통 예외, 뒤에서 두 번째를 지우면 예외 없이 마지막 원소를 건너뜀 |
+| spring-security 6·8단계 | 폼 로그인·Basic이 없는 JWT API의 기본 응답 | 기본 진입점이 403을 줄 수 있어 EntryPoint(401)·AccessDeniedHandler(403)를 직접 설정. CORS 누락 → 프리플라이트 401·403 |
+| websocket 5·6단계 | 핸드셰이크 키가 형식에 안 맞음, 동시 전송 주의 없음 | RFC 예시 키와 Accept 값, `ConcurrentWebSocketSessionDecorator` 안내 |
+| http2-3 표 | 연결 준비 왕복 수 | TCP+TLS 1.3은 2 RTT, QUIC은 1 RTT |
+| monitoring 4단계 | "Prometheus는 15초마다" | 기본값이 아니라 `scrape_interval` 설정값(흔히 15초) |
+| https-tls 3단계 | Let's Encrypt "90일" 고정 | 지금은 보통 90일, 점점 짧아지는 추세 |
+| 면접: HTTPS | "비대칭키로 대칭키를 나눠 갖는다"(옛 RSA 방식) | ECDHE로 각자 같은 키를 계산, 인증서는 서버 확인용 |
+| 면접·용어: 컴파일/인터프리터 | "한 줄씩 읽으며 실행"으로 단순화 | JIT(Java, JavaScript 엔진) 언급 |
+| 실험실 k8s-restart | probe 계산(10초 + 5초 × 3) | 약 20초 안에 떠야 함, 로그 시각도 맞춤 |
+| 실험실 gc-pause | 로그는 Parallel GC인데 보기가 "G1→ZGC" | "G1, ZGC"로 |
+| 실험실 checked-no-rollback | IOException을 "업무 규칙 위반"이라 부름 | "되살릴 수 없는 실패"로 |
+
+나머지(퀴즈 정답, 기본값: HikariCP 30초·풀 10, MySQL max_connections 151, innodb_lock_wait_timeout 50초,
+Tomcat 스레드 200, ArrayList 1.5배, HashMap 0.75·트리화 8, MaxRAMPercentage 25%, TLS 1.3 1-RTT 등)는 맞음.
+
+## 6. 다음에 검토할 곳
+
+1. 치트시트(`site/cheatsheet.html`의 `SH`) 문장
+2. 설계도 5개의 단계 설명
+3. 3장의 사용자 프로젝트 수치 원본 대조

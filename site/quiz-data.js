@@ -419,7 +419,7 @@ window.QZ = {
 ],
 'java-collections': [
  ['회원 번호로 회원 정보를 빠르게 찾으려면 어떤 컬렉션이 맞을까요?', ['List', 'Set', 'Map', '배열'], 2, '키(회원 번호)로 값(회원)을 찾는 일은 Map이 맞아요. HashMap의 get은 평균 O(1)이에요.'],
- ['for-each로 List를 돌면서 remove를 부르면 어떻게 되나요?', ['정상 동작', 'ConcurrentModificationException', '컴파일 에러', '첫 원소만 지워짐'], 1, '순회 중 구조가 바뀌면 예외가 나요. removeIf나 Iterator.remove()를 써요.'],
+ ['for-each로 List를 돌면서 remove를 부르면 보통 어떻게 되나요?', ['정상 동작', 'ConcurrentModificationException', '컴파일 에러', '첫 원소만 지워짐'], 1, '순회 중 구조가 바뀌면 보통 예외가 나요. 뒤에서 두 번째를 지우면 예외 없이 마지막 원소를 건너뛰기도 해서 더 위험해요. removeIf나 Iterator.remove()를 써요.'],
  ['여러 스레드가 함께 쓰는 카운터 맵에 가장 알맞은 코드는?', ['HashMap에 get 후 put', 'ConcurrentHashMap에 get 후 put', 'ConcurrentHashMap.merge(key, 1, Integer::sum)', 'List.of로 만든 맵'], 2, 'ConcurrentHashMap이라도 get과 put 사이에 끼어들 수 있어요. merge처럼 한 번에 하는 메서드를 써요.']],
 'java-generics': [
  ['제네릭을 쓰면 가장 크게 얻는 것은?', ['실행 속도 향상', '타입 실수를 컴파일 때 잡음', '메모리 절약', '자동 동기화'], 1, 'List&lt;Order&gt;에 다른 타입을 넣으면 실행 전에 컴파일 에러가 나고, 꺼낼 때 캐스팅도 필요 없어요.'],
