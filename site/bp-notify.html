@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>알림 발송 · 설계도 · 알고 보면</title>
+<meta name="claude:search" content="알림 발송의 시스템 구조가 사용자 1,000명에서 1,000만 명까지 어떻게 자라는지 보여주는 인터랙티브 설계도. 슬라이더로 규모를 바꾸며 단계마다 추가되는 부품과 이유를 다이어그램으로 본다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef1ed;--card:#fafbf9;--ink:#2f3833;--mute:#6f7a74;--line:#d3dad4;--l:#e3e9e4;--p:#e6edf2;--pB:#4f7290;--acc:#6f9c91;--accD:#4f7a70;--accI:#fff;--grid:#cdd5ce;--red:#c4654f;--redS:#f5e4de;--soft:0 1px 2px rgba(40,50,45,.05),0 4px 14px rgba(40,50,45,.05)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#181d1b;--card:#1f2523;--ink:#dce3de;--mute:#93a09a;--line:#323b37;--l:#252c29;--p:#232d35;--pB:#9db8cf;--acc:#7faea3;--accD:#9fc9be;--accI:#141917;--grid:#303935;--red:#d98a76;--redS:#3a2723;--soft:none}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.7 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;overflow-x:clip}
+h1,h2,h3,p{margin:0}a{color:inherit}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--pB);outline-offset:2px}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:8px;box-shadow:var(--soft)}
+.mono{font-family:"JetBrains Mono",monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header id="hdr" class="ab-hdr"></header>
+
+<style>
+.bp{padding:16px 22px 24px;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(360px,1fr);gap:18px;max-width:1720px;margin:0 auto}
+.top{grid-column:1/-1;display:flex;align-items:flex-end;gap:16px 24px;flex-wrap:wrap}
+.back{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--mute);text-decoration:none}
+.back:hover{color:var(--ink)}
+.tt{display:flex;align-items:center;gap:12px;margin-top:6px}
+.tt i{width:42px;height:42px;border-radius:9px;border:1.5px solid var(--ink);background:#f7eab8;display:grid;place-items:center}
+.tt h1{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.top p{color:var(--mute);font-size:14.5px;max-width:420px;flex:1 1 260px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.tags span{font-size:12.5px;font-weight:600;padding:5px 12px;border-radius:999px;border:1.5px solid var(--ink);background:var(--card);box-shadow:1.5px 1.5px 0 var(--ink)}
+</style>
+<main class="bp">
+<div class="top">
+  <div>
+    <a class="back" href="blueprints.html">← 설계도</a>
+    <div class="tt"><i><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M6 15V10a5 5 0 0 1 10 0v5l1.5 2h-13z" fill="none" stroke="#2f3833" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 19a1.6 1.6 0 0 0 3 0" fill="none" stroke="#2f3833" stroke-width="1.8" stroke-linecap="round"/></svg></i><h1>알림 발송</h1></div>
+  </div>
+  <p>주문 완료, 배송 시작, 할인 소식. 늦지 않게, 두 번 가지 않게, 새벽에 깨우지 않게 보내는 구조가 어떻게 자라는지 봅니다.</p>
+  <div class="tags"><span>보내는 쪽은 기다리면 안 돼요</span><span>실패하면 다시, 두 번은 안 돼요</span><span>광고가 몰려도 주문 알림은 먼저</span></div>
+</div>
+
+<style>
+.left{display:flex;flex-direction:column;gap:14px}
+.stage{position:relative;overflow:hidden;padding:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--card);border:1.5px solid var(--line);border-radius:6px;padding:5px 12px;min-width:96px;transition:border-color .3s,background .3s}
+.chip small{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--mute)}
+.chip b{font:700 15px "JetBrains Mono",monospace}
+.chip.up{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+svg#d{display:block;width:100%;height:clamp(360px,calc(100vh - 380px),660px);margin-top:4px}
+svg#d g.nd{cursor:pointer}
+svg#d g.nd:focus{outline:none}
+svg#d g.nd:focus-visible .sel,svg#d g.nd:hover .sel{opacity:.6}
+.lg{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;border:1.5px solid var(--ink);vertical-align:-1px;margin-right:5px}
+.legend em{font-style:normal}
+.ctl{display:flex;gap:6px}
+.ctl button{width:38px;height:38px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer}
+.note{font-size:11.5px;color:var(--mute)}
+.scale{display:flex;align-items:center;gap:16px;padding:14px 18px}
+.scale label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;white-space:nowrap}
+.rng{flex:1;position:relative;padding-bottom:22px}
+.rng input{width:100%;accent-color:var(--acc);height:28px;cursor:pointer}
+.ticks{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;font:600 12px "JetBrains Mono",monospace;color:var(--mute);padding:0 2px}
+.ticks span.on{color:var(--ink)}
+.arr{display:flex;gap:6px}
+.arr button{width:44px;height:44px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);font-size:17px;cursor:pointer}
+.arr button:disabled{opacity:.35;cursor:default}
+</style>
+<section class="left">
+  <div class="panel stage">
+    <div class="chips" id="chips"></div>
+    <svg id="d" viewBox="0 0 1040 600" role="img" aria-label="알림 발송 시스템 구조 다이어그램"></svg>
+    <div class="lg">
+      <div class="legend"><span><i style="background:#e8a36b"></i>요청</span><span><i style="background:#8fbf9a"></i>응답</span><span><i style="background:#a796d8"></i>쓰기·복제</span><span><i style="background:#e3c37a"></i>작업·이벤트</span><em class="note">수치와 비용은 대략적인 예시예요</em></div>
+      <div class="ctl"><button id="replay" aria-label="흐름 다시 보기">↻</button><button id="pause" aria-label="일시정지">❚❚</button></div>
+    </div>
+  </div>
+  <div class="panel scale">
+    <label for="rng"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="7" cy="6" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1.5 15.5a5.5 5 0 0 1 11 0M12 3.5a3 3 0 0 1 0 5.5M14 11a5 5 0 0 1 3 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>사용자</label>
+    <div class="rng"><input type="range" id="rng" min="0" max="5" step="1" value="0" aria-label="사용자 규모"><div class="ticks" id="ticks"></div></div>
+    <div class="arr"><button id="b-prev" aria-label="더 작은 규모">←</button><button id="b-next" aria-label="더 큰 규모">→</button></div>
+  </div>
+</section>
+
+<style>
+.right{display:flex;flex-direction:column;padding:20px 22px;max-height:calc(100vh - 92px);position:sticky;top:76px}
+.sn{font-size:13px;color:var(--mute);font-weight:600}
+.right h2{font-size:25px;font-weight:800;letter-spacing:-.02em;line-height:1.3;margin:6px 0 10px}
+.body{overflow-y:auto;flex:1;padding-right:6px;margin-right:-6px}
+.body p{font-size:15px;margin-bottom:10px}
+.ops{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14.5px;margin:16px 0 10px}
+.ops small{font-weight:600;color:var(--mute);font-size:12px}
+.comp{border:1.5px solid var(--line);border-radius:8px;padding:11px 13px;margin-bottom:8px;background:var(--card);transition:border-color .2s,box-shadow .2s}
+.comp.sel{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
+.ch{display:flex;align-items:center;gap:9px}
+.ch i{width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);flex:none}
+.ch b{font-size:14.5px;flex:1}
+.new{font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--acc);color:var(--accI)}
+.comp p{font-size:13.5px;color:var(--mute);margin:6px 0 0;line-height:1.6}
+.sles{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 2px}.sles small{width:100%;font-size:12px;font-weight:700;color:var(--mute)}.sles .lk{margin-top:0}
+.lk{display:inline-flex;align-items:center;gap:4px;margin-top:7px;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;border:1.5px solid var(--ink);text-decoration:none;background:var(--card)}
+a.lk:hover{background:var(--l)}
+.lk.soon{border-color:var(--line);color:var(--mute);font-weight:600}
+.hint{font-size:12.5px;color:var(--mute);margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.nav{display:flex;gap:8px;margin-top:12px}
+.nav button{min-height:48px;border-radius:6px;border:1.5px solid var(--line);background:var(--card);padding:0 16px;font-weight:600;font-size:14px;cursor:pointer}
+.nav #n-next{flex:1;background:var(--acc);border-color:var(--acc);color:var(--accI);display:flex;justify-content:space-between;align-items:center}
+.nav button:disabled{opacity:.4;cursor:default}
+@media(max-width:1000px){.bp{grid-template-columns:minmax(0,1fr)}.right{position:static;max-height:none}}
+@media(max-width:600px){.bp{padding:10px 8px 20px;gap:12px}.scale{flex-wrap:wrap;gap:6px 12px;padding:12px}.scale label{flex:1}.scale .rng{order:3;flex:1 1 100%}.ticks{font-size:11px}}
+</style>
+<aside class="panel right" aria-live="polite">
+  <div class="sn" id="sn"></div>
+  <h2 id="st"></h2>
+  <div class="body">
+    <div id="sp"></div>
+    <div class="ops">지금 운영하는 것 <small id="opsn"></small></div>
+    <div id="comps"></div>
+  </div>
+  <p class="hint">다이어그램에서 부품을 누르면 여기서 설명을 볼 수 있어요.</p>
+  <div class="nav"><button id="n-prev">← 더 작게</button><button id="n-next"><span id="n-lbl"></span><span>→</span></button></div>
+</aside>
+</main>
+
+<script src="draw.js"></script>
+<script src="curriculum.js"></script>
+<script>
+{
+AB.mount({page:'blueprints'});
+const UNIT='사용자';
+const STOPS=['1K','10K','100K','1M','5M','10M'],USERS=['1,000명','1만 명','10만 명','100만 명','500만 명','1,000만 명'];
+const N={
+  users:{x:150,y:440,label:'주문하고 알림 받는 사람들',k:'crowd',face:1},
+  live:{x:185,y:245,label:'실시간 연결',sub:'앱 안 알림함',k:'server',tone:'lav',icon:'chat',face:1},
+  order:{x:370,y:395,label:'주문 서비스',sub:'알림을 부탁하는 쪽',k:'server',tone:'orange',icon:'store',face:1},
+  app:{x:560,y:290,label:'알림 서버',sub:'받을 사람·채널 고르기',k:'server',tone:'blue',icon:'server',face:1},
+  pref:{x:530,y:105,label:'수신 설정',sub:'채널·방해 금지 시간',k:'store',tone:'amber',icon:'gear',face:1},
+  sent:{x:930,y:320,label:'보낸 기록',sub:'중복 방지 키',k:'redis',tone:'coral',icon:'key',face:1},
+  db:{x:760,y:410,label:'주 DB',sub:'알림 내역·문구 틀',k:'db',face:1},
+  prov:{x:1125,y:400,label:'외부 발송사',sub:'푸시·메일·문자',k:'server',tone:'kakao',icon:'api',face:1},
+  queue:{x:560,y:510,label:'발송 큐',sub:'보낼 알림 줄',k:'server',tone:'amber',icon:'queue',face:1},
+  worker:{x:930,y:510,label:'발송 워커',sub:'보내고 다시 시도',k:'server',tone:'green',icon:'gear',face:1}
+};
+const C={
+  users:{d:'주문하고, 결제 완료·배송 시작 알림을 기다리는 사람들이에요. 같은 알림이 두 번 오거나 새벽에 광고가 오면 바로 알림을 꺼 버려요.'},
+  order:{d:'주문, 결제, 배송처럼 알림이 필요한 일이 생기는 서비스예요. "성준에게 주문 완료 알림"을 부탁만 하고 어떻게 보낼지는 알림 서버에 맡겨요.',lesson:'client-server'},
+  app:{d:'알림 요청을 받아 받을 사람, 채널(푸시·메일·문자), 문구를 정하고 발송 큐에 넣어요.',lesson:'controller'},
+  db:{d:'보낸 알림 내역과 문구 틀(템플릿)을 저장해요. "언제 무엇을 보냈는지"를 나중에 찾아볼 수 있어야 해요.',lesson:'sql-basics'},
+  prov:{d:'실제로 휴대폰과 메일함까지 배달해 주는 외부 서비스예요(푸시는 FCM·APNs, 메일, 문자). 초당 보낼 수 있는 양이 정해져 있고, 가끔 느려지거나 실패해요.',lesson:'resilience'},
+  queue:{d:'보낼 알림을 줄 세워 둬요. 발송사가 느려도 주문 서비스는 기다리지 않고, 몰려도 알림은 쌓일 뿐 사라지지 않아요.',lesson:'mq'},
+  worker:{d:'큐에서 알림을 꺼내 발송사에 보내요. 실패하면 간격을 늘려 가며 다시 시도하고, 끝내 실패한 알림은 따로 모아 둬요.',lesson:'mq'},
+  sent:{d:'"이 알림 ID를 이 채널로 보냈음"을 기록해요. 워커가 보낸 직후 죽어 같은 알림을 다시 꺼내도, 기록이 있으면 보내지 않고 넘어가요.',lesson:'dedupe'},
+  pref:{d:'사람마다 받을 채널과 끈 알림 종류, 방해 금지 시간을 들고 있어요. 자주 읽으니 캐시에 두고 바뀔 때만 DB에 써요.',lesson:'redis'},
+  live:{d:'앱을 켜 둔 사람에게는 웹소켓으로 앱 안 알림함에 바로 띄워요. 푸시보다 빠르고 비용이 들지 않아요.',lesson:'websocket'}
+};
+const STAGES=[
+ {t:'주문하면 바로 보내기',les:['transactional','client-server','controller'],chips:['1K','1','1천 개','없음','3초'],
+  p:['작은 서비스예요. 주문이 끝나면 주문 서비스가 알림 서버를 부르고, 알림 서버가 그 자리에서 메일을 보내요.','알림은 <b>주문 트랜잭션이 커밋된 뒤</b>에 보내요. 트랜잭션 안에서 보냈는데 주문이 롤백되면 "주문 완료" 메일만 남아요. 대신 이 구조에선 메일 발송이 3초 걸리면 주문 응답도 3초 늦어져요.'],
+  nodes:['users','order','app','db','prov'],links:[['users','order','req'],['order','app','req'],['app','db','write'],['app','prov','req']]},
+ {t:'발송사가 느리면: 큐에 넣고 바로 응답',les:['mq','resilience'],chips:['10K','20','5만 개','1','2초'],
+  p:['발송사가 느려지자 주문까지 느려졌어요. 알림 서버는 알림을 <b>발송 큐</b>에 넣고 바로 "접수됨"이라고 답해요. 실제 발송은 발송 워커가 뒤에서 해요.','이제 발송사가 몇 분 멈춰도 주문은 정상이고, 알림은 큐에 쌓여 있다가 발송사가 살아나면 나가요.'],
+  nodes:['users','order','app','db','prov','queue','worker'],links:[['users','order','req'],['order','app','req'],['app','db','write'],['app','queue','job'],['queue','worker','job'],['worker','prov','req']]},
+ {t:'실패하면 다시, 두 번은 안 되게',les:['dedupe','resilience','mq'],chips:['100K','200','50만 개','4','2초'],
+  p:['발송은 실패할 수 있어요. 실패하면 1초, 2초, 4초…처럼 <b>간격을 늘려 가며</b> 다시 시도하고, 다섯 번 넘게 실패한 알림은 따로 모아(실패 큐) 원인을 봐요.','다시 시도에는 함정이 있어요. 워커가 발송은 했는데 "처리 완료" 표시 직전에 죽으면 같은 알림을 또 꺼내요. 그래서 보내기 전에 <b>보낸 기록</b>에 (알림 ID, 채널)을 없을 때만 남기고, 이미 있으면 건너뛰어요.'],
+  nodes:['users','order','app','db','prov','queue','worker','sent'],count:{worker:4},links:[['users','order','req'],['order','app','req'],['app','db','write'],['app','queue','job'],['queue','worker','job'],['worker','sent','req'],['worker','prov','req']]},
+ {t:'채널을 나누고 설정을 따르기',les:['redis','cache-aside','normalize'],chips:['1M','2,000','500만 개','12','1초'],
+  p:['푸시는 빠르고 싸고, 메일은 느려도 되고, 문자는 비싸요. 채널마다 <b>큐와 워커를 나눠</b> 메일이 밀려도 푸시는 바로 나가게 해요. 중요한 알림만 푸시가 실패했을 때 문자로 한 번 더 보내요.','알림 서버는 보내기 전에 <b>수신 설정</b>을 봐요. 끈 종류는 보내지 않고, 방해 금지 시간(예: 밤 10시~아침 8시)에 생긴 광고 알림은 아침으로 미뤄요. 결제·보안 알림은 시간과 상관없이 보내요.'],
+  nodes:['users','order','app','db','prov','queue','worker','sent','pref'],count:{queue:3,worker:12},labels:{queue:'채널별\n발송 큐'},
+  links:[['users','order','req'],['order','app','req'],['app','pref','req'],['app','db','write'],['app','queue','job'],['queue','worker','job'],['worker','sent','req'],['worker','prov','req']]},
+ {t:'한꺼번에 몰릴 때: 우선순위와 속도 제한',les:['mq','seonchaksun','k6'],chips:['5M','피크 5만','3,000만 개','40','주문 알림 1초'],
+  p:['마케팅팀이 500만 명에게 할인 알림을 보내는 순간, 그 뒤에 들어온 "주문 완료" 알림이 수십 분 밀려요. 큐를 <b>중요도별로 나눠</b> 주문·결제 알림 큐를 늘 먼저 비워요.','발송사에는 초당 보낼 수 있는 한도가 있어요. 워커가 한도를 넘겨 보내면 거절당하고 다시 시도가 쌓여 더 밀려요. 워커 전체의 발송 속도를 한도 아래로 맞추고, 대량 발송은 몇 시간에 걸쳐 나눠 보내요.'],
+  nodes:['users','order','app','db','prov','queue','worker','sent','pref'],count:{queue:6,worker:40},labels:{queue:'중요도·채널별\n발송 큐'},
+  desc:{queue:{d:'주문·결제·보안 같은 중요한 알림 큐와 광고 큐를 따로 둬요. 워커는 중요한 큐가 빌 때만 광고 큐를 꺼내요.',lesson:'mq'}},
+  links:[['users','order','req'],['order','app','req'],['app','pref','req'],['app','db','write'],['app','queue','job'],['queue','worker','job'],['worker','sent','req'],['worker','prov','req']]},
+ {t:'앱 안에선 바로, 도착은 늘 확인',les:['websocket','monitoring','logging'],chips:['10M','피크 10만','1억 개','60','0.3초'],
+  p:['앱을 켜 둔 사람에게는 푸시를 보내지 않고 <b>실시간 연결</b>(웹소켓)로 앱 안 알림함에 바로 띄워요. 푸시 비용도 줄고 더 빨라요.','알림은 "보냈다"보다 "<b>도착했다</b>"가 중요해요. 채널별 성공률, 큐에서 발송까지 걸린 시간, 발송사별 실패율을 대시보드로 보고, 주문 알림이 1분 넘게 밀리면 담당자에게 경보가 가요.'],
+  nodes:['users','order','app','db','prov','queue','worker','sent','pref','live'],count:{queue:6,worker:60},labels:{queue:'중요도·채널별\n발송 큐'},
+  links:[['users','order','req'],['order','app','req'],['app','pref','req'],['app','live','req'],['live','users','req'],['app','db','write'],['app','queue','job'],['queue','worker','job'],['worker','sent','req'],['worker','prov','req']]}
+];
+const CHIPS=[['사용자','users'],['초당 알림','rps'],['하루 알림','data'],['발송 워커','srv'],['알림 도착','cost']];
+const TONECOL={blue:'#dbe7f6',green:'#d9ece3',cream:'#faf6ef',orange:'#fbd9b8',amber:'#f7eab8',coral:'#f8d9d2',lav:'#ebe4f8',red:'#f6dcd5',kakao:'#fbeb8f'};
+const COL={req:'#e8a36b',res:'#8fbf9a',write:'#a796d8',job:'#e3c37a'};
+
+const svg=document.getElementById('d'),NS='http://www.w3.org/2000/svg';
+const E=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
+const T=(g,x,y,s,o)=>{const t=E('text',Object.assign({x,y,'text-anchor':'middle','font-size':12,fill:'var(--ink)','font-family':'Pretendard Variable, Pretendard, system-ui, sans-serif'},o||{}),g);t.textContent=s;return t};
+const gridG=DR.grid(E,svg);
+const linkL=E('g',{}),nodeL=E('g',{}),dotL=E('g',{});
+const $=id=>document.getElementById(id);
+
+let cur=0,prev=-1,sel=null,raf=0,t0=0,paused=false,pAt=0,links=[];
+if(DR.expand)DR.expand(svg,{prev:()=>go(cur-1),next:()=>go(cur+1),label:()=>`${cur+1}/6 · `+$('st').textContent});
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function info(k,s){const st=STAGES[s];return Object.assign({},C[k],(st.desc||{})[k]||{})}
+function nodeOf(k,s){const st=STAGES[s];return Object.assign({},N[k],{label:(st.labels||{})[k]||N[k].label,icon:(st.icons||{})[k]||N[k].icon,count:(st.count||{})[k]||0})}
+
+// 연결선은 레슨과 같은 DR.paths: 아이소메트릭 축만 따라 한 번 꺾고, 같은 면의 선은 나란히 벌리고, 양 끝은 블록 외곽선에
+const route=(A,B,obs)=>DR.route(A,B,false,obs);
+if(!document.getElementById('bp-arr')){const d=E('defs',{}),m=E('marker',{id:'bp-arr',viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:7,markerHeight:7,orient:'auto'},d);E('path',{d:'M1,1L9,5L1,9',fill:'none',stroke:'var(--ink)','stroke-width':1.9,'stroke-linecap':'round','stroke-linejoin':'round'},m);d.id='bp-arr-defs'}
+
+// 블록 자리를 배경 격자 교차점에 맞춤 (모든 단계의 연결 기준, 한 번만)
+let snapped=false;
+function draw(){
+  if(!snapped){DR.snap(N,STAGES.flatMap(s=>s.links.map(l=>[l[0],l[1]])));snapped=true}
+  const st=STAGES[cur];
+  linkL.textContent='';nodeL.textContent='';
+  const NN={};st.nodes.forEach(k=>NN[k]=nodeOf(k,cur));
+  const D=DR.paths(NN,st.links.map(([a,b])=>[a,b]));
+  links=st.links.map(([a,b,kind],i)=>{
+    const p=E('path',{d:D[i],fill:'none',stroke:'var(--ink)','stroke-width':1.7,'stroke-linejoin':'round','marker-end':'url(#bp-arr)'},linkL);
+    return{p,L:p.getTotalLength(),kind};
+  });
+  const prevNodes=prev>=0?STAGES[prev].nodes:st.nodes;
+  // 뒤쪽(위)부터 그려서 겹침 순서를 자연스럽게
+  const order=[...st.nodes].sort((a,b)=>NN[a].y-NN[b].y);
+  for(const k of order){
+    const n=NN[k],g=E('g',{class:'nd',tabindex:0,role:'button','aria-label':n.label.replace('\n',' ')+' 설명 보기'},nodeL);
+    E('ellipse',{class:'sel',cx:n.x,cy:n.y+8,rx:n.k==='crowd'?112:86,ry:n.k==='crowd'?56:50,fill:'none',stroke:'var(--acc)','stroke-width':2.5,'stroke-dasharray':'7 6',opacity:sel===k?1:0},g);
+    DR.node(E,T,n,g);
+    if(prev>=0&&prev<cur&&!prevNodes.includes(k)&&!reduce){g.style.opacity=0;g.style.transition='opacity .5s';requestAnimationFrame(()=>requestAnimationFrame(()=>g.style.opacity=1))}
+    const pick=()=>{sel=k;draw();renderPanel(true)};
+    g.addEventListener('click',pick);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}});
+  }
+  // 단계마다 지금 있는 부품만 보이게 자동 확대 (부품이 적은 초기 단계일수록 크게)
+  fitBoxes=st.nodes.map(k=>DR.box(NN[k]));fit();
+}
+// 실제 그림 영역의 가로세로 비율에 맞춰 확대 (svg 높이가 화면 높이에 따라 바뀜)
+let fitBoxes=[];
+function fit(instant){const r=svg.getBoundingClientRect();DR.fit(svg,fitBoxes,{W:1040,H:600,instant})}
+addEventListener('resize',()=>fit(true));
+
+function frame(now){
+  dotL.textContent='';
+  const t=(now-t0)/1000,per=2.8,many=1+Math.floor(cur/2);
+  links.forEach((l,i)=>{
+    for(let m=0;m<many;m++){
+      let p=((t+i*0.41+m*per/many)%per)/per,col=COL[l.kind];
+      if(l.kind==='req'){if(p<.5){p=p*2}else{p=1-(p-.5)*2;col=COL.res}}
+      const pt=l.p.getPointAtLength(p*l.L);
+      E('circle',{cx:pt.x,cy:pt.y,r:5.5,fill:col,stroke:'var(--ink)','stroke-width':1.3},dotL);
+    }
+  });
+  raf=requestAnimationFrame(frame);
+}
+function play(){cancelAnimationFrame(raf);dotL.textContent='';paused=false;$('pause').textContent='❚❚';t0=performance.now();if(!reduce)raf=requestAnimationFrame(frame)}
+function pause(){if(reduce)return;if(paused){t0+=performance.now()-pAt;paused=false;$('pause').textContent='❚❚';raf=requestAnimationFrame(frame)}else{pAt=performance.now();paused=true;cancelAnimationFrame(raf);$('pause').textContent='▶'}}
+
+function lessonChip(id){
+  if(Array.isArray(id))return id.map(lessonChip).join('');
+  const l=id&&AB.find(id);if(!l)return'';
+  return l.href?`<a class="lk" href="${l.href}">▶ ${l.name} · ${l.sec.no}</a>`:`<span class="lk soon">${l.name} · 준비 중</span>`;
+}
+function renderPanel(scroll){
+  const st=STAGES[cur];
+  $('sn').textContent=`6단계 중 ${cur+1}단계 · ${UNIT} ${USERS[cur]}`;
+  $('st').textContent=st.t;
+  $('sp').innerHTML=st.p.map(x=>`<p>${x}</p>`).join('')+(st.les?`<div class="sles"><small>이 단계와 이어지는 레슨</small>${lessonChip(st.les)}</div>`:'');
+  const prevNodes=cur>0?STAGES[cur-1].nodes:[];
+  const prevLabels=cur>0?STAGES[cur-1].labels||{}:{};
+  $('opsn').textContent=`${st.nodes.length}개`;
+  const order=[...st.nodes].sort((a,b)=>(prevNodes.includes(a)&&prevLabels[a]===(st.labels||{})[a])-(prevNodes.includes(b)&&prevLabels[b]===(st.labels||{})[b]));
+  $('comps').innerHTML=order.map(k=>{
+    const n=nodeOf(k,cur),c=info(k,cur),isNew=cur>0&&(!prevNodes.includes(k)||prevLabels[k]!==(st.labels||{})[k]);
+    return `<div class="comp${sel===k?' sel':''}" id="c-${k}"><div class="ch"><i style="background:${n.k==='db'?'#ebe4f8':n.k==='crowd'?'#efe6d8':TONECOL[n.tone]||'#dbe7f6'}"></i><b>${n.label}${n.count>1?` ×${n.count}`:''}</b>${isNew?'<span class="new">새로</span>':''}</div><p>${c.d}</p>${lessonChip(c.lesson)}</div>`;
+  }).join('');
+  if(scroll&&sel){const el=$('c-'+sel);if(el)el.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})}
+  $('n-prev').disabled=cur===0;$('b-prev').disabled=cur===0;
+  $('n-next').disabled=cur===5;$('b-next').disabled=cur===5;
+  $('n-lbl').textContent=cur<5?`${UNIT} ${USERS[cur+1]}으로 키우기`:'가장 큰 규모예요';
+}
+function renderChips(){
+  const st=STAGES[cur],pv=cur>0?STAGES[cur-1].chips:null;
+  $('chips').innerHTML=CHIPS.map(([lb],i)=>`<div class="chip${pv&&pv[i]!==st.chips[i]&&prev<cur?' up':''}"><small>${lb}</small><b>${st.chips[i]}</b></div>`).join('');
+  $('ticks').innerHTML=STOPS.map((s,i)=>`<span class="${i===cur?'on':''}">${s}</span>`).join('');
+}
+function go(i){
+  i=Math.max(0,Math.min(5,i));prev=cur===i?prev:cur;cur=i;
+  if(sel&&!STAGES[cur].nodes.includes(sel))sel=null;
+  $('rng').value=cur;
+  draw();renderChips();renderPanel(false);play();
+  try{history.replaceState(null,'','#s'+(cur+1))}catch(e){}
+}
+$('rng').addEventListener('input',e=>go(+e.target.value));
+$('b-prev').onclick=$('n-prev').onclick=()=>go(cur-1);
+$('b-next').onclick=$('n-next').onclick=()=>go(cur+1);
+$('replay').onclick=play;$('pause').onclick=pause;
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,[role=button]'))return;
+  if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1);
+  else if(e.key===' '){e.preventDefault();pause()}
+});
+const h=/^#s([1-6])$/.exec(location.hash);
+prev=-1;cur=h?+h[1]-1:0;go(cur);
+addEventListener('hashchange',()=>{const m=/^#s([1-6])$/.exec(location.hash);if(m&&+m[1]-1!==cur)go(+m[1]-1)});
+}
+</script>
+</body>
+</html>

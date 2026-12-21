@@ -7,6 +7,8 @@ ICO={
  'board':'<rect x="3" y="3" width="16" height="16" rx="2" fill="none" stroke="#2f3833" stroke-width="1.8"/><path d="M7 8h8M7 12h8M7 16h5" stroke="#2f3833" stroke-width="1.8" stroke-linecap="round"/>',
  'chat':'<path d="M4 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4 3v-3H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="none" stroke="#2f3833" stroke-width="1.8" stroke-linejoin="round"/>',
  'play':'<rect x="3" y="4" width="16" height="14" rx="2" fill="none" stroke="#2f3833" stroke-width="1.8"/><path d="M9.5 8.5v5l4.5-2.5z" fill="#2f3833"/>',
+ 'feed':'<rect x="3" y="3" width="16" height="16" rx="2" fill="none" stroke="#2f3833" stroke-width="1.8"/><circle cx="7.5" cy="8" r="1.6" fill="#2f3833"/><path d="M11 8h5M7 13h9M7 16h6" stroke="#2f3833" stroke-width="1.8" stroke-linecap="round"/>',
+ 'bell':'<path d="M6 15V10a5 5 0 0 1 10 0v5l1.5 2h-13z" fill="none" stroke="#2f3833" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 19a1.6 1.6 0 0 0 3 0" fill="none" stroke="#2f3833" stroke-width="1.8" stroke-linecap="round"/>',
  'trophy':'<path d="M7 3h8v5a4 4 0 0 1-8 0z" fill="none" stroke="#2f3833" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 5H4v1.5A2.5 2.5 0 0 0 7 9M15 5h3v1.5A2.5 2.5 0 0 1 15 9M11 12v4M7.5 19h7M8.5 16h5" fill="none" stroke="#2f3833" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
  'card':'<rect x="2.5" y="5" width="17" height="12" rx="2" fill="none" stroke="#2f3833" stroke-width="1.8"/><path d="M2.5 9h17" stroke="#2f3833" stroke-width="2.2"/><path d="M6 13.5h4" stroke="#2f3833" stroke-width="1.8" stroke-linecap="round"/>',
  'ticket':'<path d="M3 7a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2a2 2 0 0 0 0 4v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2a2 2 0 0 0 0-4z" fill="none" stroke="#2f3833" stroke-width="1.8"/><path d="M13 6v10" stroke="#2f3833" stroke-width="1.6" stroke-dasharray="2 2"/>'}
@@ -18,6 +20,8 @@ B={
  'ticket':('예약·티켓팅','ticket','좌석 하나를 두 사람에게 팔면 안 돼요. 결제하는 동안 자리를 맡아 두고, 오픈 순간의 폭주를 버티는 구조를 봅니다.',['좌석 하나에 예매 하나','결제는 몇 분이 걸려요','오픈 순간에 몰려요'],'예매자 1,000명에서 100만 명까지'),
  'pay':('결제·주문','card','돈이 오가는 기능은 조금 느려도 되지만 틀리면 안 돼요. 두 번 결제, 결제사 장애, 결제 뒤 할 일 누락을 막는 구조가 어떻게 자라는지 봅니다.',['한 번 누르면 한 번만 결제','결제사는 느리고 가끔 멈춰요','돈은 매일 맞아야 해요'],'구매자 100명에서 500만 명까지'),
  'rank':('실시간 랭킹','trophy','점수가 쉬지 않고 바뀌는데 모두가 지금 내 순위를 궁금해해요. DB 정렬에서 시작해 시즌 초기화까지 버티는 구조가 어떻게 자라는지 봅니다.',['정렬은 사람이 늘수록 비싸요','같은 사람 점수가 동시에 올라요','모두가 같은 상위 100명을 봐요'],'플레이어 1,000명에서 1,000만 명까지'),
+ 'feed':('뉴스피드','feed','팔로우한 사람들의 새 글을 최신순으로. 볼 때 모으기에서 글 쓸 때 나눠 넣기로, 유명인 예외와 무한 스크롤까지 구조가 어떻게 자라는지 봅니다.',['읽기가 쓰기보다 백 배 많아요','팔로워 수가 사람마다 달라요','계속 아래로 내려 봐요'],'사용자 1,000명에서 1,000만 명까지'),
+ 'notify':('알림 발송','bell','주문 완료, 배송 시작, 할인 소식. 늦지 않게, 두 번 가지 않게, 새벽에 깨우지 않게 보내는 구조가 어떻게 자라는지 봅니다.',['보내는 쪽은 기다리면 안 돼요','실패하면 다시, 두 번은 안 돼요','광고가 몰려도 주문 알림은 먼저'],'사용자 1,000명에서 1,000만 명까지'),
 }
 def sub1(s,a,b):
     assert s.count(a)==1,(a[:60],s.count(a)); return s.replace(a,b)
