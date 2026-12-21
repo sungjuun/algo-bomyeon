@@ -54,6 +54,7 @@ const ICO={
  board:'<rect x="3" y="3" width="16" height="16" rx="2" fill="none" stroke="#2f3833" stroke-width="1.8"/><path d="M7 8h8M7 12h8M7 16h5" stroke="#2f3833" stroke-width="1.8" stroke-linecap="round"/>',
  chat:'<path d="M4 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4 3v-3H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="none" stroke="#2f3833" stroke-width="1.8" stroke-linejoin="round"/>',
  play:'<rect x="3" y="4" width="16" height="14" rx="2" fill="none" stroke="#2f3833" stroke-width="1.8"/><path d="M9.5 8.5v5l4.5-2.5z" fill="#2f3833"/>', 
+ trophy:'<path d="M7 3h8v5a4 4 0 0 1-8 0z" fill="none" stroke="#2f3833" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 5H4v1.5A2.5 2.5 0 0 0 7 9M15 5h3v1.5A2.5 2.5 0 0 1 15 9M11 12v4M7.5 19h7M8.5 16h5" fill="none" stroke="#2f3833" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
  card:'<rect x="2.5" y="5" width="17" height="12" rx="2" fill="none" stroke="#2f3833" stroke-width="1.8"/><path d="M2.5 9h17" stroke="#2f3833" stroke-width="2.2"/><path d="M6 13.5h4" stroke="#2f3833" stroke-width="1.8" stroke-linecap="round"/>',
  ticket:'<path d="M3 7a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2a2 2 0 0 0 0 4v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2a2 2 0 0 0 0-4z" fill="none" stroke="#2f3833" stroke-width="1.8"/><path d="M13 6v10" stroke="#2f3833" stroke-width="1.6" stroke-dasharray="2 2"/>'
 };
@@ -64,7 +65,8 @@ const BP=[
  ['실시간 채팅','chat','#d9ece3','요청에 답하는 게 아니라 연결을 계속 열어 두는 서비스. 웹소켓, 접속 상태, 메시지 순서.','100~10M 접속 · 6단계','bp-chat.html'],
  ['동영상 스트리밍','play','#ebe4f8','파일은 거대하고 시청은 끊기면 안 되는 서비스. 인코딩, 저장 비용, CDN과 대역폭.','100~10M 시청 · 6단계','bp-video.html'],
  ['예약·티켓팅','ticket','#fbd9b8','좌석 하나를 두 사람에게 팔면 안 되는 서비스. 임시 선점, 결제 시간 제한, 대기열.','1K~1M 예약 · 6단계','bp-ticket.html'],
- ['결제·주문','card','#dcebd5','두 번 결제되면 안 되고 돈은 매일 맞아야 하는 서비스. 멱등 키, 서킷 브레이커, 아웃박스, 정산·대사.','100~5M 구매자 · 6단계','bp-pay.html']
+ ['결제·주문','card','#dcebd5','두 번 결제되면 안 되고 돈은 매일 맞아야 하는 서비스. 멱등 키, 서킷 브레이커, 아웃박스, 정산·대사.','100~5M 구매자 · 6단계','bp-pay.html'],
+ ['실시간 랭킹','trophy','#fbe8c8','점수는 쉬지 않고 바뀌고 모두가 내 순위를 궁금해하는 서비스. 정렬 집합, 동시 갱신, 상위 100 캐시, 시즌 초기화.','1K~10M 플레이어 · 6단계','bp-rank.html']
 ];
 const dots='<span class="dots">'+[3,4,5,6,7,9].map(s=>`<span style="width:${s}px;height:${s}px"></span>`).join('')+'</span>';
 document.getElementById('grid').innerHTML=BP.map(([t,ic,bg,d,f,href])=>{
