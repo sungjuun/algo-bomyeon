@@ -5,6 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>HTTP/1.1에서 HTTP/2·3까지 · 알고 보면</title>
+<!--meta:start-->
+<meta name="description" content="요청 80개짜리 페이지를 예로, HTTP/1.1의 막힘을 HTTP/2와 HTTP/3가 각각 어떻게 풀었는지 따라가 봅니다.">
+<link rel="canonical" href="https://algo-bomyeon.vercel.app/http2-3.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="알고 보면">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="HTTP/1.1에서 HTTP/2·3까지 · 알고 보면">
+<meta property="og:description" content="요청 80개짜리 페이지를 예로, HTTP/1.1의 막힘을 HTTP/2와 HTTP/3가 각각 어떻게 풀었는지 따라가 봅니다.">
+<meta property="og:url" content="https://algo-bomyeon.vercel.app/http2-3.html">
+<meta property="og:image" content="https://algo-bomyeon.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!--meta:end-->
 <meta name="claude:search" content="HTTP 버전 비교 인터랙티브 강의. HTTP/1.1과 keep-alive, Head-of-Line 블로킹, HTTP/2 바이너리 프레임과 멀티플렉싱, HPACK 헤더 압축, 서버 푸시, TCP 수준 HOL 블로킹, HTTP/3와 QUIC, UDP, 0-RTT, 연결 이동성, Nginx http2와 quic 설정, Alt-Svc를 다이어그램으로 보여준다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">

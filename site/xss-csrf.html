@@ -5,6 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>XSS와 CSRF · 알고 보면</title>
+<!--meta:start-->
+<meta name="description" content="리뷰에 숨긴 스크립트가 다른 사람 브라우저에서 실행되고, 수상한 사이트가 내 쿠키로 주문을 넣어요. 브라우저를 노리는 두 공격과 방어를 따라가 봅니다.">
+<link rel="canonical" href="https://algo-bomyeon.vercel.app/xss-csrf.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="알고 보면">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="XSS와 CSRF · 알고 보면">
+<meta property="og:description" content="리뷰에 숨긴 스크립트가 다른 사람 브라우저에서 실행되고, 수상한 사이트가 내 쿠키로 주문을 넣어요. 브라우저를 노리는 두 공격과 방어를 따라가 봅니다.">
+<meta property="og:url" content="https://algo-bomyeon.vercel.app/xss-csrf.html">
+<meta property="og:image" content="https://algo-bomyeon.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!--meta:end-->
 <meta name="claude:search" content="XSS와 CSRF를 한 단계씩 배우는 인터랙티브 강의. 저장형 XSS, 스크립트 실행과 쿠키 탈취, 출력 이스케이프(th:text, React, textContent), HttpOnly 쿠키와 CSP, CSRF 위조 요청과 쿠키 자동 첨부, SameSite 쿠키, CSRF 토큰과 Spring Security, JWT 헤더 방식과의 차이를 쇼핑몰 리뷰와 주문 예시 다이어그램으로 보여준다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">

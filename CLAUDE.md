@@ -20,7 +20,9 @@ site/                    배포되는 정적 사이트 (이 폴더만 올리면 
   <lesson>.html          레슨 90개 (모두 생성됨 — 직접 고치지 말 것, 아래 참고)
   lesson.css             레슨 공통 스타일(색, 3단 배치, 한 화면 배치). 모든 레슨이 링크
   blueprints.html        설계도 목록
-  bp-shop.html           설계도 원본(쇼핑몰) — 다른 설계도의 템플릿 역할
+  bp-shop.html           설계도 원본(쇼핑몰) — 다른 설계도의 템플릿 역할. draw()가 svg._bp에 지금 단계의 블록·선을 남긴다(검사용)
+  og.png                 링크 미리보기 이미지 1200×630 (tools/shoot_og.py로 다시 만든다)
+  sitemap.xml, robots.txt  build_meta.py가 생성
   bp-*.html              생성된 설계도 9개
   cheatsheet.html        섹션별 치트시트
   quiz-data.js           레슨 끝 퀴즈: QZ = {레슨 id: [[질문, [보기 4개], 정답 idx, 해설], ...]} (HTML). 보기는 열 때마다 섞임.
@@ -42,6 +44,9 @@ tools/templates/         tpl_seq.html (순차 흐름 엔진), tpl_beat.html (동
 tools/build_lessons.py   템플릿 + meta + 데이터 → site/<file>.html
 tools/build_blueprints.py  bp-shop.html을 틀로 삼아 → site/bp-*.html
   (설계도 단계의 les:[레슨 id...]는 "이 단계와 이어지는 레슨", 부품 lesson은 id 하나 또는 배열)
+tools/build_meta.py      모든 페이지 <title> 뒤에 검색·링크 미리보기 태그(<!--meta:start-->…<!--meta:end-->)와 sitemap.xml·robots.txt.
+                         설명은 레슨=<p class="sub">, 설계도=머리말 <p>, 일반 페이지=build_meta.py의 DESC. 새 일반 페이지는 DESC에 추가
+tools/shoot_og.py        og.png 다시 찍기 (쇼핑몰 설계도 4단계 그림 + 사이트 이름)
 tools/shoot_readme.py    README 화면 캡처 → docs/images/
 tools/tests/             Playwright 검사 (shots/ 폴더에 이미지, check_*.py는 실패 시 exit 1)
 ```
@@ -63,16 +68,20 @@ tools/tests/             Playwright 검사 (shots/ 폴더에 이미지, check_*.
   치트시트 `SH`와 실험실 `lab-data.js`의 `sec`도 섹션 id를 쓴다. 치트시트는 `SH`에 데이터가 있는 섹션만 보여 준다.
 - 레슨 상단 경로(crumb)는 `AB.mount`가 커리큘럼 기준으로 덮어쓴다. meta.json의 `crumb`은 스크립트 실행 전 기본값일 뿐.
 - push·PR마다 GitHub Actions(`.github/workflows/check.yml`)가 생성 파일 일치·메인·레슨·실험실 검사를 돌린다.
+- 레슨·설계도를 빌드한 뒤에는 꼭 `build_meta.py`도 돌린다(빌드가 페이지를 새로 쓰면 검색·미리보기 태그가 빠짐). CI가 셋 다 돌려 차이를 잡는다.
 - 빌드 후 메인이 멀쩡한지: `grep -c "궁금했던" site/index.html` → 1
 
 ```bash
 python3 tools/build_lessons.py              # 전체 레슨 (특정 레슨만: ... http-flow docker)
 python3 tools/build_blueprints.py           # 설계도 9개 (특정만: ... chat)
+python3 tools/build_meta.py                 # 검색·미리보기 태그와 sitemap (빌드 뒤에 항상)
 python3 -m http.server 8765 -d site         # 로컬 확인 → http://localhost:8765
 python3 tools/tests/shoot_lessons.py http-flow.html   # pip install playwright && playwright install chromium
 python3 tools/tests/shoot_blueprints.py rush board
 python3 tools/tests/check_examples.py      # Java 예제 전부 (--sql: MySQL 예제까지, MYSQL_HOST/PORT/PWD)
 python3 tools/tests/check_lab.py           # 실험실 전체 (특정만: ... deadlock rush practice)
+python3 tools/tests/check_blueprints.py    # 설계도 전부: 스크립트 오류·데이터 실수·없는 레슨·선 각도·다른 블록을 지나는 선·블록 겹침·칩 넘침·휴대폰 가로 스크롤
+                                           # (특정만: ... rank feed). 블록 자리를 옮겨 선이 블록을 피하게 고친다
 python3 tools/tests/check_lessons.py       # 열린 레슨 전부: 단계 수·스크립트 오류·깨진 선·코드 넘침·잘림·선 각도·데이터 실수
                                            # (특정만: ... dns big-o, 그림 모음: --shots → shots/lessons/<id>.png)
 ```

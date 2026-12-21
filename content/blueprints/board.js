@@ -11,7 +11,7 @@ const N={
   db:{x:760,y:410,label:'주 DB',sub:'글·댓글·회원',k:'db',face:1},
   replica:{x:865,y:270,label:'읽기 복제본',sub:'조회 전용',k:'db',face:1},
   queue:{x:560,y:510,label:'이벤트 큐',sub:'새 글·댓글',k:'server',tone:'amber',icon:'queue',face:1},
-  search:{x:930,y:510,label:'검색 엔진',sub:'단어로 찾기',k:'server',tone:'lav',icon:'chart',face:1}
+  search:{x:930,y:600,label:'검색 엔진',sub:'단어로 찾기',k:'server',tone:'lav',icon:'chart',face:1}
 };
 const C={
   users:{d:'게시판을 쓰는 사람들이에요. 글을 쓰는 사람은 적고 읽는 사람은 훨씬 많아요. 보통 읽기가 쓰기의 수십 배예요.'},

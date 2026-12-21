@@ -2,6 +2,8 @@ import re,sys
 import os
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src=open(ROOT+'/site/bp-shop.html').read()
+# 틀에 들어 있는 쇼핑몰 검색·미리보기 정보는 빼고 만든다 (build_meta.py가 페이지마다 다시 넣음)
+src=re.sub(r'<!--meta:start-->.*?<!--meta:end-->\r?\n?','',src,flags=re.S)
 ICO={
  'bolt':'<path d="M12 2L5 12h6l-1 8 7-10h-6z" fill="none" stroke="#2f3833" stroke-width="1.8" stroke-linejoin="round"/>',
  'board':'<rect x="3" y="3" width="16" height="16" rx="2" fill="none" stroke="#2f3833" stroke-width="1.8"/><path d="M7 8h8M7 12h8M7 16h5" stroke="#2f3833" stroke-width="1.8" stroke-linecap="round"/>',

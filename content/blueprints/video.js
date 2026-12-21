@@ -2,16 +2,16 @@ const UNIT='시청자';
 const STOPS=['100','1K','10K','100K','1M','10M'],USERS=['100명','1,000명','1만 명','10만 명','100만 명','1,000만 명'];
 const N={
   users:{x:150,y:440,label:'보는 사람과 올리는 사람',k:'crowd',face:1},
-  cdn:{x:185,y:245,label:'CDN',sub:'영상 조각 배달',k:'server',tone:'green',icon:'globe',face:1},
+  cdn:{x:-25,y:620,label:'CDN',sub:'영상 조각 배달',k:'server',tone:'green',icon:'globe',face:1},
   bucket:{x:330,y:115,label:'원본\n저장소',sub:'업로드 원본',k:'server',tone:'cream',icon:'image',face:1},
   lb:{x:370,y:395,label:'로드\n밸런서',sub:'요청 나누기',k:'server',tone:'orange',icon:'split',face:1},
   app:{x:560,y:290,label:'API 서버',sub:'목록·재생 정보',k:'server',tone:'blue',icon:'server',face:1},
   redis:{x:530,y:105,label:'시청 기록',sub:'이어보기 위치',k:'store',tone:'amber',icon:'key',face:1},
   cache:{x:775,y:150,label:'메타데이터\n캐시',sub:'제목·썸네일',k:'redis',tone:'coral',icon:'bolt',face:1},
   db:{x:760,y:410,label:'메타 DB',sub:'영상·회원·댓글',k:'db',face:1},
-  out:{x:865,y:270,label:'변환본\n저장소',sub:'화질별 조각',k:'server',tone:'lav',icon:'image',face:1},
+  out:{x:170,y:730,label:'변환본\n저장소',sub:'화질별 조각',k:'server',tone:'lav',icon:'image',face:1},
   queue:{x:560,y:510,label:'인코딩 큐',sub:'변환 대기',k:'server',tone:'amber',icon:'queue',face:1},
-  worker:{x:930,y:510,label:'인코딩\n워커',sub:'화질별 변환',k:'server',tone:'orange',icon:'gear',face:1}
+  worker:{x:365,y:620,label:'인코딩\n워커',sub:'화질별 변환',k:'server',tone:'orange',icon:'gear',face:1}
 };
 const C={
   users:{d:'영상을 보는 사람과 올리는 사람이에요. 보는 쪽이 압도적으로 많고, 한 사람이 내려받는 데이터 양이 아주 커요.'},

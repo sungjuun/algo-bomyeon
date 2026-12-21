@@ -5,6 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>예약·티켓팅 · 설계도 · 알고 보면</title>
+<!--meta:start-->
+<meta name="description" content="좌석 하나를 두 사람에게 팔면 안 돼요. 결제하는 동안 자리를 맡아 두고, 오픈 순간의 폭주를 버티는 구조를 봅니다.">
+<link rel="canonical" href="https://algo-bomyeon.vercel.app/bp-ticket.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="알고 보면">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="예약·티켓팅 · 설계도 · 알고 보면">
+<meta property="og:description" content="좌석 하나를 두 사람에게 팔면 안 돼요. 결제하는 동안 자리를 맡아 두고, 오픈 순간의 폭주를 버티는 구조를 봅니다.">
+<meta property="og:url" content="https://algo-bomyeon.vercel.app/bp-ticket.html">
+<meta property="og:image" content="https://algo-bomyeon.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!--meta:end-->
 <meta name="claude:search" content="예약·티켓팅의 시스템 구조가 예매자 1,000명에서 100만 명까지 어떻게 자라는지 보여주는 인터랙티브 설계도. 슬라이더로 규모를 바꾸며 단계마다 추가되는 부품과 이유를 다이어그램으로 본다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -218,6 +232,7 @@ function draw(){
   linkL.textContent='';nodeL.textContent='';
   const NN={};st.nodes.forEach(k=>NN[k]=nodeOf(k,cur));
   const D=DR.paths(NN,st.links.map(([a,b])=>[a,b]));
+  svg._bp={N,C,STAGES,CHIPS,cur,NN,D};  // tools/tests/check_blueprints.py가 읽는 지금 단계의 블록·선
   links=st.links.map(([a,b,kind],i)=>{
     const p=E('path',{d:D[i],fill:'none',stroke:'var(--ink)','stroke-width':1.7,'stroke-linejoin':'round','marker-end':'url(#bp-arr)'},linkL);
     return{p,L:p.getTotalLength(),kind};

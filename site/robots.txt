@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://algo-bomyeon.vercel.app/sitemap.xml
