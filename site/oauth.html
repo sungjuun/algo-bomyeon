@@ -92,6 +92,29 @@ const S=[
  {t:'같은 이메일이면 합쳐도 될까?',tag:'주의',cap:'계정 병합',b:'성준이 이번엔 네이버로 로그인했는데, 이메일이 카카오 계정과 같아요. 그렇다고 기존 회원과 <b>자동으로 합치면 안 됩니다</b>. 공급자마다 이메일 검증 규칙과 변경 가능성이 달라요.',i:'다른 공급자의 같은 이메일, 심지어 같은 숫자 ID도 같은 사람이라는 보장이 없어요. 기존 계정에 로그인한 상태에서 본인 확인 후 연결하는 절차를 둬요.',show:['minji','web','app','db'],flow:[['app','db','q','(naver, 88) 조회'],['db','app','bad','연결 없음 · 자동 병합 X'],['app','web','q','본인 확인 후 연결']],c:['로그인 중','연결 안내','naver id 88','자동 병합 금지'],w:3}
 ];
 const LEARN=[['비밀번호 없이 로그인하는 원리',0],['리다이렉트와 state·PKCE',1],['인가 코드와 콜백',4],['서버 간 토큰 교환',5],['공급자 ID로 계정 연결',7],['취소와 계정 병합 주의점',9]];
+const PKT={"hosts": {"pc": ["성준 브라우저", "192.168.0.7"], "app": ["쇼핑몰 서버", "shop.example"], "auth": ["카카오 인증", "kauth.kakao.com"], "kapi": ["카카오 API", "kapi.kakao.com"], "db": ["회원 DB", "10.0.0.5"]}, "rows": [
+ {"t": 0, "a": "pc", "b": "app", "p": "HTTP", "i": "GET /oauth2/authorization/kakao", "n": 400}, 
+ {"t": 8, "a": "app", "b": "pc", "p": "HTTP", "i": "302 Found → kauth.kakao.com", "n": 720, "d": [["상태 줄", "HTTP/1.1 302 Found"], ["Location", "https://kauth.kakao.com/oauth/authorize?client_id=abc123&redirect_uri=https://shop.example/cb&response_type=code&scope=profile_nickname,account_email&state=x7Gq…"], ["Set-Cookie", "SESSION=… (state를 기억해 둘 임시 세션)"]]}, 
+ {"t": 40, "a": "pc", "b": "auth", "p": "HTTP", "i": "GET /oauth/authorize?client_id=abc123&state=x7Gq…", "n": 690, "d": [["client_id", "abc123 (어느 앱인지)"], ["redirect_uri", "https://shop.example/cb (돌아올 곳)"], ["response_type", "code (인가 코드 방식)"], ["scope", "profile_nickname, account_email"], ["state", "x7Gq… (돌아왔을 때 비교할 무작위 값)"]]}, 
+ {"t": 95, "a": "auth", "b": "pc", "p": "HTTP", "i": "200 OK 카카오 로그인 화면", "n": 31000}, 
+ {"t": 6200, "a": "pc", "b": "auth", "p": "HTTP", "i": "POST /login (카카오 계정)", "n": 610, "d": [["본문", "email=…&password=••••••"], ["누가 보나", "카카오만: 쇼핑몰 서버는 이 요청을 볼 수 없어요"]]}, 
+ {"t": 6300, "a": "auth", "b": "pc", "p": "HTTP", "i": "200 OK 동의 화면 (닉네임·이메일)", "n": 18500}, 
+ {"t": 9100, "a": "pc", "b": "auth", "p": "HTTP", "i": "POST /oauth/authorize (동의)", "n": 540}, 
+ {"t": 9160, "a": "auth", "b": "pc", "p": "HTTP", "i": "302 Found → shop.example/cb?code=Q1w2…", "n": 560, "d": [["Location", "https://shop.example/cb?code=Q1w2…&state=x7Gq…"], ["code", "한 번만, 몇 분 안에만 쓸 수 있는 인가 코드"]]}, 
+ {"t": 9200, "a": "pc", "b": "app", "p": "HTTP", "i": "GET /cb?code=Q1w2…&state=x7Gq…", "n": 520, "d": [["code", "Q1w2…"], ["state", "x7Gq… → 처음 보낸 값과 같은지 먼저 확인 ✓"], ["다르면", "다른 사람이 끼워 넣은 요청일 수 있어 거절"]]}, 
+ {"t": 9206, "a": "app", "b": "auth", "p": "HTTP", "i": "POST /oauth/token (code + secret)", "n": 480, "d": [["grant_type", "authorization_code"], ["code", "Q1w2…"], ["client_secret", "**** (브라우저를 거치지 않아요)"], ["경로", "쇼핑몰 서버 → 카카오 직접 (서버끼리)"]]}, 
+ {"t": 9250, "a": "auth", "b": "app", "p": "HTTP", "i": "200 OK {access_token, id_token}", "n": 1320, "d": [["access_token", "pZ8x… (사용자 정보 API용)"], ["id_token", "eyJhbGci… (OIDC: 누구인지 담긴 JWT)"], ["expires_in", "21599 (약 6시간)"]]}, 
+ {"t": 9255, "a": "app", "b": "kapi", "p": "HTTP", "i": "GET /v2/user/me · Bearer pZ8x…", "n": 350}, 
+ {"t": 9290, "a": "kapi", "b": "app", "p": "HTTP", "i": "200 OK {id: 51, nickname: 성준}", "n": 640, "d": [["id", "51 (카카오가 보장하는 고유 값: 이걸로 연결)"], ["nickname", "성준 (바뀔 수 있음)"], ["email", "동의한 경우에만"]]}, 
+ {"t": 9293, "a": "app", "b": "db", "p": "MySQL", "i": "SELECT … provider='kakao' AND provider_id='51'", "n": 150}, 
+ {"t": 9296, "a": "db", "b": "app", "p": "MySQL", "i": "결과 1행 (회원 #1023)", "n": 90}, 
+ {"t": 9300, "a": "app", "b": "pc", "p": "HTTP", "i": "302 Found → / · Set-Cookie: SESSION=…", "n": 450, "d": [["Location", "/"], ["Set-Cookie", "SESSION=d93e…; HttpOnly; Secure"], ["이제부터", "이 사이트의 로그인 방식으로 이어져요"]]}, 
+ {"t": 60000, "a": "auth", "b": "pc", "p": "HTTP", "i": "302 Found → /cb?error=access_denied", "n": 520, "d": [["Location", "https://shop.example/cb?error=access_denied&state=k2Lp…"], ["code", "없음: 교환할 코드가 없어요"]]}, 
+ {"t": 60040, "a": "pc", "b": "app", "p": "HTTP", "i": "GET /cb?error=access_denied&state=k2Lp…", "n": 480}, 
+ {"t": 60046, "a": "app", "b": "pc", "p": "HTTP", "i": "302 Found → /login?error (취소 안내)", "n": 300}, 
+ {"t": 90000, "a": "app", "b": "db", "p": "MySQL", "i": "SELECT … provider='naver' AND provider_id='88'", "n": 150, "d": [["언제", "네이버 토큰 교환과 사용자 정보 조회를 마친 뒤"], ["이메일", "카카오 계정과 같지만 그걸로 찾지 않아요"]]}, 
+ {"t": 90003, "a": "db", "b": "app", "p": "MySQL", "i": "결과 0행 (연결 없음)", "n": 60}, 
+ {"t": 90010, "a": "app", "b": "pc", "p": "HTTP", "i": "200 OK 본인 확인 후 연결 화면", "n": 9800}], "at": [1, 3, 5, 7, 9, 11, 13, 16, 19, 22], "foot": "시간·크기는 학습용 예시예요. 연결과 TLS는 이미 맺어진 뒤만 보여요. 브라우저를 거치는 줄과 서버끼리 오가는 줄(토큰 교환·사용자 정보)을 구분해 보세요"};
 const svg=document.getElementById('d'),NS='http://www.w3.org/2000/svg';
 DR.snap(N,typeof LINKS==='undefined'?[]:LINKS);  // 블록 자리를 배경 격자 교차점에 맞춤
 const E=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
@@ -201,7 +224,7 @@ function setView(v){
   if(v==='d')DR.refit(svg);else pktStep(cur);
 }
 if(HASP){$('views').hidden=false;$('views').onclick=e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)};setView('d')}
-const PCOL={DNS:'#8fbfa6',TCP:'#a9c4d8',UDP:'#e8a36b',TLS:'#c9b6e4',HTTP:'#d9c08f','HTTP/1.1':'#e8c27a','HTTP/2':'#a9c4d8','HTTP/3':'#c9b6e4',QUIC:'#c9b6e4',MySQL:'#b9c8d6'};
+const PCOL={DNS:'#8fbfa6',TCP:'#a9c4d8',UDP:'#e8a36b',TLS:'#c9b6e4',HTTP:'#d9c08f','HTTP/1.1':'#e8c27a','HTTP/2':'#a9c4d8','HTTP/3':'#c9b6e4',QUIC:'#c9b6e4',MySQL:'#b9c8d6',Redis:'#e3a39a',WS:'#9fc9c0',SSE:'#b8d39a'};
 function pktStep(i){
   if(!HASP||view==='d')return;
   const n=PKT.at[i]||0,p0=i?PKT.at[i-1]||0:0,rows=PKT.rows.slice(0,n),H=PKT.hosts,pv=$('pview');

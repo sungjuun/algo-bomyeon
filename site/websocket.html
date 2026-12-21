@@ -98,6 +98,35 @@ const S=[
   flow:[['web','api','q',''],['sse','web','ok',''],['web','wss','q',''],['wss','redis','q',''],['redis','wss2','ok','']],c:['폴링 · 롱 폴링','SSE','웹소켓','여러 서버 전달'],good:2}
 ];
 const LEARN=[['HTTP만으로 실시간이 어려운 이유',0],['폴링과 롱 폴링',2],['SSE와 EventSource',3],['웹소켓 핸드셰이크(101)',4],['Spring 웹소켓 핸들러',5],['여러 서버에서 Redis Pub/Sub',6],['상황별 선택 기준',7]];
+const PKT={"hosts": {"pc": ["성준 브라우저", "192.168.0.7"], "api": ["API 서버", "203.0.113.10"], "sse": ["SSE 서버", "203.0.113.11"], "ws1": ["웹소켓 서버 1", "10.0.1.11"], "redis": ["Redis", "10.0.0.8"], "ws2": ["웹소켓 서버 2", "10.0.1.12"], "jiu": ["지우 브라우저", "192.168.0.31"]}, "rows": [
+ {"t": 0, "a": "pc", "b": "api", "p": "HTTP", "i": "GET /api/messages?after=81", "n": 390}, 
+ {"t": 14, "a": "api", "b": "pc", "p": "HTTP", "i": "200 OK [] (아직 없음)", "n": 180, "d": [["본문", "[]"], ["문제", "새 메시지가 생겨도 서버가 먼저 알려 줄 방법이 없어요"]]}, 
+ {"t": 3000, "a": "pc", "b": "api", "p": "HTTP", "i": "GET /api/messages?after=81", "n": 390}, 
+ {"t": 3012, "a": "api", "b": "pc", "p": "HTTP", "i": "200 OK []", "n": 180}, 
+ {"t": 6000, "a": "pc", "b": "api", "p": "HTTP", "i": "GET /api/messages?after=81", "n": 390}, 
+ {"t": 6013, "a": "api", "b": "pc", "p": "HTTP", "i": "200 OK []", "n": 180}, 
+ {"t": 9000, "a": "pc", "b": "api", "p": "HTTP", "i": "GET /api/messages?after=81", "n": 390}, 
+ {"t": 9015, "a": "api", "b": "pc", "p": "HTTP", "i": "200 OK [메시지 82]", "n": 420, "d": [["본문", "[{\"id\":82,\"from\":\"지우\",\"text\":\"뭐 해?\"}]"], ["메시지가 생긴 때", "7,100ms: 1.9초 늦게 받았어요"], ["빈 응답", "3번 (요청 4번 중)"]]}, 
+ {"t": 9100, "a": "pc", "b": "api", "p": "HTTP", "i": "GET /api/messages?after=82&wait=30", "n": 400, "d": [["wait=30", "새 메시지가 없으면 최대 30초까지 응답을 미뤄 달라는 뜻"], ["그동안", "요청 하나가 서버에 붙잡혀 있어요"]]}, 
+ {"t": 21400, "a": "api", "b": "pc", "p": "HTTP", "i": "200 OK [메시지 83] (12.3초 대기)", "n": 410, "d": [["기다린 시간", "12.3초"], ["메시지가 생긴 때", "21,398ms: 거의 바로 받았어요"]]}, 
+ {"t": 21410, "a": "pc", "b": "api", "p": "HTTP", "i": "GET /api/messages?after=83&wait=30 (바로 다시)", "n": 400}, 
+ {"t": 30000, "a": "pc", "b": "sse", "p": "HTTP", "i": "GET /events · Accept: text/event-stream", "n": 380, "d": [["요청 줄", "GET /events HTTP/1.1"], ["Accept", "text/event-stream"], ["Last-Event-ID", "(다시 연결할 때만: 마지막으로 받은 번호)"]]}, 
+ {"t": 30010, "a": "sse", "b": "pc", "p": "HTTP", "i": "200 OK text/event-stream (연결 유지)", "n": 210, "d": [["Content-Type", "text/event-stream"], ["Cache-Control", "no-cache"], ["본문", "끝나지 않고 이벤트가 생길 때마다 이어 붙어요"]]}, 
+ {"t": 41000, "a": "sse", "b": "pc", "p": "SSE", "i": "event: order · data: 결제 완료", "n": 70, "d": [["원문", "id: 501\\nevent: order\\ndata: {\"status\":\"결제 완료\"}\\n\\n"], ["구분", "빈 줄 하나로 이벤트가 끝나요"]]}, 
+ {"t": 102000, "a": "sse", "b": "pc", "p": "SSE", "i": "event: order · data: 배송 시작", "n": 70}, 
+ {"t": 430000, "a": "sse", "b": "pc", "p": "SSE", "i": "event: order · data: 배송 완료", "n": 70}, 
+ {"t": 500000, "a": "pc", "b": "ws1", "p": "HTTP", "i": "GET /ws/chat · Upgrade: websocket", "n": 450, "d": [["요청 줄", "GET /ws/chat HTTP/1.1"], ["Upgrade", "websocket"], ["Connection", "Upgrade"], ["Sec-WebSocket-Key", "dGhlIHNhbXBsZSBub25jZQ== (무작위)"], ["Sec-WebSocket-Version", "13"]]}, 
+ {"t": 500012, "a": "ws1", "b": "pc", "p": "HTTP", "i": "101 Switching Protocols", "n": 160, "d": [["상태 줄", "HTTP/1.1 101 Switching Protocols"], ["Upgrade", "websocket"], ["Sec-WebSocket-Accept", "s3pPLMBiTxaQ9kYGzzhZRbK+xOo= (키로 계산한 값)"], ["이후", "같은 TCP 연결 위로 HTTP 대신 웹소켓 프레임"]]}, 
+ {"t": 502000, "a": "pc", "b": "ws1", "p": "WS", "i": "Text: 안녕", "n": 12, "d": [["FIN", "1 (메시지 끝)"], ["opcode", "0x1 (텍스트)"], ["MASK", "1 (브라우저 → 서버는 항상 가려서 보내요)"], ["길이", "6바이트 (UTF-8 '안녕')"], ["헤더", "2바이트 + 마스킹 키 4바이트: HTTP 헤더보다 훨씬 가벼워요"]]}, 
+ {"t": 502030, "a": "ws1", "b": "pc", "p": "WS", "i": "Text: 반가워", "n": 11, "d": [["MASK", "0 (서버 → 브라우저는 안 가려요)"], ["누가 먼저", "서버도 요청 없이 언제든 보낼 수 있어요"]]}, 
+ {"t": 560000, "a": "pc", "b": "ws1", "p": "WS", "i": "Text: 모두 안녕", "n": 22}, 
+ {"t": 560004, "a": "ws1", "b": "pc", "p": "WS", "i": "Text: 모두 안녕 (전체에게)", "n": 48, "d": [["보낸 곳", "handleTextMessage가 연결 목록 전체에 보낸 것"], ["받는 사람", "서버 1에 연결된 모두 (보낸 성준 포함)"]]}, 
+ {"t": 600000, "a": "pc", "b": "ws1", "p": "WS", "i": "Text: 지우야 안녕", "n": 25}, 
+ {"t": 600002, "a": "ws1", "b": "redis", "p": "Redis", "i": "PUBLISH chat:room7", "n": 80, "d": [["채널", "chat:room7"], ["구독자", "같은 방 연결을 가진 서버 모두"], ["서버 1은", "지우가 어느 서버에 있는지 몰라도 돼요"]]}, 
+ {"t": 600003, "a": "redis", "b": "ws2", "p": "Redis", "i": "message chat:room7", "n": 90}, 
+ {"t": 600005, "a": "ws2", "b": "jiu", "p": "WS", "i": "Text: 지우야 안녕", "n": 52}, 
+ {"t": 630000, "a": "ws1", "b": "pc", "p": "WS", "i": "Ping (하트비트)", "n": 2, "d": [["opcode", "0x9 (Ping)"], ["왜", "조용한 연결이 끊겼는지 확인하고, 중간 장비가 연결을 닫지 않게"]]}, 
+ {"t": 630010, "a": "pc", "b": "ws1", "p": "WS", "i": "Pong", "n": 6, "d": [["opcode", "0xA (Pong)"], ["보내는 쪽", "브라우저가 자동으로 답해요"]]}], "at": [2, 8, 11, 16, 20, 22, 28, 28], "foot": "시간·주소·크기는 학습용 예시예요. 웹소켓(WS) 줄의 크기는 프레임 크기예요. 실제로 보려면 개발자 도구 Network 탭에서 연결을 누르고 Messages(또는 EventStream) 탭"};
 const svg=document.getElementById('d'),NS='http://www.w3.org/2000/svg';
 DR.snap(N,typeof LINKS==='undefined'?[]:LINKS);  // 블록 자리를 배경 격자 교차점에 맞춤
 const E=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
@@ -207,7 +236,7 @@ function setView(v){
   if(v==='d')DR.refit(svg);else pktStep(cur);
 }
 if(HASP){$('views').hidden=false;$('views').onclick=e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)};setView('d')}
-const PCOL={DNS:'#8fbfa6',TCP:'#a9c4d8',UDP:'#e8a36b',TLS:'#c9b6e4',HTTP:'#d9c08f','HTTP/1.1':'#e8c27a','HTTP/2':'#a9c4d8','HTTP/3':'#c9b6e4',QUIC:'#c9b6e4',MySQL:'#b9c8d6'};
+const PCOL={DNS:'#8fbfa6',TCP:'#a9c4d8',UDP:'#e8a36b',TLS:'#c9b6e4',HTTP:'#d9c08f','HTTP/1.1':'#e8c27a','HTTP/2':'#a9c4d8','HTTP/3':'#c9b6e4',QUIC:'#c9b6e4',MySQL:'#b9c8d6',Redis:'#e3a39a',WS:'#9fc9c0',SSE:'#b8d39a'};
 function pktStep(i){
   if(!HASP||view==='d')return;
   const n=PKT.at[i]||0,p0=i?PKT.at[i-1]||0:0,rows=PKT.rows.slice(0,n),H=PKT.hosts,pv=$('pview');

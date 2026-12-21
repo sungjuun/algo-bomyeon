@@ -93,6 +93,30 @@ const S=[
  {t:'로그아웃: 메모를 지웁니다',tag:'마무리',b:'성준이 로그아웃하면 서버는 저장소에서 <code>7f3a…</code> 항목을 지우고, 쿠키도 만료시킵니다. 이제 누가 그 번호표를 가져와도 서버는 "누구세요?"라고 답해요.<pre>@PostMapping("/logout")\nvoid logout(HttpSession session) {\n  session.invalidate(); // 저장소에서 삭제\n}</pre>로그인 성공 직후에도 세션 ID를 새로 발급해요. 로그인 전 ID를 공격자가 미리 심어 두는 <b>세션 고정 공격</b>을 막기 위해서예요(Spring Security는 기본으로 해 줘요).',i:'서버가 직접 기억을 지울 수 있다는 게 세션 방식의 큰 장점이에요. 다음 강의의 JWT는 이 부분이 달라요.',show:['minji','web','srv','sess','db'],flow:[['web','srv','cookie','POST /logout'],['srv','sess','bad','7f3a 삭제'],['srv','web','q','쿠키 만료']],c:['비로그인','없음','비어 있음','–'],cap:'로그아웃'}
 ];
 const LEARN=[['HTTPS와 비밀번호 확인 과정',2],['HTTP가 무상태라는 뜻',3],['세션과 세션 ID',4],['쿠키가 자동으로 오가는 방식',6],['쿠키 탈취와 HttpOnly·Secure·SameSite',8],['로그아웃이 실제로 하는 일',9]];
+const PKT={"hosts": {"pc": ["성준 브라우저", "192.168.0.7"], "srv": ["쇼핑몰 서버", "203.0.113.10"], "sess": ["세션 저장소", "10.0.0.8"], "db": ["회원 DB", "10.0.0.5"], "eve": ["공격자 서버", "198.51.100.66"]}, "rows": [
+ {"t": 0, "a": "pc", "b": "srv", "p": "HTTP", "i": "POST /login (아이디·비밀번호)", "n": 520, "d": [["요청 줄", "POST /login HTTP/1.1"], ["Content-Type", "application/x-www-form-urlencoded"], ["본문", "username=seongjun&password=••••••"], ["Cookie", "(아직 없음)"], ["밖에서 보이는 것", "TLS Application Data (암호화됨)"]]}, 
+ {"t": 3, "a": "srv", "b": "db", "p": "MySQL", "i": "SELECT … WHERE username = 'seongjun'", "n": 130}, 
+ {"t": 6, "a": "db", "b": "srv", "p": "MySQL", "i": "결과 1행 (bcrypt 해시)", "n": 210, "d": [["id", "1023"], ["password_hash", "$2a$10$N9qo8uLO… (원문 아님)"], ["서버가 하는 일", "입력값을 같은 방식으로 해시해 비교"]]}, 
+ {"t": 9, "a": "pc", "b": "srv", "p": "HTTP", "i": "(세션이 없다면) GET /cart", "n": 380, "d": [["요청 줄", "GET /cart HTTP/1.1"], ["Cookie", "없음: 누가 보냈는지 알 단서가 없어요"]]}, 
+ {"t": 11, "a": "srv", "b": "pc", "p": "HTTP", "i": "401 Unauthorized (누구세요?)", "n": 160}, 
+ {"t": 80, "a": "srv", "b": "sess", "p": "Redis", "i": "SET sess:7f3a… seongjun EX 1800", "n": 70, "d": [["키", "sess:7f3a9c… (추측할 수 없는 무작위 값)"], ["값", "회원 1023 (성준)"], ["EX", "1800초 뒤 자동 삭제 (30분)"]]}, 
+ {"t": 81, "a": "sess", "b": "srv", "p": "Redis", "i": "+OK", "n": 5}, 
+ {"t": 84, "a": "srv", "b": "pc", "p": "HTTP", "i": "200 OK · Set-Cookie: sid=7f3a…", "n": 640, "d": [["상태 줄", "HTTP/1.1 200 OK"], ["Set-Cookie", "sid=7f3a9c…; Path=/; Max-Age=1800"], ["옵션", "자물쇠(HttpOnly 등)는 ⑨단계에서 붙여요"]]}, 
+ {"t": 3100, "a": "pc", "b": "srv", "p": "HTTP", "i": "GET /cart · Cookie: sid=7f3a…", "n": 420, "d": [["요청 줄", "GET /cart HTTP/1.1"], ["Cookie", "sid=7f3a9c… (브라우저가 알아서 붙임)"]]}, 
+ {"t": 3101, "a": "srv", "b": "sess", "p": "Redis", "i": "GET sess:7f3a…", "n": 30}, 
+ {"t": 3102, "a": "sess", "b": "srv", "p": "Redis", "i": "회원 1023 (성준)", "n": 20}, 
+ {"t": 3110, "a": "srv", "b": "pc", "p": "HTTP", "i": "200 OK 성준님 장바구니 (3개)", "n": 6200}, 
+ {"t": 9000, "a": "pc", "b": "eve", "p": "HTTP", "i": "GET /steal?c=sid%3D7f3a… (XSS)", "n": 310, "d": [["보낸 것", "게시판 글에 숨은 악성 스크립트"], ["읽은 값", "document.cookie → sid=7f3a9c…"], ["요청 줄", "GET /steal?c=sid%3D7f3a9c… HTTP/1.1"]]}, 
+ {"t": 9400, "a": "eve", "b": "srv", "p": "HTTP", "i": "GET /cart · Cookie: sid=7f3a…", "n": 420, "d": [["Cookie", "sid=7f3a9c… (훔친 값 그대로)"], ["서버가 보기에는", "성준의 요청과 똑같아요"]]}, 
+ {"t": 9401, "a": "srv", "b": "sess", "p": "Redis", "i": "GET sess:7f3a…", "n": 30}, 
+ {"t": 9402, "a": "sess", "b": "srv", "p": "Redis", "i": "회원 1023 (성준)", "n": 20}, 
+ {"t": 9410, "a": "srv", "b": "eve", "p": "HTTP", "i": "200 OK 성준님 장바구니", "n": 6200}, 
+ {"t": 12000, "a": "srv", "b": "pc", "p": "HTTP", "i": "200 OK · Set-Cookie: sid=b81e…; HttpOnly", "n": 690, "d": [["Set-Cookie", "sid=b81e44…; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=1800"], ["HttpOnly", "document.cookie로 읽을 수 없어요"], ["Secure", "HTTPS 연결에만 실려요"], ["SameSite=Lax", "다른 사이트에서 보낸 POST에는 안 실려요"]]}, 
+ {"t": 15000, "a": "pc", "b": "eve", "p": "HTTP", "i": "GET /steal?c= (sid가 안 보임)", "n": 260, "d": [["읽은 값", "document.cookie → (빈 값)"], ["결과", "훔칠 세션 ID가 없어요"]]}, 
+ {"t": 20000, "a": "pc", "b": "srv", "p": "HTTP", "i": "POST /logout · Cookie: sid=b81e…", "n": 430}, 
+ {"t": 20002, "a": "srv", "b": "sess", "p": "Redis", "i": "DEL sess:b81e…", "n": 30}, 
+ {"t": 20003, "a": "sess", "b": "srv", "p": "Redis", "i": "(integer) 1 (지워짐)", "n": 10}, 
+ {"t": 20006, "a": "srv", "b": "pc", "p": "HTTP", "i": "200 OK · Set-Cookie: sid=; Max-Age=0", "n": 300, "d": [["Set-Cookie", "sid=; Path=/; Max-Age=0"], ["뜻", "브라우저도 쿠키를 바로 지워요"]]}], "at": [0, 1, 3, 5, 7, 8, 12, 17, 19, 23], "foot": "시간·주소·크기는 학습용 예시예요. 연결과 TLS는 이미 맺어진 뒤만 보여요. 실제로 보려면 개발자 도구의 Network 탭(쿠키는 Application 탭)"};
 const svg=document.getElementById('d'),NS='http://www.w3.org/2000/svg';
 DR.snap(N,typeof LINKS==='undefined'?[]:LINKS);  // 블록 자리를 배경 격자 교차점에 맞춤
 const E=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
@@ -202,7 +226,7 @@ function setView(v){
   if(v==='d')DR.refit(svg);else pktStep(cur);
 }
 if(HASP){$('views').hidden=false;$('views').onclick=e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)};setView('d')}
-const PCOL={DNS:'#8fbfa6',TCP:'#a9c4d8',UDP:'#e8a36b',TLS:'#c9b6e4',HTTP:'#d9c08f','HTTP/1.1':'#e8c27a','HTTP/2':'#a9c4d8','HTTP/3':'#c9b6e4',QUIC:'#c9b6e4',MySQL:'#b9c8d6'};
+const PCOL={DNS:'#8fbfa6',TCP:'#a9c4d8',UDP:'#e8a36b',TLS:'#c9b6e4',HTTP:'#d9c08f','HTTP/1.1':'#e8c27a','HTTP/2':'#a9c4d8','HTTP/3':'#c9b6e4',QUIC:'#c9b6e4',MySQL:'#b9c8d6',Redis:'#e3a39a',WS:'#9fc9c0',SSE:'#b8d39a'};
 function pktStep(i){
   if(!HASP||view==='d')return;
   const n=PKT.at[i]||0,p0=i?PKT.at[i-1]||0:0,rows=PKT.rows.slice(0,n),H=PKT.hosts,pv=$('pview');

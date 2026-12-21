@@ -154,5 +154,6 @@ const LEARN=[['배울 내용', 체크되는 단계 idx]];
    새 레슨 7개: Java 컬렉션·제네릭·예외, Spring Security, Kubernetes 기초, 실시간 통신, HTTP/2·3)
 11. ~~참고 사이트 비교 후 연습 추가~~ (완료: 실험실에 약점 찾기 3개, 계산하기 3세트, 섹션별 빠른 점검. 다크 모드에서 블록 면 글자가 안 보이던 문제 수정)
 12. ~~의사코드·패킷 보기와 연습 보강~~ (완료: 알고리즘 레슨 14개에 단계별 줄 강조 의사코드 패널과 카운터(`CODE`),
-   네트워크 레슨 5개(http-flow, tcp-udp, dns, https-tls, http2-3)에 그림 | 시퀀스 | 패킷 보기(`PKT`),
+   네트워크 레슨 5개(http-flow, tcp-udp, dns, https-tls, http2-3)와 세션·쿠키, CORS, OAuth, 실시간 통신에 그림 | 시퀀스 | 패킷 보기(`PKT`).
+   프로토콜 색은 `tpl_seq.html`의 `PCOL`(Redis·WS·SSE 포함),
    실험실에 병목 찾기(weak-slow)와 DB 용량·복제 지연 계산(calc-db))

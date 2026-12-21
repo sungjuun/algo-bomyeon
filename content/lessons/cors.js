@@ -16,3 +16,18 @@ const S=[
  {t:'CORS는 서버 보안 장치가 아니에요',tag:'정리',cap:'정리',b:'CORS는 <b>브라우저가 사용자를 보호하는</b> 장치예요. curl이나 다른 서버는 CORS를 신경 쓰지 않으니, API 자체의 보호는 인증·인가로 해야 해요. 허용 출처는 꼭 필요한 곳만 적어요.',i:'"CORS 다 열어 주세요(*)"는 해결이 아니라 위험을 키우는 거예요.',show:['minji','web','front','api'],flow:[['web','api','q','브라우저: CORS 검사'],['api','api','ok','API: 인증·인가로 보호']],c:['shop.example','api.example','필요한 출처만','–']}
 ];
 const LEARN=[['출처의 정의',1],['같은 출처 정책',2],['허락 헤더 Allow-Origin',4],['Preflight 요청',5],['쿠키와 Allow-Credentials',6],['CORS의 진짜 역할',7]];
+const PKT={"hosts": {"pc": ["성준 브라우저", "192.168.0.7"], "front": ["shop.example", "203.0.113.20"], "api": ["api.example", "203.0.113.30"], "cli": ["curl (터미널)", "198.51.100.20"]}, "rows": [
+ {"t": 0, "a": "pc", "b": "front", "p": "HTTP", "i": "GET / (화면 받기)", "n": 380}, 
+ {"t": 15, "a": "front", "b": "pc", "p": "HTTP", "i": "200 OK HTML · JS", "n": 24800}, 
+ {"t": 240, "a": "pc", "b": "api", "p": "HTTP", "i": "GET /orders · Origin: https://shop.example", "n": 470, "d": [["요청 줄", "GET /orders HTTP/1.1"], ["Host", "api.example"], ["Origin", "https://shop.example (브라우저가 붙임)"], ["Authorization", "Bearer eyJhbGci…"], ["출처 비교", "스킴 https 같음 · 호스트 shop ≠ api → 다른 출처"]]}, 
+ {"t": 262, "a": "api", "b": "pc", "p": "HTTP", "i": "200 OK JSON (허락 헤더 없음)", "n": 1450, "d": [["상태 줄", "HTTP/1.1 200 OK"], ["Content-Type", "application/json"], ["Access-Control-Allow-Origin", "(없음)"], ["브라우저가 하는 일", "응답은 받았지만 스크립트에 넘기지 않아요"]]}, 
+ {"t": 5000, "a": "pc", "b": "api", "p": "HTTP", "i": "GET /orders · Origin: https://shop.example", "n": 470}, 
+ {"t": 5021, "a": "api", "b": "pc", "p": "HTTP", "i": "200 OK · Allow-Origin: https://shop.example", "n": 1500, "d": [["Access-Control-Allow-Origin", "https://shop.example"], ["Vary", "Origin (출처마다 응답이 다를 수 있음)"], ["브라우저가 하는 일", "내 출처와 같으니 스크립트에 넘겨요"]]}, 
+ {"t": 8000, "a": "pc", "b": "api", "p": "HTTP", "i": "OPTIONS /orders/7 (물어보기)", "n": 420, "d": [["요청 줄", "OPTIONS /orders/7 HTTP/1.1"], ["Origin", "https://shop.example"], ["Access-Control-Request-Method", "PUT"], ["Access-Control-Request-Headers", "authorization, content-type"], ["언제", "PUT·DELETE나 JSON 본문처럼 단순하지 않은 요청 전"]]}, 
+ {"t": 8012, "a": "api", "b": "pc", "p": "HTTP", "i": "204 No Content · Allow-Methods: GET, PUT", "n": 330, "d": [["Access-Control-Allow-Origin", "https://shop.example"], ["Access-Control-Allow-Methods", "GET, PUT"], ["Access-Control-Allow-Headers", "authorization, content-type"], ["Access-Control-Max-Age", "600 (10분 동안 다시 안 물어봄)"]]}, 
+ {"t": 8013, "a": "pc", "b": "api", "p": "HTTP", "i": "PUT /orders/7 (진짜 요청)", "n": 560}, 
+ {"t": 8040, "a": "api", "b": "pc", "p": "HTTP", "i": "200 OK · Allow-Origin: https://shop.example", "n": 610}, 
+ {"t": 11000, "a": "pc", "b": "api", "p": "HTTP", "i": "GET /me · Cookie: sid=…", "n": 450, "d": [["fetch 옵션", "credentials: 'include'"], ["Origin", "https://shop.example"], ["Cookie", "sid=c41d… (api.example의 쿠키)"]]}, 
+ {"t": 11018, "a": "api", "b": "pc", "p": "HTTP", "i": "200 OK · Allow-Credentials: true", "n": 820, "d": [["Access-Control-Allow-Origin", "https://shop.example (* 는 안 돼요)"], ["Access-Control-Allow-Credentials", "true"], ["둘 중 하나라도 없으면", "브라우저가 응답을 막아요"]]}, 
+ {"t": 15000, "a": "cli", "b": "api", "p": "HTTP", "i": "GET /orders (Origin 없음 · 토큰 없음)", "n": 90, "d": [["요청", "curl https://api.example/orders"], ["Origin", "없음: curl은 CORS를 모르고 검사도 안 해요"]]}, 
+ {"t": 15020, "a": "api", "b": "cli", "p": "HTTP", "i": "401 Unauthorized", "n": 150, "d": [["막은 것", "CORS가 아니라 API의 인증"], ["교훈", "서버 보호는 인증·인가로 해요"]]}], "at": [4, 4, 4, 4, 6, 10, 12, 14], "foot": "시간·주소·크기는 학습용 예시예요. ①~④단계는 같은 요청을 다른 눈으로 봐요. 실제로 보려면 개발자 도구의 Network 탭(OPTIONS 요청은 필터에서 'All')"};
