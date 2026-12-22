@@ -398,6 +398,32 @@
       if (r) { const q = r.path.getPointAtLength((1 - t) * r.len); return [q.x, q.y]; }
       return null;
     },
+    // 흐름이 지나가는 연결선 밝히기: a→b로 e(0~1)만큼 지나간 부분만 색칠해요. 연결선이 없으면 그리지 않아요
+    trail(E, g, links, a, b, e, color, alpha) {
+      const f = links[a + b], L = f || links[b + a]; if (!L) return false;
+      const d = f ? L.path.getAttribute('d') : (L.rd || (L.rd = DR.reverse(L.path.getAttribute('d'))));
+      E('path', { d, fill: 'none', stroke: color, 'stroke-width': 7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: alpha == null ? .3 : alpha, 'stroke-dasharray': `${L.len.toFixed(1)} ${(L.len + 2).toFixed(1)}`, 'stroke-dashoffset': (L.len * (1 - Math.max(0, Math.min(1, e)))).toFixed(1), class: 'dr-trail' }, g);
+      return true;
+    },
+    // 도착 표시: a→b 연결선 끝(화살표 자리)에서 퍼지는 고리. k는 0~1. 연결선이 없으면 at 자리에서
+    ripple(E, g, links, a, b, k, color, at) {
+      const q = DR.along(links, a, b, 1) || at; if (!q) return;
+      E('circle', { cx: q[0].toFixed(1), cy: q[1].toFixed(1), r: (6 + k * 18).toFixed(1), fill: 'none', stroke: color, 'stroke-width': (3.2 * (1 - k) + .6).toFixed(2), opacity: (1 - k).toFixed(2) }, g);
+    },
+    // 장애 표시: 블록 오른쪽 위에 빨간 ✕ 배지 (처음엔 숨김, opacity로 켜요)
+    downMark(E, n) {
+      const P = DR.outline(n), pe = n.k === 'person' || n.k === 'eve';
+      const cx = pe ? n.x + 22 : Math.max(...P.map(p => p[0])) - 16, cy = pe ? n.y - 30 : Math.min(...P.map(p => p[1])) + 12;
+      const g = E('g', { opacity: 0, 'aria-hidden': 'true' }); g.style.transition = 'opacity .4s';
+      E('circle', { cx, cy: cy + 2, r: 14, fill: INK }, g);
+      E('circle', { cx, cy, r: 14, fill: 'var(--red)', stroke: INK, 'stroke-width': 2 }, g);
+      E('path', { d: `M${cx - 5.5},${cy - 5.5}L${cx + 5.5},${cy + 5.5}M${cx + 5.5},${cy - 5.5}L${cx - 5.5},${cy + 5.5}`, stroke: '#fff', 'stroke-width': 3, 'stroke-linecap': 'round' }, g);
+      return g;
+    },
+    // 재생 속도: 모든 레슨이 같은 값을 써요 (localStorage 'ab.speed')
+    SPEEDS: [1, .5, 2],
+    speed() { try { const v = JSON.parse(localStorage.getItem('ab.speed')); return DR.SPEEDS.includes(v) ? v : 1; } catch (e) { return 1; } },
+    setSpeed(v) { try { localStorage.setItem('ab.speed', JSON.stringify(v)); } catch (e) {} },
     // 노드 그리기. 반환값: 강조용 윗면
     node(E, T, n, g) {
       const x = n.x, y = n.y; let top = null;

@@ -1,0 +1,5 @@
+{
+  "redirects": [
+    { "source": "/interview.html", "destination": "/", "permanent": true }
+  ]
+}

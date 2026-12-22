@@ -47,12 +47,14 @@
       </div>
       <div class="pview" id="pview" hidden></div>
       <svg id="d" viewBox="0 0 800 480" role="img" aria-label="사용자, 로드 밸런서, 서버 v1, 서버 v2, DB 사이를 오가는 배포 다이어그램"></svg>
+      <div class="sfoot">
       <div class="legend">
         <span><i style="background:var(--pB)"></i>요청·처리</span>
         <span><i style="background:var(--acc)"></i>성공·완료</span>
         <span><i style="background:var(--red)"></i>실패·위험</span>
       </div>
-      <div class="ctl"><span class="views" id="views" role="tablist" aria-label="보기 방식" hidden><button data-v="d" role="tab">그림</button><button data-v="seq" role="tab">시퀀스</button><button data-v="pk" role="tab">패킷</button></span><button id="replay" aria-label="다시 보기">↻</button><button id="pause" aria-label="일시정지">❚❚</button></div>
+      <div class="ctl"><span class="views" id="views" role="tablist" aria-label="보기 방식" hidden><button data-v="d" role="tab">그림</button><button data-v="seq" role="tab">시퀀스</button><button data-v="pk" role="tab">패킷</button></span><span class="legs" id="legs" role="group" aria-label="이동 순서 (눌러서 하나씩 보기)" hidden></span><button id="speed" aria-label="재생 속도">1×</button><button id="replay" aria-label="다시 보기">↻</button><button id="pause" aria-label="일시정지">❚❚</button></div>
+      </div>
     </div>
   </div>
   <div class="panel track">
@@ -111,13 +113,28 @@ const T=(g,x,y,s,o)=>{const t=E('text',Object.assign({x,y,'text-anchor':'middle'
 
 DR.grid(E,svg);
 const linkEl=DR.links(E,N,LINKS);
+const hl=E('g',{});  // 흐름이 지나가는 연결선을 밝히는 층 (블록 아래)
 const G={},hot={};
-for(const k of Object.keys(N).sort((a,b)=>N[a].y-N[b].y)){N[k].face=1;const g=E('g',{opacity:0});g.style.transition='opacity .45s';G[k]=g;hot[k]=DR.node(E,T,N[k],g)}
-// persistent props: note (노드 아래 메모), hold (브라우저가 들고 있는 것)
-const noteG=E('g',{opacity:0});noteG.style.transition='opacity .4s';
-const noteR=E('rect',Object.assign({x:0,y:0,width:10,height:30,rx:8,fill:'var(--card)'},ST,{'stroke-width':2}),noteG);
-const noteT=T(noteG,0,0,'',{'font-size':13,'font-weight':700,'font-family':'JetBrains Mono, Pretendard Variable, monospace'});
-function setNote(nt){noteG.setAttribute('opacity',nt?1:0);if(!nt)return;const n=N[nt[0]],w=Math.ceil(DR.tw(nt[1],13,700,DR.MONO))+24,ly=(n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.y+58)+16,cx=n.x+(n.k==='laptop'?Math.max(0,w/2-60):0);noteR.setAttribute('x',cx-w/2);noteR.setAttribute('y',ly);noteR.setAttribute('width',w);noteT.setAttribute('x',cx);noteT.setAttribute('y',ly+16);noteT.textContent=nt[1]}
+for(const k of Object.keys(N).sort((a,b)=>N[a].y-N[b].y)){N[k].face=1;const g=E('g',{opacity:0,class:'dr-n dr-off'});G[k]=g;hot[k]=DR.node(E,T,N[k],g)}
+// 장애 표시(down: ['노드', ...]): 블록은 흐리게, 오른쪽 위에 빨간 ✕, 이어진 선은 점선
+const downG={};S.forEach(s=>(s.down||[]).forEach(k=>{if(N[k]&&!downG[k])downG[k]=DR.downMark(E,N[k])}));
+// 꼬리표(note): ['노드','글'] 하나 또는 [['노드','글'], ...] 여러 개. 이름표 아래에 붙고, 같은 노드면 아래로 쌓여요
+const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+58;
+const noteL=E('g',{}),notes=[],noteList=nt=>!nt?[]:Array.isArray(nt[0])?nt:[nt];
+function noteEl(i){
+  if(notes[i])return notes[i];
+  const g=E('g',{opacity:0},noteL);g.style.transition='opacity .4s';
+  const r=E('rect',Object.assign({x:0,y:0,width:10,height:30,rx:8,fill:'var(--card)'},ST,{'stroke-width':2}),g);
+  const t=T(g,0,0,'',{'font-size':13,'font-weight':700,'font-family':'JetBrains Mono, Pretendard Variable, monospace'});
+  return notes[i]={g,r,t};
+}
+function setNote(nt){
+  const L=noteList(nt),cnt={};
+  L.forEach(([k,txt],i)=>{const o=noteEl(i),n=N[k],j=cnt[k]=(cnt[k]??-1)+1,w=Math.ceil(DR.tw(txt,13,700,DR.MONO))+24,ly=labelY(n)+16+j*36,cx=n.x+(n.k==='laptop'?Math.max(0,w/2-60):0);
+    o.r.setAttribute('x',cx-w/2);o.r.setAttribute('y',ly);o.r.setAttribute('width',w);o.t.setAttribute('x',cx);o.t.setAttribute('y',ly+20);o.t.textContent=txt;o.g.setAttribute('opacity',1)});
+  notes.forEach((o,i)=>{if(i>=L.length)o.g.setAttribute('opacity',0)});
+}
+const noteRects=nt=>noteList(nt).map((x,i)=>{const r=notes[i].r,a=+r.getAttribute('x'),b=+r.getAttribute('y');return[a,b,a+ +r.getAttribute('width'),b+30]});
 const holdG=E('g',{opacity:0});holdG.style.transition='opacity .4s';
 const holdR=E('rect',Object.assign({x:0,y:N.web.y-42,width:10,height:22,rx:5,fill:'#efd9a8'},ST),holdG);
 const holdT=T(holdG,0,N.web.y-27,'',{'font-size':11,'font-weight':700,'font-family':'JetBrains Mono, monospace'});
@@ -125,39 +142,64 @@ function setHold(h){holdG.setAttribute('opacity',h?1:0);if(!h)return;const w=Mat
 const pk=E('g',{}),bub=E('g',{});
 
 const COL={cred:'#f6efe2',cookie:'#c4955f',q:'var(--pB)',bad:'var(--red)',ok:'var(--acc)',wait:'#e3c37a',jwt:'#efd9a8',code:'#d9cdea',token:'#efd9a8'};
+const HC=k=>k==='bad'?'var(--red)':k==='ok'?'var(--acc)':'var(--pB)';  // 밝힌 선·도착 고리 색
 function token(x,y,kind){
   if(kind==='cred'){E('rect',Object.assign({x:x-11,y:y-8,width:22,height:16,rx:2,fill:COL.cred},ST),pk);E('path',{d:`M${x-11},${y-8} l11,8 l11,-8`,fill:'none',stroke:'var(--ink)','stroke-width':1.3},pk);return}
   if(kind==='jwt'||kind==='token'||kind==='code'){const lb=kind==='jwt'?'JWT':kind==='token'?'TOKEN':'CODE',w=Math.ceil(DR.tw(lb,10,700,DR.MONO))+12;E('rect',Object.assign({x:x-w/2,y:y-9,width:w,height:18,rx:4,fill:COL[kind]},ST),pk);T(pk,x,y+4,lb,{'font-size':10,'font-weight':700,'font-family':'JetBrains Mono, monospace'});return}
   E('circle',Object.assign({cx:x,cy:y,r:9,fill:COL[kind]},ST),pk);
   if(kind==='cookie')[[-3,-2],[3,2],[-1,4]].forEach(([a,b])=>E('circle',{cx:x+a,cy:y+b,r:1.4,fill:'#5a3a1f'},pk));
 }
-function bubble(k,txt,kind,j){
+// 말풍선. num이 있으면 왼쪽에 이동 순서 번호
+function bubble(k,txt,kind,j,num){
   if(!txt)return;const n=N[k];j=j||0;
-  const w=Math.ceil(DR.tw(txt,13.5,700))+26;
-  const y=n.y-(n.k==='server'||n.k==='store'?92:n.k==='db'?66:n.k==='laptop'?78:56)-j*28;
+  const pad=num?22:0,w=Math.ceil(DR.tw(txt,13.5,700))+26+pad,bad=kind==='bad',x0=n.x-w/2;
+  const y=n.y-(n.k==='server'||n.k==='store'||n.k==='redis'?92:n.k==='db'?66:n.k==='laptop'?78:56)-j*28-((S[cur].down||[]).includes(k)?14:0);  // 장애 배지 위로
   const g=E('g',{},bub);
-  E('rect',Object.assign({x:n.x-w/2,y:y-18,width:w,height:27,rx:13,fill:kind==='bad'?'var(--redS)':'var(--card)'},ST,{'stroke-width':1.8,stroke:kind==='bad'?'var(--red)':'var(--ink)'}),g);
-  E('path',{d:`M${n.x-5},${y+8} l5,6 l5,-6`,fill:kind==='bad'?'var(--redS)':'var(--card)',stroke:kind==='bad'?'var(--red)':'var(--ink)','stroke-width':1.8},g);
-  T(g,n.x,y+1,txt,{'font-weight':700,'font-size':13.5});
+  E('rect',Object.assign({x:x0,y:y-18,width:w,height:27,rx:13,fill:bad?'var(--redS)':'var(--card)'},ST,{'stroke-width':1.8,stroke:bad?'var(--red)':'var(--ink)'}),g);
+  E('path',{d:`M${n.x-5},${y+8} l5,6 l5,-6`,fill:bad?'var(--redS)':'var(--card)',stroke:bad?'var(--red)':'var(--ink)','stroke-width':1.8},g);
+  if(num){E('circle',{cx:x0+15,cy:y-4.5,r:9,fill:bad?'var(--red)':'var(--ink)'},g);T(g,x0+15,y-.5,String(num),{'font-size':11.5,'font-weight':800,fill:'var(--card)','font-family':'JetBrains Mono, monospace'})}
+  T(g,n.x+pad/2,y+1,txt,{'font-weight':700,'font-size':13.5});
 }
 
-let cur=0,raf=0,t0=0,paused=false,pAt=0;const LEG=900,HOLD=1300;
+let cur=0,raf=0,t0=0,paused=false,pAt=0,SPD=DR.speed(),legOn=-2,numOn=false;const LEG=900,HOLD=1300,RIP=420;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function frame(now){
-  const f=S[cur].flow,tot=f.length*LEG+HOLD,el=Math.max(0,now-t0)%tot,leg=Math.floor(el/LEG);
-  pk.textContent='';bub.textContent='';
-  {const m=Math.min(leg,f.length),sh=f.slice(Math.max(0,m-(leg>=f.length?3:2)),m).filter(x=>x[3]),cnt={};sh.reverse().forEach(x=>{const j=cnt[x[1]]=(cnt[x[1]]??-1)+1;bubble(x[1],x[3],x[2],j)})}
+// el(1배속 기준 밀리초) 시점의 모습: 말풍선, 지나가는 선 밝히기, 움직이는 토큰, 방금 도착한 곳의 고리
+function draw(el){
+  const f=S[cur].flow,leg=Math.floor(el/LEG),p=leg<f.length?(el-leg*LEG)/LEG:1;
+  pk.textContent='';bub.textContent='';hl.textContent='';
+  // 도착한 이동의 말풍선: 재생 중엔 최근 2개, 다 도착하면 최근 3개(글 없는 이동은 세지 않음)
+  {const m=Math.min(leg+(leg<f.length&&p>.985?1:0),f.length),sh=[],cnt={};
+   for(let i=0;i<m;i++)if(f[i][3])sh.push(i);
+   sh.slice(-(m>=f.length?3:2)).reverse().forEach(i=>{const x=f[i],j=cnt[x[1]]=(cnt[x[1]]??-1)+1;bubble(x[1],x[3],x[2],j,numOn?i+1:0)})}
   if(leg<f.length){
-    const [a,b,k]=f[leg],p=(el-leg*LEG)/LEG,e=p<.5?2*p*p:1-((-2*p+2)**2)/2,A=N[a],B=N[b];
-    const q=DR.along(linkEl,a,b,e);let x=q?q[0]:A.x+(B.x-A.x)*e,y=q?q[1]:A.y-10+(B.y-A.y)*e-Math.sin(p*Math.PI)*30;
-    if(a===b){x=A.x+Math.cos(p*6.28)*26;y=A.y-(A.k==='laptop'?62:A.k==='person'?40:74)+Math.sin(p*6.28)*8}
+    const [a,b,k]=f[leg],e=ease(p),A=N[a],B=N[b];
+    if(a===b)orbit(A,HC(k),.55);                                  // 제자리 처리: 블록 위에 도는 궤도
+    else if(!DR.trail(E,hl,linkEl,a,b,e,HC(k)))arcDots(A,B,p,HC(k),.6);  // 연결선이 없으면 날아간 자리에 점
+    const q=DR.along(linkEl,a,b,e);let [x,y]=q||arcAt(A,B,p);
+    if(a===b){x=A.x+Math.cos(p*6.28)*26;y=A.y-orbitY(A)+Math.sin(p*6.28)*8}
     token(x,y,k);
   }
-  raf=requestAnimationFrame(frame);
+  const dn=Math.min(leg,f.length),since=el-dn*LEG;
+  if(dn>0&&since<RIP){
+    const [a,b,k]=f[dn-1],A=N[a],B=N[b],fade=1-since/RIP;
+    if(a!==b){if(DR.trail(E,hl,linkEl,a,b,1,HC(k),.3*fade))DR.ripple(E,pk,linkEl,a,b,since/RIP,HC(k));else{arcDots(A,B,1,HC(k),.6*fade);DR.ripple(E,pk,linkEl,a,b,since/RIP,HC(k),arcAt(A,B,1))}}
+  }
+  legUI(Math.min(leg,f.length));
 }
+const ease=p=>p<.5?2*p*p:1-((-2*p+2)**2)/2;
+const orbitY=A=>A.k==='laptop'?62:A.k==='person'||A.k==='eve'?40:74;
+// 연결선 없는 이동은 곡선으로 날아가요: t(0~1) 시점의 자리
+const arcAt=(A,B,t)=>{const e=ease(t);return[A.x+(B.x-A.x)*e,A.y-10+(B.y-A.y)*e-Math.sin(t*Math.PI)*30]};
+function arcDots(A,B,p,col,al){for(let t=.07;t<p-.05;t+=.08){const [x,y]=arcAt(A,B,t);E('circle',{cx:x.toFixed(1),cy:y.toFixed(1),r:2.8,fill:col,opacity:al},hl)}}
+function orbit(A,col,al){E('ellipse',{cx:A.x,cy:A.y-orbitY(A),rx:26,ry:8,fill:'none',stroke:col,'stroke-width':2,'stroke-dasharray':'3 4',opacity:al},hl)}
+function legUI(i){
+  if(i===legOn)return;legOn=i;const L=document.getElementById('legs');if(!L||L.hidden)return;
+  [...L.children].forEach((b,j)=>{b.className=j===i?'on':j<i?'done':'';b.toggleAttribute('aria-current',j===i)});
+}
+function frame(now){const f=S[cur].flow;draw(Math.max(0,now-t0)*SPD%(f.length*LEG+HOLD));raf=requestAnimationFrame(frame)}
 function replay(){
-  cancelAnimationFrame(raf);pk.textContent='';bub.textContent='';paused=false;setT('pause','❚❚');t0=performance.now();
-  if(reduce){S[cur].flow.slice(-2).forEach(f=>bubble(f[1],f[3],f[2]));return}
+  cancelAnimationFrame(raf);paused=false;setT('pause','❚❚');t0=performance.now();legOn=-2;
+  if(reduce){draw(S[cur].flow.length*LEG+RIP);return}
   raf=requestAnimationFrame(frame);
 }
 function pause(){
@@ -165,6 +207,15 @@ function pause(){
   if(paused){t0+=performance.now()-pAt;paused=false;setT('pause','❚❚');raf=requestAnimationFrame(frame)}
   else{pAt=performance.now();paused=true;cancelAnimationFrame(raf);setT('pause','▶')}
 }
+// j번째 이동으로: 재생 중이면 거기서부터 이어서, 멈춰 있으면 그 이동이 막 끝난 모습으로
+function seek(j){
+  if(!S[cur].flow[j])return;
+  if(reduce||paused){const el=(j+.999)*LEG;if(paused)t0=pAt-el/SPD;draw(el);return}
+  t0=performance.now()-j*LEG/SPD;
+}
+// 재생 속도 1× → 0.5× → 2× (모든 레슨 공통으로 기억)
+function speed(){const at=paused?pAt:performance.now(),raw=Math.max(0,at-t0)*SPD,L=DR.SPEEDS;SPD=L[(L.indexOf(SPD)+1)%L.length];DR.setSpeed(SPD);t0=at-raw/SPD;speedUI()}
+function speedUI(){const b=document.getElementById('speed'),v=(SPD===.5?'0.5':SPD)+'×';b.textContent=v;b.title=`재생 속도 ${v} · 누르면 바뀌어요`;b.setAttribute('aria-label',`재생 속도 ${v}, 누르면 바뀌어요`)}
 const $=id=>document.getElementById(id),setT=(id,v)=>$(id).textContent=v;
 if(DR.expand)DR.expand(svg,{prev:()=>go(cur-1),next:()=>go(cur+1),label:()=>`${cur+1}/${S.length} · ${S[cur].t}`,tools:document.querySelector('.ctl')});
 const dots=$('dots');
@@ -248,11 +299,15 @@ function go(i){
   setT('sNo',`단계 ${cur+1} / ${S.length}`);setT('sTag',s.tag);setT('sTitle',s.t);$('sBody').innerHTML=paraHTML(s.b);{const sc=document.querySelector('.sscroll');if(sc)sc.scrollTop=0}$('sIns').innerHTML=s.i;
   setT('trc',`${S.length}단계 중 ${cur+1}단계`);
   s.c.forEach((v,j)=>{const c=$('c'+j);c.querySelector('b').textContent=v;c.classList.toggle('warn',s.w===j);c.classList.toggle('good',s.good===j)});
-  for(const k in N)G[k].setAttribute('opacity',s.show.includes(k)?1:0);
-  for(const [a,b] of LINKS)linkEl[a+b].setAttribute('opacity',s.show.includes(a)&&s.show.includes(b)&&!(a==='eve'&&!s.flow.some(f=>f.includes('eve')&&f.includes(b)))?1:0);
+  const dn=s.down||[];
+  for(const k in N){const on=s.show.includes(k),dw=on&&dn.includes(k);G[k].setAttribute('opacity',on?1:0);G[k].classList.toggle('dr-off',!on);G[k].classList.toggle('dr-down',dw);if(downG[k])downG[k].setAttribute('opacity',dw?1:0)}
+  for(const [a,b] of LINKS){const el=linkEl[a+b],cut=dn.includes(a)||dn.includes(b);el.setAttribute('opacity',s.show.includes(a)&&s.show.includes(b)&&!(a==='eve'&&!s.flow.some(f=>f.includes('eve')&&f.includes(b)))?(cut?.5:1):0);if(N[a].k!=='eve'&&N[b].k!=='eve'){if(cut)el.path.setAttribute('stroke-dasharray','7 6');else el.path.removeAttribute('stroke-dasharray')}}
   setNote(s.note);setHold(s.hold);
   const rb=el=>{const x=+el.getAttribute('x'),y=+el.getAttribute('y');return[x,y,x+ +el.getAttribute('width'),y+ +el.getAttribute('height')]};
-  DR.fit(svg,s.show.map(k=>DR.box(N[k])).concat(s.note?[rb(noteR)]:[],s.hold?[rb(holdR)]:[]),s.zoom===false?{minW:800}:{});
+  DR.fit(svg,s.show.map(k=>DR.box(N[k])).concat(noteRects(s.note),s.hold?[rb(holdR)]:[]),s.zoom===false?{minW:800}:{});
+  // 이동 순서: 이동이 둘 이상이면 점으로 하나씩 볼 수 있고, 말풍선에 번호를 붙여요(말풍선 글이 이미 ①·1.로 시작하면 생략)
+  {const fl=s.flow||[],lg=$('legs');numOn=fl.length>1&&!fl.some(x=>/^[①-⑳]|^\d+[.)](\s|$)/.test(x[3]||''));
+   lg.hidden=fl.length<2;lg.innerHTML=fl.length<2?'':fl.map((x,j)=>`<button type="button" data-j="${j}" title="${j+1}. ${esc(x[3]||'')}" aria-label="${j+1}번째 이동${x[3]?': '+esc(x[3]):''}"></button>`).join('');legOn=-2}
   [...dots.children].forEach((b,j)=>{b.className=j===cur?'on':j<cur?'done':'';b.toggleAttribute('aria-current',j===cur)});
   [...$('learn').children].forEach((li,j)=>li.classList.toggle('ok',cur>=LEARN[j][1]));
   codeStep(cur);pktStep(cur);
@@ -262,7 +317,8 @@ function go(i){
   replay();
 }
 dots.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
-$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);$('replay').onclick=replay;$('pause').onclick=pause;
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);$('replay').onclick=replay;$('pause').onclick=pause;$('speed').onclick=speed;speedUI();$('speed').hidden=reduce;
+$('legs').onclick=e=>{const b=e.target.closest('button');if(b)seek(+b.dataset.j)};
 const q=$('q');
 q.addEventListener('keydown',e=>{if(e.key==='Enter'){const v=q.value.trim().toLowerCase();const i=S.findIndex(s=>(s.t+s.b+s.cap+s.tag).toLowerCase().includes(v));if(v&&i>=0){go(i);q.blur()}}});
 document.addEventListener('keydown',e=>{
@@ -274,7 +330,7 @@ document.addEventListener('keydown',e=>{
 // 설명 패널 높이를 가장 긴 단계에 맞춰 고정: 단계를 넘겨도 이전·다음 버튼 위치가 바뀌지 않게
 function fitStep(){
   const st=document.querySelector('.step'),c=st.cloneNode(true),q=s=>c.querySelector(s);let mx=0;
-  c.removeAttribute('aria-live');c.setAttribute('aria-hidden','true');c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+  c.removeAttribute('aria-live');c.setAttribute('aria-hidden','true');c.querySelectorAll('.ab-iv').forEach(e=>e.remove());c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
   c.style.cssText=`position:absolute;visibility:hidden;left:-9999px;top:0;width:${st.offsetWidth}px;min-height:0`;
   st.parentNode.appendChild(c);
   const tag=c.querySelector('.tag'),h=c.querySelector('h2'),b=c.querySelector('.sb'),ins=c.querySelector('.ins span'),nb=c.querySelector('.nav button:last-child');

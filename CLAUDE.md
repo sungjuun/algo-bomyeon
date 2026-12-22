@@ -14,20 +14,23 @@
 
 ```
 site/                    배포되는 정적 사이트 (이 폴더만 올리면 됨)
-  index.html             메인 (질문 카드, 목표별 경로 고르기, 이어서 보기, 섹션 카드)
-  curriculum.js          window.AB: 코스(COURSES)·섹션(CURR)·레슨 데이터, 목표별 경로(PATHS), 진행률, 헤더·사이드바 마운트, 레슨 경로 표시(crumb) 자동 갱신
+  index.html             메인 (질문 카드, 이어서 보기, 섹션 카드)
+  curriculum.js          window.AB: 코스(COURSES)·섹션(CURR)·레슨 데이터, 진행률, 헤더·사이드바 마운트, 레슨 경로 표시(crumb) 자동 갱신
   draw.js                window.DR: 아이소메트릭 블록·연결선·자동 확대 그리기
   <lesson>.html          레슨 108개 (모두 생성됨 — 직접 고치지 말 것, 아래 참고)
   lesson.css             레슨 공통 스타일(색, 3단 배치, 한 화면 배치). 모든 레슨이 링크
   blueprints.html        설계도 목록
-  bp-shop.html           설계도 원본(쇼핑몰) — 다른 설계도의 템플릿 역할. draw()가 svg._bp에 지금 단계의 블록·선을 남긴다(검사용)
+  bp-shop.html           설계도 원본(쇼핑몰) — 다른 설계도의 템플릿 역할. draw()가 svg._bp에 지금 단계의 블록·선을 남긴다(검사용).
+                         부품을 누르면 이어진 선·블록만 또렷하게(다시 누르기·빈 곳·Esc로 풀기)
   og.png                 링크 미리보기 이미지 1200×630 (tools/shoot_og.py로 다시 만든다)
   sitemap.xml, robots.txt  build_meta.py가 생성
   bp-*.html              생성된 설계도 10개
   cheatsheet.html        섹션별 치트시트
   quiz-data.js           레슨 끝 퀴즈: QZ = {레슨 id: [[질문, [보기 4개], 정답 idx, 해설], ...]} (HTML). 보기는 열 때마다 섞임.
                          마지막 단계에서 버튼이 보이고 최고 점수는 localStorage ab.quiz. 새 레슨에는 3문제를 꼭 추가
-  interview.html, interview-data.js  면접 질문: IV = [섹션, 레슨 id, 질문, 답]. 표시는 localStorage ab.iv
+  interview-data.js      면접 질문: IV = [섹션, 레슨 id, 질문, 답(HTML)]. 레슨 마지막 단계의 핵심 박스 아래에
+                         "면접에서는 이렇게 물어요"로 접혀서 보인다(curriculum.js가 불러옴). 새 레슨에는 1개 이상 추가
+  vercel.json            예전 주소 넘기기: /interview.html(없앤 면접 탭) → /
   glossary.js            용어 풀이: GLOSS 데이터 + 레슨·실험실 본문(#sBody, #sIns, #pWhen)에 밑줄과 풀이 상자. AB.mount가 불러옴
   lab.html, lab-data.js  실험실: 장애 해결 시나리오 23개 (목록 + #id로 풀이 화면)
   lab-rush.html          실험실: 선착순 직접 해 보기 (브라우저 안 시뮬레이션 + 실제 k6 측정값)
@@ -63,8 +66,8 @@ tools/tests/             Playwright 검사 (shots/ 폴더에 이미지, check_*.
   (현재 커리큘럼의 레슨 108개는 모두 열려 있다. 새 주제를 로드맵으로 보이려면 `href` 없이 추가.)
 - 코스: start(0단계 처음 시작) → cs(1단계) → be(2단계) → sys(3단계) → algo.
 - 섹션은 `id`(intro, code, tools / hw, ds, os, net, db / java, web, data, auth, test / conc, perf, ops, incident, arch / algo, life)로 참조한다. 번호(`no`)는 CURR 순서대로 자동.
-- 목표별 경로 `AB.PATHS`(curious, major, job, junior)는 레슨 id 묶음. 선택은 localStorage `ab.path`, 레슨 마지막 단계의 "다음 레슨"(`AB.next`)이 경로를 따른다.
-  새 레슨을 경로에 넣으려면 `PATHS`의 groups에 id를 추가. 면접 질문은 `interview-data.js`에 `[sec, lessonId, q, a]` 추가.
+- 레슨 마지막 단계의 "다음 레슨"(`AB.next`)은 목차(CURR) 순서를 따른다. 맨 마지막 레슨에서는 실험실로 안내.
+  면접 질문은 `interview-data.js`에 `[sec, lessonId, q, a]` 추가(레슨마다 1개 이상).
   치트시트 `SH`와 실험실 `lab-data.js`의 `sec`도 섹션 id를 쓴다. 치트시트는 `SH`에 데이터가 있는 섹션만 보여 준다.
 - 레슨 상단 경로(crumb)는 `AB.mount`가 커리큘럼 기준으로 덮어쓴다. meta.json의 `crumb`은 스크립트 실행 전 기본값일 뿐.
 - push·PR마다 GitHub Actions(`.github/workflows/check.yml`)가 생성 파일 일치·메인·레슨·실험실 검사를 돌린다.
@@ -114,10 +117,16 @@ const N={ minji:{x,y,label:'성준',k:'person'}, web:{...,k:'laptop'}, app:{...,
 const LINKS=[['minji','web'],['web','app']];
 const S=[{ t:'제목', tag:'태그', cap:'진행 표시 이름', b:'본문(HTML)', i:'핵심 박스(HTML)',
   show:['minji','web','app'], flow:[[from,to,kind,'말풍선']], c:['칩1','칩2','칩3','칩4'], w:경고칩idx, good:좋음칩idx,
-  note:['app','상태 꼬리표'] }];
+  note:['app','상태 꼬리표'],   // 여러 개면 [['app','글'],['db','글']] (한 블록에 둘이면 위로 쌓임)
+  down:['db'] }];                 // 장애 블록: 회색 + 빨간 ✕, 이어진 선은 흐린 점선
 const LEARN=[['배울 내용', 체크되는 단계 idx]];
 ```
 - seq 토큰 kind: cred, cookie, q, bad, ok, jwt, code, token, wait
+- 재생(seq·beat 공통): 단계의 flow를 하나씩 이어서 보여 준다. 지나가는 선은 색으로 밝아지고(`DR.trail`, bad=빨강·ok=틸),
+  도착하면 화살표 끝에서 고리가 퍼진다(`DR.ripple`). 연결선이 없는 이동은 곡선 점, 제자리 처리(from=to)는 블록 위 궤도.
+  말풍선은 도착한 것부터 남고, 이동이 둘 이상이면 번호(①②…)가 붙는다(말풍선 글이 이미 ①이나 `1. `로 시작하면 생략).
+  아래 막대는 범례 + 이동 순서 점(누르면 멈추고 그 이동까지 표시) + 재생 속도(1×·0.5×·2×, localStorage `ab.speed`) + 다시 재생·멈춤.
+  움직임 줄이기 설정에서는 마지막 장면을 바로 그리고 속도 버튼을 숨긴다. 장애 배지는 `DR.downMark`.
 - `N.web` 노드는 템플릿이 요구하므로 숨기더라도 정의해 둔다.
 - `DR.fit`은 보이는 노드를 가운데 두고, svg 실제 가로세로 비율로 viewBox를 맞춘다(위아래 빈 띠 없음).
   확대는 전체 보기의 최대 1.15배(`zoom` 옵션)까지만: 노드 두세 개만 보여도 과하게 커지지 않게 (사용자가 "너무 확대돼 부담스럽다"고 해서 정함).
@@ -167,7 +176,12 @@ const LEARN=[['배울 내용', 체크되는 단계 idx]];
    프로토콜 색은 `tpl_seq.html`의 `PCOL`(Redis·WS·SSE 포함),
    실험실에 병목 찾기(weak-slow)와 DB 용량·복제 지연 계산(calc-db))
 13. ~~참고 사이트 4곳과 비교해 빠진 주제 보강~~ (완료: 레슨 13개 추가. 네트워크 ip-nat(PKT, PCOL에 ARP·ICMP)·proxy-cdn, DB nosql,
-14. ~~일상 속 알고리즘과 카드 결제~~ (완료: 설계도 교통 정보·길찾기(traffic), 시스템 설계에 card-pay(승인·망취소·매입·정산·PG),
-   알고리즘 코스에 새 섹션 life: elevator(CODE), checkout-queue, parcel-hub, green-wave. 퀴즈·면접·용어·치트시트·경로 반영)
    보안 crypto-basics·authz, 설계 consistent-hash·rate-limit·saga·msa·unique-id, 알고리즘 trie·bitmask·bloom-filter(CODE).
    주제 목록만 참고하고 내용·예시는 독자적. 퀴즈·면접·용어·치트시트·목표별 경로도 함께)
+14. ~~일상 속 알고리즘과 카드 결제~~ (완료: 설계도 교통 정보·길찾기(traffic), 시스템 설계에 card-pay(승인·망취소·매입·정산·PG),
+   알고리즘 코스에 새 섹션 life: elevator(CODE), checkout-queue, parcel-hub, green-wave. 퀴즈·면접·용어·치트시트·경로 반영)
+15. ~~목표별 경로와 면접 탭 정리~~ (완료: 경로 4개와 메인의 경로 고르기를 없애고 "다음 레슨"은 목차 순서로.
+   면접 질문은 상단 탭 대신 레슨 마지막 단계에 접힌 질문으로, 질문이 없던 레슨 13개 보강. /interview.html은 site/vercel.json에서 메인으로)
+16. ~~그림 엔진과 내용 고도화~~ (완료: 재생 중 선 밝히기·도착 고리·번호 말풍선·이동 순서 점·재생 속도, 장애 표시 `down`,
+   꼬리표 여러 개, 연결선 없는 이동의 곡선 점과 제자리 궤도, 설계도 부품 선택 시 이어진 것만 강조.
+   레슨 13개에 장애·꼬리표 반영(복제·캐시·격리 수준·메시지 큐 4단계에 메일 서버 등))

@@ -9,7 +9,7 @@
 - 코드 블록(pre)이 오른쪽 설명 칸을 넘침
 - 그 단계에 보여야 할 블록이 확대된 그림 밖으로 잘림
 - 연결선이 아이소메트릭 축(±30°, 세로)을 벗어남 (DR.paths가 예비로 비스듬한 선을 그린 경우)
-- 데이터 실수: show·flow·note·LINKS가 없는 노드를 가리킴, note 노드가 그 단계 show에 없음,
+- 데이터 실수: show·flow·note·down·LINKS가 없는 노드를 가리킴, note·down 노드가 그 단계 show에 없음,
   w·good이 칩 범위를 넘음, LEARN이 없는 단계를 가리킴, seq 레슨에 N.web 없음
 
 경고만 하는 것
@@ -70,10 +70,17 @@ DATA_CHECK = r"""(src) => {
       if (s.show && (!show.includes(a) || !show.includes(b))) out.push(`${tag}: flow [${a}, ${b}]의 노드가 show에 없음`);
       if (a !== b && !linked(a, b)) warn.push(`${tag}: flow [${a}, ${b}]에 연결선이 없음`);
     });
-    if (s.note) {
-      if (!has(s.note[0])) out.push(`${tag}: note의 '${s.note[0]}'가 N에 없음`);
-      else if (s.show && !show.includes(s.note[0])) out.push(`${tag}: note의 '${s.note[0]}'가 show에 없음`);
-    }
+    // note: ['노드', '글'] 하나 또는 [['노드', '글'], ...] 여러 개
+    (!s.note ? [] : Array.isArray(s.note[0]) ? s.note : [s.note]).forEach(nt => {
+      if (!Array.isArray(nt) || nt.length !== 2 || typeof nt[1] !== 'string') { out.push(`${tag}: note 형식이 ['노드', '글']이 아님`); return; }
+      if (!has(nt[0])) out.push(`${tag}: note의 '${nt[0]}'가 N에 없음`);
+      else if (s.show && !show.includes(nt[0])) out.push(`${tag}: note의 '${nt[0]}'가 show에 없음`);
+    });
+    // down: 장애 난 노드 목록. 그 단계에 보이는 노드여야 해요
+    (s.down || []).forEach(k => {
+      if (!has(k)) out.push(`${tag}: down의 '${k}'가 N에 없음`);
+      else if (s.show && !show.includes(k)) out.push(`${tag}: down의 '${k}'가 show에 없음`);
+    });
     const nc = (s.c || []).length;
     ['w', 'good'].forEach(f => { if (s[f] !== undefined && (s[f] < 0 || s[f] >= nc)) out.push(`${tag}: ${f}=${s[f]}가 칩 ${nc}개 범위 밖`); });
   });

@@ -28,9 +28,12 @@ def main():
                 pg.screenshot(path=os.path.join(OUT, name + '.png'))
                 print('saved', name)
 
-            # 메인: 취업 준비 경로를 고른 상태
+            # 메인: 레슨 두 개를 보고 하나는 보는 중인 상태
             pg.goto(f'{BASE}/index.html')
-            pg.evaluate("localStorage.clear(); localStorage.setItem('ab.path', JSON.stringify('job'))")
+            pg.evaluate("""localStorage.clear();
+              localStorage.setItem('ab.progress', JSON.stringify({'what-is-program': {s: 7, t: 8, d: true},
+                'client-server': {s: 7, t: 8, d: true}, 'variables-types': {s: 3, t: 8, d: false}}));
+              localStorage.setItem('ab.last', JSON.stringify('variables-types'))""")
             pg.reload()
             pg.wait_for_timeout(800)
             shot('main')
@@ -54,12 +57,14 @@ def main():
             pg.wait_for_timeout(500)
             shot('lab')
 
-            # 면접 질문: 첫 답을 펼친 상태
-            pg.goto(f'{BASE}/interview.html#java')
-            pg.wait_for_timeout(600)
-            pg.click('[data-act=show] >> nth=0')
+            # 레슨 마지막 단계: 퀴즈 버튼과 면접 질문(첫 답을 펼친 상태)
+            pg.goto(f'{BASE}/cache-aside.html')
+            pg.click('.dots button >> nth=-1')
+            pg.wait_for_timeout(2600)
+            pg.click('#ab-iv summary >> nth=0')
+            pg.evaluate("document.getElementById('ab-iv').scrollIntoView({block: 'end'})")
             pg.wait_for_timeout(300)
-            shot('interview')
+            shot('lesson-end')
             b.close()
     finally:
         srv.terminate()

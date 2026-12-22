@@ -141,42 +141,7 @@
   ];
   CURR.forEach((s, i) => { s.no = String(i + 1).padStart(2, '0'); });
 
-  /* 목표별 학습 경로: 같은 레슨을 대상에 맞는 순서로 묶어요. 아직 없는(href 없는) 레슨은 건너뛰어요. */
-  const PATHS = [
-    { id: 'curious', name: '처음 시작', who: '컴퓨터에 관심이 생겨 처음 시작해요', color: '#8c7fa6',
-      desc: '코드를 한 줄도 안 써 봤어도 괜찮아요. 컴퓨터와 인터넷이 어떻게 돌아가는지부터 첫 코드, Git까지.', groups: [
-      ['컴퓨터와 친해지기', ['what-is-program', 'client-server', 'cpu-memory', 'binary']],
-      ['첫 코드', ['variables-types', 'control-flow', 'functions-stack']],
-      ['개발 도구', ['terminal', 'git-basics']],
-      ['인터넷 한 바퀴', ['http-flow', 'browser-render', 'dns']],
-      ['생활 속 알고리즘', ['elevator', 'checkout-queue', 'parcel-hub', 'green-wave']],
-      ['다음 걸음', ['array-list', 'stack-queue', 'big-o']] ] },
-    { id: 'major', name: '전공 공부', who: '컴퓨터 전공 공부를 시작했어요', color: '#6f9c91',
-      desc: '수업에서 배우는 순서대로 컴퓨터 구조, 자료구조와 알고리즘, 운영체제, 네트워크, 데이터베이스를 그림으로.', groups: [
-      ['컴퓨터 구조', ['cpu-memory', 'binary', 'memory-hierarchy']],
-      ['자료구조', ['array-list', 'stack-queue', 'hash-table', 'tree-heap']],
-      ['알고리즘 기초', ['big-o', 'recursion', 'sorting', 'binary-search', 'bfs-dfs']],
-      ['운영체제', ['process-thread', 'scheduling', 'sync', 'memory']],
-      ['네트워크', ['http-flow', 'ip-nat', 'tcp-udp', 'dns', 'https-tls']],
-      ['데이터베이스', ['sql-basics', 'normalize', 'index', 'isolation']],
-      ['객체지향', ['java-oop', 'java-collections', 'java-generics']] ] },
-    { id: 'job', name: '취업 준비', who: '백엔드 개발자로 취업을 준비해요', color: '#c4785f',
-      desc: '프로젝트를 만들 기본기, 포트폴리오에서 어필할 주제, 면접 단골 CS, 코딩 테스트 순서로.', groups: [
-      ['백엔드 기본기', ['java-oop', 'java-collections', 'java-exception', 'spring-di', 'controller', 'rest-status', 'error-response', 'validation', 'sql-basics', 'jpa-basics', 'n-plus-one', 'transactional', 'unit-test']],
-      ['로그인과 보안', ['session-cookie', 'jwt', 'password-hash', 'spring-security', 'authz', 'cors']],
-      ['프로젝트에서 어필할 주제', ['seonchaksun', 'locks', 'dedupe', 'cache-aside', 'redis', 'k6', 'docker', 'cicd']],
-      ['면접 단골 CS', ['process-thread', 'sync', 'tcp-udp', 'https-tls', 'http2-3', 'index', 'isolation', 'hash-table', 'jvm-gc']],
-      ['코딩 테스트', ['big-o', 'sorting', 'binary-search', 'two-pointer', 'prefix-sum', 'bfs-dfs', 'greedy', 'dp-basics', 'bitmask', 'trie']] ] },
-    { id: 'junior', name: '실무 1~3년 차', who: '취업은 했는데 뭘 공부할지 모르겠어요', color: '#5f7fa6',
-      desc: '매일 쓰는 코드의 속, 운영에서 바로 쓰는 도구, 장애와 설계, 다시 다지는 기본기.', groups: [
-      ['지금 쓰는 코드 다시 보기', ['transactional', 'jpa-basics', 'n-plus-one', 'conn-pool', 'filter-interceptor', 'integration-test']],
-      ['운영에서 바로 쓰는 것', ['logging', 'tracing', 'monitoring', 'k6', 'cloud-basics', 'k8s-basics', 'zero-downtime']],
-      ['장애와 설계', ['incident-response', 'resilience', 'rate-limit', 'scale-out', 'proxy-cdn', 'mq', 'saga', 'card-pay', 'msa', 'websocket', 'replication', 'consistent-hash', 'unique-id', 'locks']],
-      ['기본기 다지기', ['index', 'join-plan', 'nosql', 'isolation', 'memory', 'jvm-gc', 'java-generics', 'http2-3', 'crypto-basics', 'checkout-queue']] ] }
-  ];
-
-
-  const KEY = 'ab.progress', LAST = 'ab.last', OPEN = 'ab.open', PATH = 'ab.path', QUIZ = 'ab.quiz';
+  const KEY = 'ab.progress', LAST = 'ab.last', OPEN = 'ab.open', QUIZ = 'ab.quiz';
   const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
   const set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
@@ -197,6 +162,7 @@
       AB.refresh();
       const nx = document.getElementById('ab-next'); if (nx) nx.hidden = step < total - 1;
       const qb = document.getElementById('ab-quiz'); if (qb) qb.hidden = step < total - 1;
+      const iv = document.getElementById('ab-iv'); if (iv) iv.hidden = step < total - 1;
       ctx.last = step >= total - 1;
     },
     savedStep(id) { const v = AB.progress()[id]; return v ? v.s : 0; },
@@ -206,19 +172,8 @@
     hasProgress() { return Object.keys(AB.progress()).length > 0; },
     reset() { try { [KEY, LAST, OPEN, QUIZ].forEach(k => localStorage.removeItem(k)); } catch (e) {} },
     quizScore(id) { return (get(QUIZ, {}) || {})[id]; },
-    PATHS,
-    path() { const id = get(PATH, null); return PATHS.find(p => p.id === id) || null; },
-    setPath(id) { set(PATH, id); AB.refresh(); },
-    // 경로의 열린 레슨을 묶음별로: [[묶음 이름, [레슨...]], ...]
-    pathGroups(p) { return p.groups.map(([g, ids]) => [g, ids.map(AB.find).filter(l => l && l.href)]).filter(([, ls]) => ls.length); },
-    pathLessons(p) { const seen = new Set(); return AB.pathGroups(p).flatMap(([, ls]) => ls).filter(l => !seen.has(l.id) && seen.add(l.id)); },
-    // 다음에 볼 레슨: 고른 경로에 있으면 그 경로 순서, 아니면 목차 순서
-    next(id) {
-      const p = AB.path(), pl = p ? AB.pathLessons(p) : [], i = pl.findIndex(l => l.id === id);
-      if (i >= 0) return { l: pl[i + 1] || null, via: p };
-      const r = AB.ready(), j = r.findIndex(l => l.id === id);
-      return { l: j >= 0 ? r[j + 1] || null : null, via: null };
-    }
+    // 다음에 볼 레슨: 목차 순서
+    next(id) { const r = AB.ready(), j = r.findIndex(l => l.id === id); return j >= 0 ? r[j + 1] || null : null; }
   };
 
   const ICON = {
@@ -264,11 +219,6 @@
     const t = document.getElementById('ab-tree'); if (!t) return;
     const sc = t.scrollTop; t.innerHTML = tree(); t.scrollTop = sc;
     const n = document.getElementById('ab-done'); if (n) n.hidden = !AB.hasProgress();
-    const pe = document.getElementById('ab-path');
-    if (pe) {
-      const p = AB.path(), ls = p ? AB.pathLessons(p) : [], d = ls.filter(l => AB.status(l.id) === 'done').length;
-      pe.innerHTML = p ? `<i style="background:${p.color}"></i><span>내 경로 · <b>${p.name}</b></span><em>${d}/${ls.length}</em>` : '<i></i><span>나에게 맞는 학습 경로 고르기</span><em>→</em>';
-    }
   };
   AB.filter = function (v) { ctx.filter = v || ''; AB.refresh(); };
 
@@ -281,7 +231,6 @@
         <a class="${ctx.page === 'home' || ctx.page === 'lesson' ? 'on' : ''}" href="index.html"${ctx.page === 'home' ? ' aria-current="page"' : ''}>${ICON.book}학습</a>
         <a class="${ctx.page === 'blueprints' ? 'on' : ''}" href="blueprints.html"${ctx.page === 'blueprints' ? ' aria-current="page"' : ''}>${ICON.plan}설계도</a>
         <a class="${ctx.page === 'cheatsheet' ? 'on' : ''}" href="cheatsheet.html"${ctx.page === 'cheatsheet' ? ' aria-current="page"' : ''}>${ICON.sheet}치트시트</a>
-        <a class="${ctx.page === 'interview' ? 'on' : ''}" href="interview.html"${ctx.page === 'interview' ? ' aria-current="page"' : ''}>${ICON.chat}면접 질문</a>
         <a class="${ctx.page === 'lab' ? 'on' : ''}" href="lab.html"${ctx.page === 'lab' ? ' aria-current="page"' : ''}>${ICON.flask}실험실</a>
       </nav>
       <div class="ab-tools">
@@ -291,7 +240,6 @@
     if (side) {
       side.innerHTML =
         `<div class="ab-st"><span>${ICON.folder('var(--ink)')}코스</span><small>레슨 ${AB.ready().length}개</small></div>
-        <a class="ab-path" id="ab-path" href="index.html#path"></a>
         <div class="ab-tree" id="ab-tree"></div>
         <p class="ab-foot">본 레슨은 이 브라우저에만 기록돼요<a id="ab-done" href="index.html#reset" hidden>기록 지우기</a></p>`;
       side.addEventListener('click', e => {
@@ -306,17 +254,17 @@
       const l = AB.find(ctx.id), cr = document.querySelector('.crumb');
       if (l && cr) { const r = l.sec.lessons.filter(x => x.href); cr.textContent = `${AB.course(l.sec.course).name} · ${l.sec.no}. ${l.sec.name} / 레슨 ${r.findIndex(x => x.id === l.id) + 1}/${r.length}`; }
       const nav = document.querySelector('.step .nav'), nx = l && AB.next(l.id);
-      if (nav && nx && !document.getElementById('ab-next')) {
+      if (nav && l && !document.getElementById('ab-next')) {
         const a = document.createElement('a'); a.id = 'ab-next'; a.className = 'ab-next'; a.hidden = true;
-        if (nx.l) { a.href = nx.l.href; a.innerHTML = `<span><small>${nx.via ? '내 경로 · ' + nx.via.name : '다음 레슨'}</small>${nx.l.name}</span><span aria-hidden="true">→</span>`; }
-        else { a.innerHTML = `<span><small>${nx.via ? nx.via.name + ' 경로 끝' : '마지막 레슨'}</small>면접 질문으로 확인하기</span><span aria-hidden="true">→</span>`; a.href = 'interview.html#' + l.sec.id; }
+        if (nx) { a.href = nx.href; a.innerHTML = `<span><small>다음 레슨</small>${nx.name}</span><span aria-hidden="true">→</span>`; }
+        else { a.href = 'lab.html'; a.innerHTML = '<span><small>마지막 레슨</small>실험실에서 연습하기</span><span aria-hidden="true">→</span>'; }
         nav.appendChild(a);
       }
     }
     const th = get('lt', null); if (th) document.documentElement.dataset.theme = th;
     const tb = document.getElementById('themeBtn');
     if (tb) tb.onclick = () => { const r = document.documentElement, d = r.dataset.theme === 'dark'; r.dataset.theme = d ? 'light' : 'dark'; set('lt', r.dataset.theme); };
-    if (ctx.page === 'blueprints' || ctx.page === 'cheatsheet' || ctx.page === 'lab' || ctx.page === 'interview') {
+    if (ctx.page === 'blueprints' || ctx.page === 'cheatsheet' || ctx.page === 'lab') {
       const q = document.getElementById('q');
       if (q) q.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const v = q.value.trim().toLowerCase(); const l = v && AB.all().find(l => l.href && (l.name + ' ' + l.sec.name).toLowerCase().includes(v)); if (l) location.href = l.href; });
     }
@@ -329,8 +277,24 @@
       const g = document.createElement('script'); g.id = 'ab-qz'; g.src = 'quiz-data.js';
       g.onload = () => quizButton(ctx.id); document.body.appendChild(g);
     }
+    // 레슨 끝 면접 질문 (site/interview-data.js)
+    if (ctx.page === 'lesson' && ctx.id && !document.getElementById('ab-ivd')) {
+      const g = document.createElement('script'); g.id = 'ab-ivd'; g.src = 'interview-data.js';
+      g.onload = () => interviewBox(ctx.id); document.body.appendChild(g);
+    }
     document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); const q = document.getElementById('q'); if (q) q.focus(); } });
   };
+
+  /* 면접 질문: 마지막 단계의 핵심 박스 아래에 접힌 질문으로. 데이터 IV = [[섹션 id, 레슨 id, 질문, 답(HTML)], ...] */
+  function interviewBox(id) {
+    const qs = (window.IV || []).filter(x => x[1] === id), ins = document.querySelector('.step .ins');
+    if (!qs.length || !ins || document.getElementById('ab-iv')) return;
+    const d = document.createElement('section'); d.id = 'ab-iv'; d.className = 'ab-iv'; d.hidden = !ctx.last;
+    d.setAttribute('aria-label', '면접 질문');
+    d.innerHTML = `<div class="ab-ivh">${ICON.chat}<b>면접에서는 이렇게 물어요</b></div><div class="ab-ivs">먼저 소리 내어 답해 보고, 펼쳐서 비교해 보세요.</div>` +
+      qs.map(x => `<details><summary>${x[2]}</summary><div>${x[3]}</div></details>`).join('');
+    ins.after(d);
+  }
 
   /* 확인 퀴즈: 마지막 단계에서 버튼 → 대화 상자. 데이터 QZ[id] = [[질문, [보기...], 정답 idx, 풀이], ...] */
   function quizButton(id) {
@@ -386,6 +350,17 @@
 .ab-qx{margin:4px 0 10px;padding:10px 12px;border-radius:6px;background:var(--l);font-size:13.5px;line-height:1.6}.ab-qx b{margin-right:6px}
 .ab-qf{position:sticky;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;background:var(--card);font-size:13.5px;color:var(--mute)}
 .ab-qf button{min-height:38px;padding:0 14px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}
+.ab-iv{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}.ab-iv[hidden]{display:none}
+.ab-ivh{display:flex;align-items:center;gap:8px;font-size:14.5px}.ab-ivh svg{flex:none;color:var(--acc)}
+.ab-ivs{margin:2px 0 10px;font-size:12.5px;color:var(--mute)}
+.ab-iv details{margin-bottom:8px;border:1.5px solid var(--line);border-radius:6px;background:var(--card)}
+.ab-iv summary{display:flex;gap:8px;align-items:baseline;padding:10px 12px;border-radius:5px;font-weight:600;font-size:14px;line-height:1.55;cursor:pointer;list-style:none}
+.ab-iv summary::-webkit-details-marker{display:none}.ab-iv summary:hover{background:var(--l)}
+.ab-iv summary::before{content:"Q";flex:none;font:700 12px "JetBrains Mono",monospace;color:var(--acc)}
+.ab-iv summary::after{content:"답 보기";flex:none;margin-left:auto;font-size:11.5px;font-weight:600;color:var(--mute);white-space:nowrap}
+.ab-iv details[open] summary::after{content:"접기"}
+.ab-iv details>div{margin:0 10px 10px;padding:10px 12px;border-radius:6px;background:var(--p);font-size:13.5px;line-height:1.7}
+.ab-iv code{font:500 .9em "JetBrains Mono",monospace;background:var(--l);border-radius:4px;padding:1px 5px}
 .ab-hdr{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:272px 1fr auto;align-items:center;gap:16px;height:60px;padding:0 20px;background:var(--card);border-bottom:1px solid var(--line)}
 .ab-logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:19px;letter-spacing:-.02em;text-decoration:none;color:var(--ink)}
 .ab-logo b{color:var(--acc);font-weight:800}
@@ -404,8 +379,6 @@
 .ab-st{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 10px;font-weight:800;font-size:16px}
 .ab-st span{display:flex;align-items:center;gap:10px}.ab-st small{font-size:12px;color:var(--mute);font-weight:500}
 .ab-tree{flex:1;overflow-y:auto;padding:0 10px 14px}
-.ab-path{display:flex;align-items:center;gap:8px;margin:0 10px 8px;padding:8px 10px;border:1.5px solid var(--line);border-radius:6px;font-size:13px;text-decoration:none;color:var(--ink);background:var(--bg)}
-.ab-path:hover{border-color:var(--acc)}.ab-path i{flex:none;width:9px;height:9px;border-radius:2px;background:var(--acc)}.ab-path span{flex:1}.ab-path em{font-style:normal;font:600 11px "JetBrains Mono",monospace;color:var(--mute)}
 .nav .ab-next{flex:1;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;padding:6px 14px;border-radius:6px;background:var(--acc);color:var(--accI);font-weight:600;font-size:14px;text-decoration:none;line-height:1.35}
 .nav .ab-next[hidden]{display:none}.nav .ab-next small{display:block;font-size:11px;font-weight:500;opacity:.85}.nav .ab-next:hover{filter:brightness(1.05)}
 .ab-course{display:flex;align-items:baseline;gap:7px;margin:14px 8px 4px;font-size:12.5px;font-weight:800;color:var(--ink)}.ab-course:first-child{margin-top:2px}

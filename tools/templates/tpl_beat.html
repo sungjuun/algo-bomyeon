@@ -33,13 +33,15 @@
         <div class="chip" id="c4"><small>정합성</small><b>–</b></div>
       </div>
       <svg id="d" viewBox="0 0 800 480" role="img" aria-label="사용자 요청이 API 서버, MySQL, Redis 사이를 오가는 선착순 처리 다이어그램"></svg>
+      <div class="sfoot">
       <div class="legend">
         <span><i style="background:var(--pB)"></i>요청·조회</span>
         <span><i style="background:var(--acc)"></i>성공</span>
         <span><i style="background:var(--red)"></i>실패·충돌</span>
         <span><i style="background:#e3c37a"></i>락·대기</span>
       </div>
-      <div class="ctl"><button id="replay" aria-label="다시 보기">↻</button><button id="pause" aria-label="일시정지">❚❚</button></div>
+      <div class="ctl"><span class="legs" id="legs" role="group" aria-label="순간 순서 (눌러서 하나씩 보기)" hidden></span><button id="speed" aria-label="재생 속도">1×</button><button id="replay" aria-label="다시 보기">↻</button><button id="pause" aria-label="일시정지">❚❚</button></div>
+      </div>
     </div>
   </div>
   <div class="panel track">
@@ -115,8 +117,11 @@ const T=(g,x,y,s,o)=>{const t=E('text',Object.assign({x,y,'text-anchor':'middle'
 
 DR.grid(E,svg);
 const linkEl=DR.links(E,N,LINKS);
+const hl=E('g',{});  // 흐름이 지나가는 연결선을 밝히는 층 (블록 아래)
 const G={},hot={};
-for(const k of Object.keys(N).sort((a,b)=>N[a].y-N[b].y)){N[k].face=1;const g=E('g',{opacity:0});g.style.transition='opacity .45s';G[k]=g;hot[k]=DR.node(E,T,N[k],g)}
+for(const k of Object.keys(N).sort((a,b)=>N[a].y-N[b].y)){N[k].face=1;const g=E('g',{opacity:0,class:'dr-n dr-off'});G[k]=g;hot[k]=DR.node(E,T,N[k],g)}
+// 장애 표시(down: ['노드', ...]): 블록은 흐리게, 오른쪽 위에 빨간 ✕, 이어진 선은 점선
+const downG={};S.forEach(s=>(s.down||[]).forEach(k=>{if(N[k]&&!downG[k])downG[k]=DR.downMark(E,N[k])}));
 // 상태 카드 (DB 행, Redis 카운터)
 function card(x,y,w){const g=E('g',{opacity:0});g.style.transition='opacity .4s';const r=E('rect',Object.assign({x,y,width:w,height:62,rx:6,fill:'var(--card)'},ST,{'stroke-width':1.2}),g);const ts=[0,1,2].map(i=>T(g,x+12,y+19+i*17,'',{'text-anchor':'start','font-size':12.5,'font-family':'JetBrains Mono, monospace'}));return{g,r,ts}}
 const rowC=card(470,392,210),redC=card(662,190,132);
@@ -151,7 +156,7 @@ function token(x,y,kind,txt){
 function bubble(k,txt,kind,j){
   if(!txt)return;const n=N[k];
   const w=Math.ceil(DR.tw(txt,13.5,700))+26;
-  const y=n.y-(n.k==='server'||n.k==='redis'?92:n.k==='db'?66:n.k==='crowd'?70:56)-j*28;
+  const y=n.y-(n.k==='server'||n.k==='redis'||n.k==='store'?92:n.k==='db'?66:n.k==='crowd'?70:56)-j*28-((S[cur].down||[]).includes(k)?14:0);  // 장애 배지 위로
   const bad=kind==='fail',g=E('g',{},bub);
   E('rect',Object.assign({x:n.x-w/2,y:y-18,width:w,height:27,rx:13,fill:bad?'var(--redS)':'var(--card)'},ST,{'stroke-width':1.8,stroke:bad?'var(--red)':'var(--ink)'}),g);
   T(g,n.x,y+1,txt,{'font-weight':700,'font-size':13.5});
@@ -159,15 +164,21 @@ function bubble(k,txt,kind,j){
 // 같은 목적지로 가는 토큰은 살짝 퍼뜨림
 const SPREAD=[[0,0],[-18,16],[18,-16],[-30,-6]];
 
-let cur=0,raf=0,t0=0,paused=false,pAt=0;const LEG=1000,HOLD=1500;
+let cur=0,raf=0,t0=0,paused=false,pAt=0,SPD=DR.speed(),legOn=-2;const LEG=1000,HOLD=1500,RIP=420;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const HC=k=>k==='fail'?'var(--red)':k==='ok'?'var(--acc)':k==='wait'||k==='lock'?'#c99a3c':'var(--pB)';  // 밝힌 선·도착 고리 색
 function bubblesOf(beat){const seen={};beat.forEach(l=>{if(l[3]){const j=seen[l[1]]=(seen[l[1]]??-1)+1;bubble(l[1],l[3],l[2],j)}})}
-function frame(now){
-  const f=S[cur].flow,tot=f.length*LEG+HOLD,el=Math.max(0,now-t0)%tot,bi=Math.floor(el/LEG);
-  pk.textContent='';bub.textContent='';
-  if(bi>0)bubblesOf(f[Math.min(bi,f.length)-1]);
+// 한 순간에 같은 선을 여러 토큰이 지나면 선은 한 번만 밝혀요(결과가 섞이면 요청 색)
+function linesOf(beat){const m={};beat.forEach(([a,b,k])=>{if(a===b)return;const key=a+'>'+b;m[key]=m[key]?(m[key].k===k?m[key]:{a,b,k:'req'}):{a,b,k}});return Object.values(m)}
+// el(1배속 기준 밀리초) 시점의 모습: 말풍선, 지나가는 선 밝히기, 토큰들, 방금 도착한 곳의 고리
+function draw(el){
+  const f=S[cur].flow,bi=Math.floor(el/LEG),p=bi<f.length?(el-bi*LEG)/LEG:1;
+  pk.textContent='';bub.textContent='';hl.textContent='';
+  const m=Math.min(bi+(bi<f.length&&p>.985?1:0),f.length);
+  if(m>0)bubblesOf(f[m-1]);
   if(bi<f.length){
-    const p=(el-bi*LEG)/LEG,e=p<.5?2*p*p:1-((-2*p+2)**2)/2;
+    const e=p<.5?2*p*p:1-((-2*p+2)**2)/2;
+    linesOf(f[bi]).forEach(({a,b,k})=>DR.trail(E,hl,linkEl,a,b,k==='wait'?Math.min(e,.6):e,HC(k)));
     f[bi].forEach((l,j)=>{
       const [a,b,k,,tx]=l,A=N[a],B=N[b],o=SPREAD[j%SPREAD.length];
       const q=DR.along(linkEl,a,b,e);let x=q?q[0]+o[0]*.5:A.x+o[0]+(B.x-A.x)*e,y=q?q[1]+o[1]*.5:A.y-10+o[1]+(B.y-A.y)*e-Math.sin(p*Math.PI)*28;
@@ -176,12 +187,19 @@ function frame(now){
       token(x,y,k,tx);
     });
   }
-  raf=requestAnimationFrame(frame);
+  const dn=Math.min(bi,f.length),since=el-dn*LEG;
+  if(dn>0&&since<RIP)linesOf(f[dn-1]).forEach(({a,b,k})=>{if(k==='wait')return;DR.trail(E,hl,linkEl,a,b,1,HC(k),.3*(1-since/RIP));DR.ripple(E,pk,linkEl,a,b,since/RIP,HC(k))});
+  legUI(Math.min(bi,f.length));
 }
+function legUI(i){
+  if(i===legOn)return;legOn=i;const L=document.getElementById('legs');if(!L||L.hidden)return;
+  [...L.children].forEach((b,j)=>{b.className=j===i?'on':j<i?'done':'';b.toggleAttribute('aria-current',j===i)});
+}
+function frame(now){const f=S[cur].flow;draw(Math.max(0,now-t0)*SPD%(f.length*LEG+HOLD));raf=requestAnimationFrame(frame)}
 function replay(){
-  cancelAnimationFrame(raf);pk.textContent='';bub.textContent='';paused=false;setT('pause','❚❚');t0=performance.now();
+  cancelAnimationFrame(raf);pk.textContent='';bub.textContent='';hl.textContent='';paused=false;setT('pause','❚❚');t0=performance.now();legOn=-2;
   if(!S[cur].flow.length)return;
-  if(reduce){bubblesOf(S[cur].flow.at(-1));return}
+  if(reduce){draw(S[cur].flow.length*LEG+RIP);return}
   raf=requestAnimationFrame(frame);
 }
 function pause(){
@@ -189,6 +207,16 @@ function pause(){
   if(paused){t0+=performance.now()-pAt;paused=false;setT('pause','❚❚');raf=requestAnimationFrame(frame)}
   else{pAt=performance.now();paused=true;cancelAnimationFrame(raf);setT('pause','▶')}
 }
+// j번째 순간으로: 재생 중이면 거기서부터 이어서, 멈춰 있으면 그 순간이 막 끝난 모습으로
+function seek(j){
+  if(!S[cur].flow[j])return;
+  if(reduce||paused){const el=(j+.999)*LEG;if(paused)t0=pAt-el/SPD;draw(el);return}
+  t0=performance.now()-j*LEG/SPD;
+}
+// 재생 속도 1× → 0.5× → 2× (모든 레슨 공통으로 기억)
+function speed(){const at=paused?pAt:performance.now(),raw=Math.max(0,at-t0)*SPD,L=DR.SPEEDS;SPD=L[(L.indexOf(SPD)+1)%L.length];DR.setSpeed(SPD);t0=at-raw/SPD;speedUI()}
+function speedUI(){const b=document.getElementById('speed'),v=(SPD===.5?'0.5':SPD)+'×';b.textContent=v;b.title=`재생 속도 ${v} · 누르면 바뀌어요`;b.setAttribute('aria-label',`재생 속도 ${v}, 누르면 바뀌어요`)}
+const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $=id=>document.getElementById(id),setT=(id,v)=>$(id).textContent=v;
 if(DR.expand)DR.expand(svg,{prev:()=>go(cur-1),next:()=>go(cur+1),label:()=>`${cur+1}/${S.length} · ${S[cur].t}`,tools:document.querySelector('.ctl')});
 const dots=$('dots');
@@ -218,8 +246,11 @@ function go(i){
   setT('sNo',`단계 ${cur+1} / ${S.length}`);setT('sTag',s.tag);setT('sTitle',s.t);$('sBody').innerHTML=paraHTML(s.b);{const sc=document.querySelector('.sscroll');if(sc)sc.scrollTop=0}$('sIns').innerHTML=s.i;
   setT('trc',`${S.length}단계 중 ${cur+1}단계`);
   s.c.forEach((v,j)=>{const c=$('c'+j);c.querySelector('b').textContent=v;c.classList.toggle('warn',s.w===j);c.classList.toggle('good',s.good===j)});
-  for(const k in N)G[k].setAttribute('opacity',s.show.includes(k)?1:0);
-  for(const [a,b] of LINKS)linkEl[a+b].setAttribute('opacity',s.show.includes(a)&&s.show.includes(b)?1:0);
+  const dn=s.down||[];
+  for(const k in N){const on=s.show.includes(k),dw=on&&dn.includes(k);G[k].setAttribute('opacity',on?1:0);G[k].classList.toggle('dr-off',!on);G[k].classList.toggle('dr-down',dw);if(downG[k])downG[k].setAttribute('opacity',dw?1:0)}
+  for(const [a,b] of LINKS){const el=linkEl[a+b],cut=dn.includes(a)||dn.includes(b);el.setAttribute('opacity',s.show.includes(a)&&s.show.includes(b)?(cut?.5:1):0);if(cut)el.path.setAttribute('stroke-dasharray','7 6');else el.path.removeAttribute('stroke-dasharray')}
+  {const fl=s.flow||[],lg=$('legs');lg.hidden=fl.length<2;
+   lg.innerHTML=fl.length<2?'':fl.map((bt,j)=>{const t=bt.map(x=>x[3]).filter(Boolean).join(' · ');return `<button type="button" data-j="${j}" title="${j+1}. ${esc(t)}" aria-label="${j+1}번째 순간${t?': '+esc(t):''}"></button>`}).join('');legOn=-2}
   setCard(rowC,s.row,s.rowBad);setCard(redC,s.rc);
   lockG.setAttribute('opacity',s.lock?1:0);benchG.setAttribute('opacity',s.bench?1:0);
   DR.fit(svg,s.bench?[[0,0,800,480]]:s.show.map(k=>DR.box(N[k])).concat(s.row?[[470,392,680,454]]:[],s.rc?[[662,190,794,252]]:[]));
@@ -231,7 +262,8 @@ function go(i){
   replay();
 }
 dots.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
-$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);$('replay').onclick=replay;$('pause').onclick=pause;
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);$('replay').onclick=replay;$('pause').onclick=pause;$('speed').onclick=speed;speedUI();$('speed').hidden=reduce;
+$('legs').onclick=e=>{const b=e.target.closest('button');if(b)seek(+b.dataset.j)};
 const q=$('q');
 q.addEventListener('keydown',e=>{if(e.key==='Enter'){const v=q.value.trim().toLowerCase();const i=S.findIndex(s=>(s.t+s.b+s.cap+s.tag).toLowerCase().includes(v));if(v&&i>=0){go(i);q.blur()}}});
 document.addEventListener('keydown',e=>{
@@ -243,7 +275,7 @@ document.addEventListener('keydown',e=>{
 // 설명 패널 높이를 가장 긴 단계에 맞춰 고정: 단계를 넘겨도 이전·다음 버튼 위치가 바뀌지 않게
 function fitStep(){
   const st=document.querySelector('.step'),c=st.cloneNode(true),q=s=>c.querySelector(s);let mx=0;
-  c.removeAttribute('aria-live');c.setAttribute('aria-hidden','true');c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+  c.removeAttribute('aria-live');c.setAttribute('aria-hidden','true');c.querySelectorAll('.ab-iv').forEach(e=>e.remove());c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
   c.style.cssText=`position:absolute;visibility:hidden;left:-9999px;top:0;width:${st.offsetWidth}px;min-height:0`;
   st.parentNode.appendChild(c);
   const tag=c.querySelector('.tag'),h=c.querySelector('h2'),b=c.querySelector('.sb'),ins=c.querySelector('.ins span'),nb=c.querySelector('.nav button:last-child');

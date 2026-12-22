@@ -74,7 +74,6 @@ details p{font-size:13.5px;color:var(--mute);margin-top:6px;padding-left:18px}
 .lks a,.lks span{font-size:12.5px;font-weight:700;padding:3px 11px;border-radius:999px;border:1.5px solid var(--ink);text-decoration:none;background:var(--card)}
 .lks a:hover{background:var(--l)}
 .lks span{border-color:var(--line);color:var(--mute);font-weight:600}
-.ivl{display:inline-block;margin-top:6px;font-size:13.5px;font-weight:700;color:var(--pB)}
 </style>
 </head>
 <body>
@@ -87,7 +86,6 @@ details p{font-size:13.5px;color:var(--mute);margin-top:6px;padding-left:18px}
   <div id="sheets"></div>
 </main>
 <script src="curriculum.js"></script>
-<script src="interview-data.js"></script>
 <script>
 {
 AB.mount({page:'cheatsheet'});
@@ -561,7 +559,6 @@ document.getElementById('sheets').innerHTML=SECS.map(s=>{
   <div class="cols"><div><h3><i></i>핵심 개념</h3><dl>${d.terms.map(([t,v])=>t==='#'?`<dt class="grp">${v}</dt>`:`<dt>${t}</dt><dd>${v}</dd>`).join('')}</dl></div>
   <div><h3><i></i>흐름 한눈에</h3>${fl}<h3><i style="background:var(--red)"></i>자주 하는 실수</h3><ul class="mis">${d.mis.map(m=>`<li>${m}</li>`).join('')}</ul>
   <h3><i style="background:var(--pB)"></i>꼬리질문</h3>${d.qa.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}
-  ${window.IV&&IV.some(x=>x[0]===s.id)?`<a class="ivl" href="interview.html#${s.id}">면접 질문 ${IV.filter(x=>x[0]===s.id).length}개로 연습하기 →</a>`:''}
   <div class="lks">${lk}</div></div></div></section>`;
 }).join('');
 }

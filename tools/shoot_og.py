@@ -32,7 +32,7 @@ CARD = r"""() => {
   og.innerHTML = `<div class="txt"><div class="brand"><img src="favicon.svg" alt="">알고 <b>보면</b></div>
     <h1>궁금했던 그 순간,<br>알고 보면 단계의 연속이에요</h1>
     <p>CS와 백엔드를 그림으로 한 단계씩 배우는 강의</p>
-    <div class="ogt"><span>레슨</span><span>설계도</span><span>실험실</span><span>면접 질문</span></div></div><div class="pic"></div>`;
+    <div class="ogt"><span>레슨</span><span>설계도</span><span>치트시트</span><span>실험실</span></div></div><div class="pic"></div>`;
   document.body.appendChild(og);
   og.querySelector('.pic').appendChild(svg);
   DR.refit(svg);
