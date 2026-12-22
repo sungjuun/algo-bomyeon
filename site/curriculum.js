@@ -40,13 +40,16 @@
       { id: 'tcp-udp', name: 'TCP와 UDP', href: 'tcp-udp.html', steps: 8, min: 12, level: '입문' },
       { id: 'dns', name: 'DNS와 도메인', href: 'dns.html', steps: 8, min: 11, level: '입문' },
       { id: 'https-tls', name: 'HTTPS와 TLS', href: 'https-tls.html', steps: 8, min: 13, level: '입문~중급' },
-      { id: 'http2-3', name: 'HTTP/1.1에서 HTTP/2·3까지', href: 'http2-3.html', steps: 8, min: 12, level: '중급' } ] },
+      { id: 'http2-3', name: 'HTTP/1.1에서 HTTP/2·3까지', href: 'http2-3.html', steps: 8, min: 12, level: '중급' },
+      { id: 'ip-nat', name: 'IP 주소와 NAT', href: 'ip-nat.html', steps: 8, min: 12, level: '입문~중급' },
+      { id: 'proxy-cdn', name: '리버스 프록시와 CDN', href: 'proxy-cdn.html', steps: 8, min: 12, level: '입문~중급' } ] },
     { id: 'db', course: 'cs', name: '데이터베이스', color: '#b38f45', desc: '빠르게 찾고 안전하게 바꾸는 DB의 기본 동작.', lessons: [
       { id: 'sql-basics', name: 'SQL 기초: SELECT부터 GROUP BY까지', href: 'sql-basics.html', steps: 8, min: 13, level: '입문' },
       { id: 'index', name: '인덱스', href: 'index-lesson.html', steps: 8, min: 13, level: '입문~중급' },
       { id: 'isolation', name: '트랜잭션과 격리 수준', href: 'isolation.html', steps: 8, min: 14, level: '중급' },
       { id: 'normalize', name: '정규화와 테이블 설계', href: 'normalize.html', steps: 8, min: 12, level: '입문' },
-      { id: 'join-plan', name: 'JOIN과 실행 계획', href: 'join-plan.html', steps: 8, min: 13, level: '중급' } ] },
+      { id: 'join-plan', name: 'JOIN과 실행 계획', href: 'join-plan.html', steps: 8, min: 13, level: '중급' },
+      { id: 'nosql', name: 'SQL과 NoSQL, 저장 엔진', href: 'nosql.html', steps: 8, min: 13, level: '중급' } ] },
     { id: 'java', course: 'be', name: 'Java와 Spring 기초', color: '#9c7a5a', desc: '객체지향, JVM 메모리, 그리고 Spring이 객체를 만들고 요청과 트랜잭션을 감싸는 방법.', lessons: [
       { id: 'java-oop', name: '객체지향: 클래스, 객체, 인터페이스', href: 'java-oop.html', steps: 8, min: 13, level: '입문' },
       { id: 'java-collections', name: '컬렉션: List, Set, Map 고르기', href: 'java-collections.html', steps: 8, min: 13, level: '입문' },
@@ -71,7 +74,9 @@
       { id: 'jwt', name: 'JWT', href: 'jwt.html', steps: 10, min: 12, level: '입문' },
       { id: 'oauth', name: 'OAuth 소셜 로그인', href: 'oauth.html', steps: 10, min: 13, level: '입문~중급' },
       { id: 'password-hash', name: '비밀번호 저장 (Hash·Salt)', href: 'password-hash.html', steps: 8, min: 12, level: '입문' },
+      { id: 'crypto-basics', name: '암호 기초: 대칭키·공개키·해시·서명', href: 'crypto-basics.html', steps: 8, min: 13, level: '입문~중급' },
       { id: 'spring-security', name: 'Spring Security 필터 흐름', href: 'spring-security.html', steps: 8, min: 14, level: '중급' },
+      { id: 'authz', name: '인가: 누가 무엇을 할 수 있나', href: 'authz.html', steps: 8, min: 12, level: '입문~중급' },
       { id: 'cors', name: 'CORS', href: 'cors.html', steps: 8, min: 11, level: '입문' },
       { id: 'xss-csrf', name: 'XSS와 CSRF', href: 'xss-csrf.html', steps: 8, min: 14, level: '중급' },
       { id: 'sql-injection', name: 'SQL 인젝션', href: 'sql-injection.html', steps: 8, min: 11, level: '입문~중급' } ] },
@@ -103,7 +108,12 @@
       { id: 'scale-out', name: '수평 확장과 로드 밸런서', href: 'scale-out.html', steps: 8, min: 12, level: '중급' },
       { id: 'mq', name: '메시지 큐와 비동기 처리', href: 'mq.html', steps: 8, min: 13, level: '중급' },
       { id: 'replication', name: 'DB 복제와 샤딩', href: 'replication.html', steps: 8, min: 13, level: '중급~심화' },
-      { id: 'resilience', name: '장애 격리: 타임아웃과 서킷 브레이커', href: 'resilience.html', steps: 8, min: 13, level: '중급~심화' } ] },
+      { id: 'consistent-hash', name: '일관된 해싱', href: 'consistent-hash.html', steps: 8, min: 13, level: '중급~심화' },
+      { id: 'resilience', name: '장애 격리: 타임아웃과 서킷 브레이커', href: 'resilience.html', steps: 8, min: 13, level: '중급~심화' },
+      { id: 'rate-limit', name: '속도 제한', href: 'rate-limit.html', steps: 8, min: 12, level: '중급' },
+      { id: 'saga', name: '사가: 여러 서비스에 걸친 트랜잭션', href: 'saga.html', steps: 8, min: 13, level: '중급~심화' },
+      { id: 'msa', name: '모놀리스와 마이크로서비스', href: 'msa.html', steps: 8, min: 12, level: '중급' },
+      { id: 'unique-id', name: '분산 환경의 고유 ID', href: 'unique-id.html', steps: 8, min: 11, level: '중급' } ] },
     { id: 'algo', course: 'algo', name: '알고리즘 기초', color: '#a6687f', desc: '같은 답을 더 적은 연산으로 찾는 방법과 그 비용을 재는 법.', lessons: [
       { id: 'big-o', name: 'Big-O 시간 복잡도', href: 'big-o.html', steps: 8, min: 11, level: '입문' },
       { id: 'recursion', name: '재귀와 분할 정복', href: 'recursion.html', steps: 8, min: 11, level: '입문~중급' },
@@ -118,7 +128,10 @@
       { id: 'backtracking', name: '백트래킹', href: 'backtracking.html', steps: 8, min: 11, level: '중급' },
       { id: 'dp-basics', name: '동적 계획법 기초', href: 'dp-basics.html', steps: 8, min: 12, level: '중급' },
       { id: 'dp-apply', name: '동적 계획법 응용: 동전과 배낭', href: 'dp-apply.html', steps: 8, min: 13, level: '중급' },
-      { id: 'lru-cache', name: 'LRU 캐시 직접 만들기', href: 'lru-cache.html', steps: 8, min: 12, level: '중급' } ] }
+      { id: 'lru-cache', name: 'LRU 캐시 직접 만들기', href: 'lru-cache.html', steps: 8, min: 12, level: '중급' },
+      { id: 'trie', name: '트라이: 자동 완성', href: 'trie.html', steps: 8, min: 11, level: '입문~중급' },
+      { id: 'bitmask', name: '비트마스크', href: 'bitmask.html', steps: 8, min: 10, level: '입문~중급' },
+      { id: 'bloom-filter', name: '블룸 필터', href: 'bloom-filter.html', steps: 8, min: 11, level: '중급' } ] }
   ];
   CURR.forEach((s, i) => { s.no = String(i + 1).padStart(2, '0'); });
 
@@ -137,22 +150,22 @@
       ['자료구조', ['array-list', 'stack-queue', 'hash-table', 'tree-heap']],
       ['알고리즘 기초', ['big-o', 'recursion', 'sorting', 'binary-search', 'bfs-dfs']],
       ['운영체제', ['process-thread', 'scheduling', 'sync', 'memory']],
-      ['네트워크', ['http-flow', 'tcp-udp', 'dns', 'https-tls']],
+      ['네트워크', ['http-flow', 'ip-nat', 'tcp-udp', 'dns', 'https-tls']],
       ['데이터베이스', ['sql-basics', 'normalize', 'index', 'isolation']],
       ['객체지향', ['java-oop', 'java-collections', 'java-generics']] ] },
     { id: 'job', name: '취업 준비', who: '백엔드 개발자로 취업을 준비해요', color: '#c4785f',
       desc: '프로젝트를 만들 기본기, 포트폴리오에서 어필할 주제, 면접 단골 CS, 코딩 테스트 순서로.', groups: [
       ['백엔드 기본기', ['java-oop', 'java-collections', 'java-exception', 'spring-di', 'controller', 'rest-status', 'error-response', 'validation', 'sql-basics', 'jpa-basics', 'n-plus-one', 'transactional', 'unit-test']],
-      ['로그인과 보안', ['session-cookie', 'jwt', 'password-hash', 'spring-security', 'cors']],
+      ['로그인과 보안', ['session-cookie', 'jwt', 'password-hash', 'spring-security', 'authz', 'cors']],
       ['프로젝트에서 어필할 주제', ['seonchaksun', 'locks', 'dedupe', 'cache-aside', 'redis', 'k6', 'docker', 'cicd']],
       ['면접 단골 CS', ['process-thread', 'sync', 'tcp-udp', 'https-tls', 'http2-3', 'index', 'isolation', 'hash-table', 'jvm-gc']],
-      ['코딩 테스트', ['big-o', 'sorting', 'binary-search', 'two-pointer', 'prefix-sum', 'bfs-dfs', 'greedy', 'dp-basics']] ] },
+      ['코딩 테스트', ['big-o', 'sorting', 'binary-search', 'two-pointer', 'prefix-sum', 'bfs-dfs', 'greedy', 'dp-basics', 'bitmask', 'trie']] ] },
     { id: 'junior', name: '실무 1~3년 차', who: '취업은 했는데 뭘 공부할지 모르겠어요', color: '#5f7fa6',
       desc: '매일 쓰는 코드의 속, 운영에서 바로 쓰는 도구, 장애와 설계, 다시 다지는 기본기.', groups: [
       ['지금 쓰는 코드 다시 보기', ['transactional', 'jpa-basics', 'n-plus-one', 'conn-pool', 'filter-interceptor', 'integration-test']],
       ['운영에서 바로 쓰는 것', ['logging', 'tracing', 'monitoring', 'k6', 'cloud-basics', 'k8s-basics', 'zero-downtime']],
-      ['장애와 설계', ['incident-response', 'resilience', 'scale-out', 'mq', 'websocket', 'replication', 'locks']],
-      ['기본기 다지기', ['index', 'join-plan', 'isolation', 'memory', 'jvm-gc', 'java-generics', 'http2-3']] ] }
+      ['장애와 설계', ['incident-response', 'resilience', 'rate-limit', 'scale-out', 'proxy-cdn', 'mq', 'saga', 'msa', 'websocket', 'replication', 'consistent-hash', 'unique-id', 'locks']],
+      ['기본기 다지기', ['index', 'join-plan', 'nosql', 'isolation', 'memory', 'jvm-gc', 'java-generics', 'http2-3', 'crypto-basics']] ] }
   ];
 
 

@@ -186,7 +186,7 @@ const STAGES=[
  {t:'화질별로 쪼개 두기',les:['mq','cloud-basics'],chips:['1K','50','1TB','1','약 20만 원'],
   p:['원본 그대로 보내면 느린 인터넷에서는 끊기고, 휴대폰에는 너무 커요. 업로드가 끝나면 인코딩 큐에 넣고, 워커가 여러 화질로 변환해 몇 초 단위 조각으로 잘라 둬요.','플레이어는 네트워크 속도에 맞춰 조각마다 화질을 바꿔 받아요(적응형 스트리밍, HLS). 그래서 속도가 떨어지면 화질이 잠깐 낮아지고 멈추지는 않아요.'],
   nodes:['users','app','db','bucket','out','queue','worker'],links:[['users','app','req'],['app','db','req'],['users','bucket','write'],['app','queue','job'],['queue','worker','job'],['worker','out','write'],['users','out','req']]},
- {t:'영상은 CDN이 배달',les:['cloud-basics','cache-aside','http2-3'],chips:['10K','500','10TB','2','약 150만 원'],
+ {t:'영상은 CDN이 배달',les:['proxy-cdn','cache-aside','http2-3'],chips:['10K','500','10TB','2','약 150만 원'],
   p:['영상 조각을 CDN에 맡겨요. 사용자와 가까운 CDN 서버가 사본을 가지고 있다가 대신 보내주니, 원본 저장소와 API 서버는 영상 전송에서 완전히 빠져요.','API 서버는 두 대로 늘리고 로드 밸런서를 둬요. 이 서비스에서 비용의 대부분은 이제 서버가 아니라 데이터 전송이에요.'],
   nodes:['users','lb','app','db','bucket','out','queue','worker','cdn'],count:{app:2},links:[['users','lb','req'],['lb','app','req'],['app','db','req'],['users','bucket','write'],['app','queue','job'],['queue','worker','job'],['worker','out','write'],['users','cdn','req'],['cdn','out','req']]},
  {t:'이어보기와 홈 화면',les:['redis','index'],chips:['100K','5,000','100TB','6','약 1,500만 원'],

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>리버스 프록시와 CDN · 알고 보면</title>
+<!--meta:start-->
+<meta name="description" content="앱 서버 한 대가 암호 풀기부터 이미지 전송까지 다 하고 있어요. 앞에 리버스 프록시를 세우고, 정적 파일은 CDN으로 사용자 가까이 옮겨 봅니다.">
+<link rel="canonical" href="https://algo-bomyeon.vercel.app/proxy-cdn.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="알고 보면">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="리버스 프록시와 CDN · 알고 보면">
+<meta property="og:description" content="앱 서버 한 대가 암호 풀기부터 이미지 전송까지 다 하고 있어요. 앞에 리버스 프록시를 세우고, 정적 파일은 CDN으로 사용자 가까이 옮겨 봅니다.">
+<meta property="og:url" content="https://algo-bomyeon.vercel.app/proxy-cdn.html">
+<meta property="og:image" content="https://algo-bomyeon.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!--meta:end-->
+<meta name="claude:search" content="리버스 프록시와 CDN을 한 단계씩 배우는 인터랙티브 강의. Nginx 리버스 프록시, TLS 종료와 X-Forwarded-For, 로드 밸런싱과 gzip 압축, 요청 제한, CDN 엣지 캐시의 MISS와 HIT, Cache-Control, 파일 이름 해시로 캐시 무효화를 다이어그램으로 보여준다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lesson.css">
+</head>
+<body>
+<header id="hdr" class="ab-hdr"></header>
+<div class="ab-layout"><aside id="side" class="ab-side" aria-label="전체 목차"></aside><div class="ab-body">
+
+<main>
+<section>
+  <div class="panel lesson">
+    <div class="crumb">알고 보면</div>
+    <div class="thead">
+      <h1>리버스 프록시와 CDN</h1>
+      <div class="pills"><span class="pill p1">◷ 12분</span><span class="pill p2">▮ 입문~중급</span><span class="pill p3">≡ 8단계</span></div>
+    </div>
+    <p class="sub">앱 서버 한 대가 암호 풀기부터 이미지 전송까지 다 하고 있어요. 앞에 리버스 프록시를 세우고, 정적 파일은 CDN으로 사용자 가까이 옮겨 봅니다.</p>
+    <div class="stage">
+      <div class="chips">
+        <div class="chip" id="c0"><small>요청이 닿는 곳</small><b>–</b></div>
+        <div class="chip" id="c1"><small>처리</small><b>–</b></div>
+        <div class="chip" id="c2"><small>걸린 시간</small><b>–</b></div>
+        <div class="chip" id="c3"><small>상태</small><b>–</b></div>
+      </div>
+      <div class="pview" id="pview" hidden></div>
+      <svg id="d" viewBox="0 0 800 480" role="img" aria-label="브라우저, CDN 엣지, 이미지 원본, 리버스 프록시, 앱 서버 두 대 사이를 요청이 오가는 다이어그램"></svg>
+      <div class="legend">
+        <span><i style="background:var(--pB)"></i>요청·질의</span>
+        <span><i style="background:var(--acc)"></i>성공·응답</span>
+        <span><i style="background:var(--red)"></i>실패·위험</span>
+      </div>
+      <div class="ctl"><span class="views" id="views" role="tablist" aria-label="보기 방식" hidden><button data-v="d" role="tab">그림</button><button data-v="seq" role="tab">시퀀스</button><button data-v="pk" role="tab">패킷</button></span><button id="replay" aria-label="다시 보기">↻</button><button id="pause" aria-label="일시정지">❚❚</button></div>
+    </div>
+  </div>
+  <div class="panel track">
+    <div class="trhead">이번 강의<span id="trc"></span></div>
+    <div class="dots" id="dots"></div>
+  </div>
+</section>
+
+<aside>
+  <div class="panel step" aria-live="polite">
+    <div class="shead"><span id="sNo"></span><span class="tag" id="sTag"></span></div>
+    <div class="sscroll"><h2 id="sTitle"></h2>
+    <div id="sBody" class="sb"></div>
+    <div class="ins"><svg width="28" height="28" viewBox="0 0 28 28"><rect x="1" y="1" width="26" height="26" rx="7" fill="var(--card)" stroke="currentColor" stroke-width="1.5"/><path d="M14 6v4M14 18v4M6 14h4M18 14h4M9 9l2 2M17 17l2 2M19 9l-2 2M11 17l-2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><div><b>핵심</b><span id="sIns"></span></div></div>
+    </div><div class="grow"></div>
+    <div class="nav"><button id="prev">← 이전</button><button id="next"><span id="nextLbl"></span><span>→</span></button></div>
+    <div class="keys"><kbd>←</kbd> <kbd>→</kbd> 단계 · <kbd>R</kbd> 다시 보기 · <kbd>Space</kbd> 일시정지</div>
+  </div>
+  <div class="panel learn"><div class="ltabs" id="ltabs" role="tablist" hidden><button data-t="code" role="tab">의사코드</button><button data-t="learn" role="tab">배울 내용</button></div><h3 id="lh">배울 내용</h3><div id="codeBox" hidden><div class="cnts" id="cnts"></div><ol class="code" id="code"></ol></div><ul id="learn"></ul></div>
+</aside>
+</main>
+
+</div></div>
+
+<script src="draw.js"></script>
+<script src="curriculum.js"></script>
+<script>
+{
+const LID='proxy-cdn';
+AB.mount({page:'lesson',id:LID});
+const N={
+  web:{x:60,y:300,label:'성준',sub:'브라우저',k:'laptop'},
+  solo:{x:450,y:300,label:'앱 서버',sub:'TLS · 이미지 · API 전부',k:'server',tone:'blue',icon:'server'},
+  cdn:{x:255,y:410,label:'CDN 엣지',sub:'가까운 도시의 캐시',k:'server',tone:'green',icon:'globe'},
+  img:{x:450,y:520,label:'이미지 원본',sub:'오브젝트 저장소',k:'server',tone:'cream',icon:'image'},
+  nginx:{x:450,y:300,label:'리버스 프록시',sub:'Nginx',k:'server',tone:'orange',icon:'door'},
+  app1:{x:645,y:190,label:'앱 서버 1',sub:'내부망 10.0.1.11',k:'server',tone:'blue',icon:'server'},
+  app2:{x:645,y:410,label:'앱 서버 2',sub:'내부망 10.0.1.12',k:'server',tone:'blue',icon:'server'}
+};
+const LINKS=[['web','solo'],['web','nginx'],['web','cdn'],['cdn','img'],['cdn','nginx'],['nginx','app1'],['nginx','app2']];
+const BACK=['web','nginx','app1','app2'];
+const S=[
+ {note:['solo','CPU 절반이 TLS·파일 전송'],t:'앱 서버 한 대가 모든 일을 해요',tag:'문제',cap:'혼자 다 함',b:'쇼핑몰 앱 서버가 인터넷에 그대로 열려 있어요. HTTPS 암호 풀기, 상품 이미지 보내기, 주문 API까지 <b>모두 한 프로세스</b>가 해요. 서버를 한 대 더 늘리려니 주소가 둘이 되고, 인증서도 두 곳에 깔아야 해요.',i:'앱 서버는 <b>업무 로직</b>에 집중하게 하고, 입구에서 할 수 있는 일은 앞에 선 다른 서버에게 넘기는 게 흔한 구성이에요.',show:['web','solo'],
+  flow:[['web','solo','q','https://shop/'],['web','solo','q','logo.png 2MB'],['solo','web','ok','느림']],c:['앱 서버','전부 직접','420ms','부담 큼'],w:3},
+ {note:['nginx','여기서만 인증서'],t:'앞에 문지기를 세워요: 리버스 프록시',tag:'프록시',cap:'리버스 프록시',b:'<b>리버스 프록시</b>는 서버들 앞에 서서 요청을 대신 받아 안쪽 서버에 넘겨 주는 서버예요. 브라우저는 프록시만 알고, 앱 서버는 <b>내부망</b>에 숨어요.<pre>server {\n  listen 443 ssl;\n  server_name shop.example.com;\n  ssl_certificate     /etc/ssl/shop.crt;\n  location / {\n    proxy_pass http://app;\n    proxy_set_header X-Forwarded-For\n        $proxy_add_x_forwarded_for;\n  }\n}</pre>',i:'포워드 프록시는 <b>사용자 쪽</b>을 대신하고(회사 프록시), 리버스 프록시는 <b>서버 쪽</b>을 대신해요. 방향이 반대예요.',show:BACK,
+  flow:[['web','nginx','q','https://shop/'],['nginx','app1','q','http (내부)'],['app1','nginx','ok','200'],['nginx','web','ok','200']],c:['프록시','전달','380ms','앱 서버 숨김'],good:3},
+ {note:['app1','진짜 IP는 X-Forwarded-For'],t:'하는 일 1: 암호 풀기와 원래 주소 전달',tag:'TLS',cap:'TLS 종료',b:'HTTPS 암호는 프록시에서 풀고(<b>TLS 종료</b>), 안쪽은 평문 HTTP로 보내요. 인증서 갱신도 한 곳에서만 하면 돼요. 대신 앱 서버가 보는 접속 주소는 프록시 주소라서, 원래 사용자 IP는 <code>X-Forwarded-For</code> 헤더로 넘겨요.<pre>// Spring Boot: 프록시 헤더 믿기\nserver.forward-headers-strategy=native\nrequest.getRemoteAddr() → 121.160.4.7</pre>',i:'로그·속도 제한·감사 기록이 전부 프록시 IP로 찍히는 실수가 흔해요. 헤더는 <b>믿을 수 있는 프록시가 넣은 것</b>만 받아야 해요(아무나 헤더를 꾸며 보낼 수 있어요).',show:BACK,
+  flow:[['web','nginx','cred','TLS 암호문'],['nginx','app1','q','평문 + X-Forwarded-For']],c:['프록시','TLS 종료','–','IP 전달'],good:1},
+ {note:['nginx','라운드 로빈 · gzip'],t:'하는 일 2: 나눠 주기, 압축, 막기',tag:'분산',cap:'나눠 주기',b:'프록시는 요청을 여러 앱 서버에 <b>나눠 주고</b>(로드 밸런싱), 죽은 서버는 빼요. 응답을 gzip으로 압축하고, 요청 크기 제한·접속 수 제한으로 이상한 요청을 입구에서 막아요.<pre>upstream app {\n  server 10.0.1.11:8080;\n  server 10.0.1.12:8080;\n}\ngzip on;\nclient_max_body_size 10m;\nlimit_req zone=api burst=20;</pre>',i:'서버를 늘려도 밖에서 보이는 주소는 그대로예요. 무중단 배포 때 한 대씩 빼고 넣는 것도 여기서 해요.',show:BACK,
+  flow:[['web','nginx','q','요청 1'],['nginx','app1','q','→ 1번'],['web','nginx','q','요청 2'],['nginx','app2','q','→ 2번'],['app2','nginx','ok','JSON'],['nginx','web','ok','gzip 80% 작게']],c:['프록시','나눠 줌','300ms','서버 2대'],good:2},
+ {note:['cdn','처음이라 원본에서 (MISS)'],t:'CDN: 가까운 곳에 복사본을 둬요',tag:'CDN',cap:'CDN 첫 요청',b:'이미지, JS, CSS처럼 <b>모두에게 똑같은 파일</b>은 세계 곳곳의 <b>엣지 서버</b>에 복사해 두고 가까운 곳에서 보내요. 처음 요청은 엣지에 없어서 원본에서 가져오고(MISS), 그 뒤로는 엣지가 기억해요.',i:'빛도 서울에서 미국 동부까지 왕복하는 데 0.1초 넘게 걸려요. 거리는 코드로 못 줄이니 <b>파일을 사용자 가까이</b> 옮기는 거예요.',show:['web','cdn','img'],
+  flow:[['web','cdn','q','logo.png'],['cdn','img','q','원본 요청'],['img','cdn','ok','2MB'],['cdn','web','ok','180ms']],c:['CDN 엣지','원본에서','180ms','MISS'],w:3},
+ {note:['cdn','HIT · max-age 1년'],t:'두 번째부터는 엣지가 바로 줘요',tag:'캐시',cap:'CDN 적중',b:'같은 도시의 다른 사용자가 요청하면 엣지가 바로 줘요(HIT). 얼마나 오래 기억할지는 원본이 보낸 <code>Cache-Control</code> 헤더로 정해요.<pre>Cache-Control: public, max-age=31536000,\n               immutable  ← 안 바뀌는 파일\nCache-Control: no-store     ← 개인 정보 응답\nX-Cache: HIT</pre>',i:'로그인한 사람의 주문 내역 같은 <b>개인 응답</b>을 CDN이 캐시하면 다른 사람에게 보여요. API 응답은 기본적으로 캐시하지 않게 두는 게 안전해요.',show:['web','cdn','img'],
+  flow:[['web','cdn','q','logo.png'],['cdn','web','ok','15ms']],c:['CDN 엣지','엣지에서','15ms','HIT'],good:2},
+ {note:['cdn','옛 logo.png 1년 보관'],t:'바꿨는데 옛 그림이 보여요: 무효화',tag:'주의',cap:'캐시 무효화',b:'로고를 바꿔 올렸는데 사용자는 옛 로고를 봐요. 엣지가 1년짜리 캐시를 들고 있기 때문이에요. CDN 관리 화면에서 <b>지우기(purge)</b>를 할 수도 있지만 퍼지는 데 시간이 걸려요.<pre>빌드할 때 파일 이름에 내용 해시를 붙이기\nlogo.png      → logo.3f9a2c.png\napp.js        → app.81d0e4.js\nHTML만 짧게 캐시하고, 새 이름을 가리키게</pre>',i:'내용이 바뀌면 <b>이름이 바뀌게</b> 하는 게 가장 확실해요. 그러면 긴 캐시와 즉시 반영을 둘 다 가질 수 있어요.',show:['web','cdn','img'],
+  flow:[['web','cdn','q','logo.png'],['cdn','web','bad','옛날 로고'],['web','cdn','q','logo.3f9a2c.png'],['cdn','img','q','새 이름: MISS'],['img','cdn','ok','새 로고'],['cdn','web','ok','새 로고']],c:['CDN 엣지','이름 바꾸기','–','옛 캐시'],w:3},
+ {note:['nginx','동적 요청만 여기로'],t:'정리',tag:'정리',cap:'정리',b:'<pre>CDN          정적 파일을 사용자 가까이\n             Cache-Control, 파일 이름에 해시\n리버스 프록시 TLS 종료, 분산, 압축, 막기\n             X-Forwarded-For로 원래 IP 전달\n앱 서버      내부망에서 업무 로직만</pre>',i:'요청이 지나는 순서는 <b>브라우저 → CDN → 리버스 프록시(로드 밸런서) → 앱 서버</b>예요. 앞쪽에서 처리할수록 뒤쪽은 가벼워져요.',show:['web','cdn','img','nginx','app1','app2'],
+  flow:[['web','cdn','q','/api/orders'],['cdn','nginx','q','캐시 안 함'],['nginx','app1','q',''],['app1','nginx','ok',''],['nginx','cdn','ok',''],['cdn','web','ok','']],c:['CDN → 프록시','앞에서 처리','–','정리'],good:1}
+];
+const LEARN=[['앱 서버가 다 할 때의 부담',0],['리버스 프록시',1],['TLS 종료와 X-Forwarded-For',2],['나눠 주기·압축·제한',3],['CDN 엣지와 MISS',4],['Cache-Control과 HIT',5],['캐시 무효화와 파일 이름 해시',6]];
+const svg=document.getElementById('d'),NS='http://www.w3.org/2000/svg';
+DR.snap(N,typeof LINKS==='undefined'?[]:LINKS);  // 블록 자리를 배경 격자 교차점에 맞춤
+const E=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
+const ST={stroke:'var(--ink)','stroke-width':1.4,'stroke-linejoin':'round'};
+const T=(g,x,y,s,o)=>{const t=E('text',Object.assign({x,y,'text-anchor':'middle','font-size':12,fill:'var(--ink)','font-family':'Pretendard Variable, Pretendard, system-ui, sans-serif'},o||{}),g);t.textContent=s;return t};
+
+DR.grid(E,svg);
+const linkEl=DR.links(E,N,LINKS);
+const G={},hot={};
+for(const k of Object.keys(N).sort((a,b)=>N[a].y-N[b].y)){N[k].face=1;const g=E('g',{opacity:0});g.style.transition='opacity .45s';G[k]=g;hot[k]=DR.node(E,T,N[k],g)}
+// persistent props: note (노드 아래 메모), hold (브라우저가 들고 있는 것)
+const noteG=E('g',{opacity:0});noteG.style.transition='opacity .4s';
+const noteR=E('rect',Object.assign({x:0,y:0,width:10,height:30,rx:8,fill:'var(--card)'},ST,{'stroke-width':2}),noteG);
+const noteT=T(noteG,0,0,'',{'font-size':13,'font-weight':700,'font-family':'JetBrains Mono, Pretendard Variable, monospace'});
+function setNote(nt){noteG.setAttribute('opacity',nt?1:0);if(!nt)return;const n=N[nt[0]],w=Math.ceil(DR.tw(nt[1],13,700,DR.MONO))+24,ly=(n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.y+58)+16,cx=n.x+(n.k==='laptop'?Math.max(0,w/2-60):0);noteR.setAttribute('x',cx-w/2);noteR.setAttribute('y',ly);noteR.setAttribute('width',w);noteT.setAttribute('x',cx);noteT.setAttribute('y',ly+16);noteT.textContent=nt[1]}
+const holdG=E('g',{opacity:0});holdG.style.transition='opacity .4s';
+const holdR=E('rect',Object.assign({x:0,y:N.web.y-42,width:10,height:22,rx:5,fill:'#efd9a8'},ST),holdG);
+const holdT=T(holdG,0,N.web.y-27,'',{'font-size':11,'font-weight':700,'font-family':'JetBrains Mono, monospace'});
+function setHold(h){holdG.setAttribute('opacity',h?1:0);if(!h)return;const w=Math.ceil(DR.tw(h,11,700,DR.MONO))+18;holdR.setAttribute('x',N.web.x+22);holdR.setAttribute('width',w);holdT.setAttribute('x',N.web.x+22+w/2);holdT.textContent=h}
+const pk=E('g',{}),bub=E('g',{});
+
+const COL={cred:'#f6efe2',cookie:'#c4955f',q:'var(--pB)',bad:'var(--red)',ok:'var(--acc)',wait:'#e3c37a',jwt:'#efd9a8',code:'#d9cdea',token:'#efd9a8'};
+function token(x,y,kind){
+  if(kind==='cred'){E('rect',Object.assign({x:x-11,y:y-8,width:22,height:16,rx:2,fill:COL.cred},ST),pk);E('path',{d:`M${x-11},${y-8} l11,8 l11,-8`,fill:'none',stroke:'var(--ink)','stroke-width':1.3},pk);return}
+  if(kind==='jwt'||kind==='token'||kind==='code'){const lb=kind==='jwt'?'JWT':kind==='token'?'TOKEN':'CODE',w=Math.ceil(DR.tw(lb,10,700,DR.MONO))+12;E('rect',Object.assign({x:x-w/2,y:y-9,width:w,height:18,rx:4,fill:COL[kind]},ST),pk);T(pk,x,y+4,lb,{'font-size':10,'font-weight':700,'font-family':'JetBrains Mono, monospace'});return}
+  E('circle',Object.assign({cx:x,cy:y,r:9,fill:COL[kind]},ST),pk);
+  if(kind==='cookie')[[-3,-2],[3,2],[-1,4]].forEach(([a,b])=>E('circle',{cx:x+a,cy:y+b,r:1.4,fill:'#5a3a1f'},pk));
+}
+function bubble(k,txt,kind,j){
+  if(!txt)return;const n=N[k];j=j||0;
+  const w=Math.ceil(DR.tw(txt,13.5,700))+26;
+  const y=n.y-(n.k==='server'||n.k==='store'?92:n.k==='db'?66:n.k==='laptop'?78:56)-j*28;
+  const g=E('g',{},bub);
+  E('rect',Object.assign({x:n.x-w/2,y:y-18,width:w,height:27,rx:13,fill:kind==='bad'?'var(--redS)':'var(--card)'},ST,{'stroke-width':1.8,stroke:kind==='bad'?'var(--red)':'var(--ink)'}),g);
+  E('path',{d:`M${n.x-5},${y+8} l5,6 l5,-6`,fill:kind==='bad'?'var(--redS)':'var(--card)',stroke:kind==='bad'?'var(--red)':'var(--ink)','stroke-width':1.8},g);
+  T(g,n.x,y+1,txt,{'font-weight':700,'font-size':13.5});
+}
+
+let cur=0,raf=0,t0=0,paused=false,pAt=0;const LEG=900,HOLD=1300;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(now){
+  const f=S[cur].flow,tot=f.length*LEG+HOLD,el=Math.max(0,now-t0)%tot,leg=Math.floor(el/LEG);
+  pk.textContent='';bub.textContent='';
+  {const m=Math.min(leg,f.length),sh=f.slice(Math.max(0,m-(leg>=f.length?3:2)),m).filter(x=>x[3]),cnt={};sh.reverse().forEach(x=>{const j=cnt[x[1]]=(cnt[x[1]]??-1)+1;bubble(x[1],x[3],x[2],j)})}
+  if(leg<f.length){
+    const [a,b,k]=f[leg],p=(el-leg*LEG)/LEG,e=p<.5?2*p*p:1-((-2*p+2)**2)/2,A=N[a],B=N[b];
+    const q=DR.along(linkEl,a,b,e);let x=q?q[0]:A.x+(B.x-A.x)*e,y=q?q[1]:A.y-10+(B.y-A.y)*e-Math.sin(p*Math.PI)*30;
+    if(a===b){x=A.x+Math.cos(p*6.28)*26;y=A.y-(A.k==='laptop'?62:A.k==='person'?40:74)+Math.sin(p*6.28)*8}
+    token(x,y,k);
+  }
+  raf=requestAnimationFrame(frame);
+}
+function replay(){
+  cancelAnimationFrame(raf);pk.textContent='';bub.textContent='';paused=false;setT('pause','❚❚');t0=performance.now();
+  if(reduce){S[cur].flow.slice(-2).forEach(f=>bubble(f[1],f[3],f[2]));return}
+  raf=requestAnimationFrame(frame);
+}
+function pause(){
+  if(reduce)return;
+  if(paused){t0+=performance.now()-pAt;paused=false;setT('pause','❚❚');raf=requestAnimationFrame(frame)}
+  else{pAt=performance.now();paused=true;cancelAnimationFrame(raf);setT('pause','▶')}
+}
+const $=id=>document.getElementById(id),setT=(id,v)=>$(id).textContent=v;
+if(DR.expand)DR.expand(svg,{prev:()=>go(cur-1),next:()=>go(cur+1),label:()=>`${cur+1}/${S.length} · ${S[cur].t}`,tools:document.querySelector('.ctl')});
+const dots=$('dots');
+// 본문을 문장 두 개씩 문단으로 나눠 읽기 쉽게 (<pre>·목록·표는 그대로, 태그 안에서는 자르지 않음)
+function paraHTML(h){
+  if(!h||/<p[ >]/.test(h)) return h;
+  return h.split(/(<pre[\s\S]*?<\/pre>|<ul[\s\S]*?<\/ul>|<ol[\s\S]*?<\/ol>|<table[\s\S]*?<\/table>)/).map(x=>{
+    if(!x.trim()) return '';
+    if(/^<(pre|ul|ol|table)/.test(x)) return x;
+    const s=[];let d=0,st=0;
+    for(let i=0;i<x.length;i++){
+      if(x[i]==='<'){ if(x[i+1]==='/') d--; else if(!/^<br/.test(x.slice(i))) d++; i=x.indexOf('>',i); continue; }
+      if(d===0&&/[.?!]/.test(x[i])&&/[가-힣)」"']/.test(x[i-1]||'')&&x[i+1]===' '){ s.push(x.slice(st,i+1)); st=i+2; }
+    }
+    s.push(x.slice(st));
+    const t=s.map(z=>z.trim()).filter(Boolean),out=[];
+    for(let i=0;i<t.length;i+=2) out.push('<p>'+t.slice(i,i+2).join(' ')+'</p>');
+    return out.join('');
+  }).join('');
+}
+dots.innerHTML=S.map((s,i)=>`<button data-i="${i}" aria-label="${i+1}단계: ${s.cap}"><i>${i+1}</i><small>${s.cap}</small></button>`).join('');
+$('learn').innerHTML=LEARN.map(l=>`<li>${l[0]}</li>`).join('');
+
+const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* 의사코드 패널 (알고리즘 레슨). CODE={lines:[...], at:[[강조할 줄 번호(1부터)], ...단계마다], cnt:{이름:[단계마다 값]}} */
+const HASC=typeof CODE!=='undefined',HASP=typeof PKT!=='undefined';
+function ltab(t){[...$('ltabs').children].forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t)});$('codeBox').hidden=t!=='code';$('learn').hidden=t!=='learn'}
+if(HASC){
+  $('ltabs').hidden=false;$('lh').hidden=true;document.querySelector('.learn').classList.add('has-code');
+  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code>${esc(l)||' '}</code></li>`).join('');
+  $('ltabs').onclick=e=>{const b=e.target.closest('button');if(b)ltab(b.dataset.t)};ltab('code');
+}
+function codeStep(i){
+  if(!HASC)return;const on=new Set(CODE.at[i]||[]),box=$('code');let first=null;
+  [...$('code').children].forEach((li,j)=>{const h=on.has(j+1);li.classList.toggle('on',h);if(h&&!first)first=li});
+  if(first&&!$('codeBox').hidden){const r=first.getBoundingClientRect(),b=box.getBoundingClientRect();box.scrollTop+=r.top-b.top-8}
+  const cn=Object.entries(CODE.cnt||{});$('cnts').hidden=!cn.length;
+  $('cnts').innerHTML=cn.map(([k,v])=>`<div><small>${k}</small><b>${v[i]==null?'–':v[i]}</b></div>`).join('');
+}
+/* 패킷 표와 시퀀스 보기 (네트워크 레슨). PKT={hosts:{키:[이름, 주소]}, rows:[{t,a,b,p,i,n,d,lost}], at:[단계마다 보일 줄 수], foot} */
+let view='d';
+function setView(v){
+  view=v;[...$('views').children].forEach(b=>{b.classList.toggle('on',b.dataset.v===v);b.setAttribute('aria-selected',b.dataset.v===v)});
+  svg.style.display=v==='d'?'':'none';$('pview').hidden=v==='d';document.querySelector('.legend').style.visibility=v==='d'?'':'hidden';
+  if(v==='d')DR.refit(svg);else pktStep(cur);
+}
+if(HASP){$('views').hidden=false;$('views').onclick=e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)};setView('d')}
+const PCOL={DNS:'#8fbfa6',TCP:'#a9c4d8',UDP:'#e8a36b',TLS:'#c9b6e4',HTTP:'#d9c08f','HTTP/1.1':'#e8c27a','HTTP/2':'#a9c4d8','HTTP/3':'#c9b6e4',QUIC:'#c9b6e4',MySQL:'#b9c8d6',Redis:'#e3a39a',WS:'#9fc9c0',SSE:'#b8d39a',ARP:'#d8b4a0',ICMP:'#c4b0d9'};
+function pktStep(i){
+  if(!HASP||view==='d')return;
+  const n=PKT.at[i]||0,p0=i?PKT.at[i-1]||0:0,rows=PKT.rows.slice(0,n),H=PKT.hosts,pv=$('pview');
+  if(!n){pv.innerHTML='<p class="pempty">이 단계에서는 아직 오간 패킷이 없어요. 다음 단계로 넘겨 보세요.</p>';return}
+  const foot=`<p class="pfoot">${PKT.foot||'시간과 주소는 학습용 예시예요.'} · 새로 오간 패킷은 색으로 표시돼요</p>`;
+  if(view==='pk'){
+    pv.innerHTML=`<div class="ptbl"><table><thead><tr><th>번호</th><th>시간</th><th>출발</th><th>도착</th><th>프로토콜</th><th>정보</th><th>크기</th></tr></thead><tbody>${rows.map((r,j)=>`<tr class="${j>=p0?'new':''}${r.lost?' lost':''}${r.d?' has':''}" data-j="${j}"${r.d?' tabindex="0"':''}><td>${j+1}</td><td>${r.t.toLocaleString()}ms</td><td title="${H[r.a][1]}">${esc(H[r.a][0])}</td><td title="${H[r.b][1]}">${esc(H[r.b][0])}</td><td><i style="background:${PCOL[r.p]||'var(--l)'}">${r.p}</i></td><td>${esc(r.i)}${r.lost?' <em>사라짐</em>':''}</td><td>${r.n?r.n.toLocaleString()+' B':''}</td></tr>`).join('')}</tbody></table></div><div class="pdet" id="pdet">${rows.some(r=>r.d)?'밑줄 친 줄을 누르면 패킷 안을 열어 볼 수 있어요.':''}</div>${foot}`;
+    const det=j=>{const r=rows[j];pv.querySelectorAll('tr.sel').forEach(x=>x.classList.remove('sel'));const tr=pv.querySelector(`tr[data-j="${j}"]`);tr.classList.add('sel');tr.scrollIntoView({block:'nearest'});$('pdet').innerHTML=`<b>${j+1}. ${esc(r.p)} · ${esc(r.i)}</b><dl>${r.d.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`};
+    pv.querySelectorAll('tr.has').forEach(tr=>{tr.onclick=()=>det(+tr.dataset.j);tr.onkeydown=e=>{if(e.key==='Enter')det(+tr.dataset.j)}});
+    const last=pv.querySelector('tr.new:last-child')||pv.querySelector('tbody tr:last-child');const tb=pv.querySelector('.ptbl');if(last)tb.scrollTop=last.offsetTop-tb.clientHeight+60;
+    return;
+  }
+  // 시퀀스 다이어그램: 호스트마다 세로줄, 패킷마다 화살표. 이름 줄은 위에 고정
+  const keys=Object.keys(H),W=Math.max(520,pv.clientWidth-24),L=64,lw=(W-L-20)/keys.length,X=k=>L+lw*(keys.indexOf(k)+.5),RH=32,Hh=rows.length*RH+14;
+  let hd=`<svg class="pseq" viewBox="0 0 ${W} 44" width="${W}" height="44">`,o=`<svg class="pseq" viewBox="0 0 ${W} ${Hh}" width="${W}" height="${Hh}" role="img" aria-label="패킷 시퀀스 다이어그램">`;
+  keys.forEach(k=>{const x=X(k);hd+=`<text x="${x}" y="18" text-anchor="middle" font-weight="800" font-size="13.5">${esc(H[k][0])}</text><text x="${x}" y="35" text-anchor="middle" font-size="11.5" class="m">${H[k][1]}</text>`;o+=`<line x1="${x}" y1="0" x2="${x}" y2="${Hh}" class="lane"/>`});
+  rows.forEach((r,j)=>{
+    const y=j*RH+RH/2+10,xa=X(r.a),xb=X(r.b),nw=j>=p0,dir=xb>xa?1:-1,xe=r.lost?xa+(xb-xa)*.6:xb-dir*4;
+    const col=r.lost?'var(--red)':nw?'var(--pB)':'var(--mute)',lab=`${r.p} · ${r.i}`,x0=Math.min(xa,xb)+10,mx=W-x0-8;
+    let t=lab;while(t.length>4&&DR.tw(t,12,nw?700:500)>mx)t=t.slice(0,-2);if(t!==lab)t=t.slice(0,-1)+'…';
+    o+=`<text x="${L-10}" y="${y+4}" text-anchor="end" font-size="11" class="m">${r.t.toLocaleString()}ms</text>`;
+    o+=`<line x1="${xa}" y1="${y}" x2="${xe}" y2="${y}" stroke="${col}" stroke-width="${nw?2.4:1.6}"${r.lost?' stroke-dasharray="5 4"':''}/>`;
+    o+=r.lost?`<path d="M${xe-6},${y-6}l12,12M${xe+6},${y-6}l-12,12" stroke="var(--red)" stroke-width="2.4"/>`:`<path d="M${xe-dir*9},${y-5}L${xe},${y}L${xe-dir*9},${y+5}" fill="none" stroke="${col}" stroke-width="${nw?2.4:1.6}" stroke-linejoin="round"/>`;
+    o+=`<text x="${x0}" y="${y-7}" font-size="12" font-weight="${nw?700:500}"${nw?'':' class="m"'}>${esc(t)}</text>`;
+  });
+  pv.innerHTML=`<div class="pseqh">${hd}</svg></div><div class="pseqw">${o}</svg></div>${foot}`;
+  const w=pv.querySelector('.pseqw'),ly=(n-1)*RH;if(ly>w.clientHeight-40)w.scrollTop=ly-w.clientHeight+70;
+}
+addEventListener('resize',()=>{if(view==='seq')pktStep(cur)});
+
+function go(i){
+  cur=Math.max(0,Math.min(S.length-1,i));const s=S[cur];
+  setT('sNo',`단계 ${cur+1} / ${S.length}`);setT('sTag',s.tag);setT('sTitle',s.t);$('sBody').innerHTML=paraHTML(s.b);{const sc=document.querySelector('.sscroll');if(sc)sc.scrollTop=0}$('sIns').innerHTML=s.i;
+  setT('trc',`${S.length}단계 중 ${cur+1}단계`);
+  s.c.forEach((v,j)=>{const c=$('c'+j);c.querySelector('b').textContent=v;c.classList.toggle('warn',s.w===j);c.classList.toggle('good',s.good===j)});
+  for(const k in N)G[k].setAttribute('opacity',s.show.includes(k)?1:0);
+  for(const [a,b] of LINKS)linkEl[a+b].setAttribute('opacity',s.show.includes(a)&&s.show.includes(b)&&!(a==='eve'&&!s.flow.some(f=>f.includes('eve')&&f.includes(b)))?1:0);
+  setNote(s.note);setHold(s.hold);
+  const rb=el=>{const x=+el.getAttribute('x'),y=+el.getAttribute('y');return[x,y,x+ +el.getAttribute('width'),y+ +el.getAttribute('height')]};
+  DR.fit(svg,s.show.map(k=>DR.box(N[k])).concat(s.note?[rb(noteR)]:[],s.hold?[rb(holdR)]:[]),s.zoom===false?{minW:800}:{});
+  [...dots.children].forEach((b,j)=>{b.className=j===cur?'on':j<cur?'done':'';b.toggleAttribute('aria-current',j===cur)});
+  [...$('learn').children].forEach((li,j)=>li.classList.toggle('ok',cur>=LEARN[j][1]));
+  codeStep(cur);pktStep(cur);
+  $('prev').disabled=cur===0;AB.save(LID,cur,S.length);
+  if(cur<S.length-1)setT('nextLbl','다음: '+S[cur+1].cap);
+  {const nx=$('next'),end=cur===S.length-1;if(end&&document.activeElement===nx)$('prev').focus();nx.style.display=end?'none':''}
+  replay();
+}
+dots.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);$('replay').onclick=replay;$('pause').onclick=pause;
+const q=$('q');
+q.addEventListener('keydown',e=>{if(e.key==='Enter'){const v=q.value.trim().toLowerCase();const i=S.findIndex(s=>(s.t+s.b+s.cap+s.tag).toLowerCase().includes(v));if(v&&i>=0){go(i);q.blur()}}});
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();q.focus();return}
+  if(e.target.closest('input'))return;
+  if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1);
+  else if(e.key==='r'||e.key==='R')replay();else if(e.key===' '){e.preventDefault();pause()}
+});
+// 설명 패널 높이를 가장 긴 단계에 맞춰 고정: 단계를 넘겨도 이전·다음 버튼 위치가 바뀌지 않게
+function fitStep(){
+  const st=document.querySelector('.step'),c=st.cloneNode(true),q=s=>c.querySelector(s);let mx=0;
+  c.removeAttribute('aria-live');c.setAttribute('aria-hidden','true');c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+  c.style.cssText=`position:absolute;visibility:hidden;left:-9999px;top:0;width:${st.offsetWidth}px;min-height:0`;
+  st.parentNode.appendChild(c);
+  const tag=c.querySelector('.tag'),h=c.querySelector('h2'),b=c.querySelector('.sb'),ins=c.querySelector('.ins span'),nb=c.querySelector('.nav button:last-child');
+  if(nb)nb.style.display='';
+  S.forEach(s=>{tag.textContent=s.tag;h.textContent=s.t;b.innerHTML=paraHTML(s.b);ins.innerHTML=s.i;mx=Math.max(mx,c.offsetHeight)});
+  c.remove();st.style.minHeight=Math.max(420,Math.ceil(mx))+'px';
+}
+fitStep();if(document.fonts)document.fonts.ready.then(()=>{setNote(S[cur].note);setHold(S[cur].hold);fitStep()});
+let fitT;addEventListener('resize',()=>{clearTimeout(fitT);fitT=setTimeout(()=>{fitStep();DR.refit(svg)},120)});
+go(AB.status(LID)==='done'?0:Math.min(AB.savedStep(LID),S.length-1));
+}
+</script>
+</body>
+</html>

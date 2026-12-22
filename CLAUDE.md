@@ -17,7 +17,7 @@ site/                    배포되는 정적 사이트 (이 폴더만 올리면 
   index.html             메인 (질문 카드, 목표별 경로 고르기, 이어서 보기, 섹션 카드)
   curriculum.js          window.AB: 코스(COURSES)·섹션(CURR)·레슨 데이터, 목표별 경로(PATHS), 진행률, 헤더·사이드바 마운트, 레슨 경로 표시(crumb) 자동 갱신
   draw.js                window.DR: 아이소메트릭 블록·연결선·자동 확대 그리기
-  <lesson>.html          레슨 90개 (모두 생성됨 — 직접 고치지 말 것, 아래 참고)
+  <lesson>.html          레슨 103개 (모두 생성됨 — 직접 고치지 말 것, 아래 참고)
   lesson.css             레슨 공통 스타일(색, 3단 배치, 한 화면 배치). 모든 레슨이 링크
   blueprints.html        설계도 목록
   bp-shop.html           설계도 원본(쇼핑몰) — 다른 설계도의 템플릿 역할. draw()가 svg._bp에 지금 단계의 블록·선을 남긴다(검사용)
@@ -60,7 +60,7 @@ tools/tests/             Playwright 검사 (shots/ 폴더에 이미지, check_*.
 - 레슨 id `index`의 출력 파일은 `index-lesson.html` (meta의 `file`). 메인 `index.html`을 덮어쓰지 않게 주의.
 - 새 레슨을 추가하면 `site/curriculum.js`의 해당 섹션에 `href, steps, min, level`을 넣어야 사이드바에서 열린다.
   `href`가 없는 레슨은 "준비 중"으로 보인다(로드맵 역할). 열린 레슨은 준비 중 레슨보다 앞에 둔다.
-  (현재 커리큘럼의 레슨 90개는 모두 열려 있다. 새 주제를 로드맵으로 보이려면 `href` 없이 추가.)
+  (현재 커리큘럼의 레슨 103개는 모두 열려 있다. 새 주제를 로드맵으로 보이려면 `href` 없이 추가.)
 - 코스: start(0단계 처음 시작) → cs(1단계) → be(2단계) → sys(3단계) → algo.
 - 섹션은 `id`(intro, code, tools / hw, ds, os, net, db / java, web, data, auth, test / conc, perf, ops, incident, arch / algo)로 참조한다. 번호(`no`)는 CURR 순서대로 자동.
 - 목표별 경로 `AB.PATHS`(curious, major, job, junior)는 레슨 id 묶음. 선택은 localStorage `ab.path`, 레슨 마지막 단계의 "다음 레슨"(`AB.next`)이 경로를 따른다.
@@ -166,3 +166,6 @@ const LEARN=[['배울 내용', 체크되는 단계 idx]];
    네트워크 레슨 5개(http-flow, tcp-udp, dns, https-tls, http2-3)와 세션·쿠키, CORS, OAuth, 실시간 통신에 그림 | 시퀀스 | 패킷 보기(`PKT`).
    프로토콜 색은 `tpl_seq.html`의 `PCOL`(Redis·WS·SSE 포함),
    실험실에 병목 찾기(weak-slow)와 DB 용량·복제 지연 계산(calc-db))
+13. ~~참고 사이트 4곳과 비교해 빠진 주제 보강~~ (완료: 레슨 13개 추가. 네트워크 ip-nat(PKT, PCOL에 ARP·ICMP)·proxy-cdn, DB nosql,
+   보안 crypto-basics·authz, 설계 consistent-hash·rate-limit·saga·msa·unique-id, 알고리즘 trie·bitmask·bloom-filter(CODE).
+   주제 목록만 참고하고 내용·예시는 독자적. 퀴즈·면접·용어·치트시트·목표별 경로도 함께)
