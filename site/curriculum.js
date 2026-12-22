@@ -178,7 +178,13 @@
 
   const ICON = {
     folder: c => `<svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true"><path d="M1 3a2 2 0 0 1 2-2h4.5l2 2H17a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2z" fill="${c}"/></svg>`,
-    doc: '<svg width="13" height="15" viewBox="0 0 14 16" aria-hidden="true"><path d="M2 1h7l4 4v9a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1z M9 1v4h4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
+    // 레슨 진행 고리: 안 봄 ○, 보는 중은 본 만큼 차오름, 다 봄 ✓ (준비 중은 .soon에서 점선)
+    ring: v => {
+      if (v && v.d) return '<svg class="ab-ring" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle class="ok" cx="8" cy="8" r="7.2"/><path class="ck" d="M4.7 8.3l2.2 2.2 4.4-4.6"/></svg>';
+      const C = 38.96, f = v && v.t ? Math.min(1, (v.s + 1) / v.t) : 0;  // C = 2π × 6.2
+      return '<svg class="ab-ring" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle class="bg" cx="8" cy="8" r="6.2"/>' +
+        (f ? `<circle class="fg" cx="8" cy="8" r="6.2" stroke-dasharray="${(C * f).toFixed(1)} ${C}" transform="rotate(-90 8 8)"/>` : '') + '</svg>';
+    },
     chev: '<svg class="ab-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     book: '<svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 3.5C4 2.5 6.5 2.5 9 4c2.5-1.5 5-1.5 7-.5V15c-2-1-4.5-1-7 .5-2.5-1.5-5-1.5-7-.5z M9 4v11.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
     flask: '<svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M7 2h4M7.5 2v5L3 15a1 1 0 0 0 .9 1.5h10.2A1 1 0 0 0 15 15l-4.5-8V2M5 11.5h8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
@@ -202,11 +208,11 @@
       const isOpen = f || (ctx.id && s === curSec) ? true : open && s.id in open ? open[s.id] : s === curSec;
       return `<details class="ab-sec" data-id="${s.id}"${isOpen ? ' open' : ''}><summary>${ICON.chev}${ICON.folder(s.color)}<span>${s.no}. ${s.name}</span></summary><ul>` +
         ls.map(l => {
-          const v = p[l.id], st = v ? (v.d ? '완료' : (v.s + 1) + '/' + v.t) : '';
+          const v = p[l.id], st = v ? (v.d ? '<i class="ab-sr">완료</i>' : (v.s + 1) + '/' + v.t) : '';
           const cur = l.id === ctx.id;
           return l.href
-            ? `<li><a class="${cur ? 'cur ' : ''}${v && v.d ? 'done' : ''}" href="${l.href}"${cur ? ' aria-current="page"' : ''}>${ICON.doc}<span>${l.name}</span><em>${st}</em></a></li>`
-            : `<li><span class="soon">${ICON.doc}<span>${l.name}</span><em>준비 중</em></span></li>`;
+            ? `<li><a class="${cur ? 'cur ' : ''}${v && v.d ? 'done' : ''}" href="${l.href}"${cur ? ' aria-current="page"' : ''}>${ICON.ring(v)}<span>${l.name}</span><em>${st}</em></a></li>`
+            : `<li><span class="soon">${ICON.ring(null)}<span>${l.name}</span><em>준비 중</em></span></li>`;
         }).join('') + '</ul></details>';
     };
     return COURSES.map(c => {
@@ -394,6 +400,10 @@
 .ab-sec li>a.cur{background:var(--l);font-weight:700;box-shadow:inset 3px 0 0 var(--acc)}
 .ab-sec li>a svg{color:var(--acc);flex:none}.ab-sec li>span.soon{color:var(--mute);opacity:.75}.ab-sec li>span svg{flex:none}
 .ab-sec li span{flex:1}.ab-sec em{font-style:normal;font-size:11px;font-weight:600;color:var(--mute);white-space:nowrap}.ab-sec a.done em{color:var(--acc)}
+.ab-ring .bg{fill:none;stroke:var(--mute);stroke-opacity:.45;stroke-width:1.6}.ab-ring .fg{fill:none;stroke:var(--acc);stroke-width:2.4;stroke-linecap:round}
+.ab-ring .ok{fill:var(--acc)}.ab-ring .ck{fill:none;stroke:var(--card);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ab-sec .soon .ab-ring .bg{stroke-dasharray:2.4 2.2}
+.ab-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .ab-none{color:var(--mute);font-size:14px;padding:12px 8px}
 .ab-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0;padding:16px 18px 18px;line-height:1.4;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}.ab-foot a{color:var(--mute);white-space:nowrap}.ab-foot a:hover{color:var(--ink)}
 
