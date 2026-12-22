@@ -7,7 +7,7 @@
     { id: 'cs', step: '1단계', name: 'CS 기초', desc: '어떤 언어와 프레임워크를 쓰든 바탕이 되는 네트워크, 운영체제, 데이터베이스, 자료구조.' },
     { id: 'be', step: '2단계', name: '백엔드 실전', desc: 'Java와 Spring으로 API를 만들고, DB를 다루고, 로그인을 지키고, 테스트하기까지.' },
     { id: 'sys', step: '3단계', name: '설계와 운영', desc: '요청이 몰려도 정확하고 빠르게, 배포하고 운영하고, 장애를 수습하고, 커지는 서비스를 설계하기. 설계도와 실험실 탭에서 직접 다뤄 볼 수 있어요.' },
-    { id: 'algo', step: '따로', name: '알고리즘', desc: '코딩 테스트에 필요한 복잡도, 정렬, 탐색, 그래프.' }
+    { id: 'algo', step: '따로', name: '알고리즘', desc: '코딩 테스트에 필요한 복잡도, 정렬, 탐색, 그래프. 그리고 엘리베이터·택배·신호등 같은 생활 속 시스템에 숨은 알고리즘.' }
   ];
   const CURR = [
     { id: 'intro', course: 'start', name: '컴퓨터와 웹 첫걸음', color: '#b07a9a', desc: '프로그램이 무엇이고, 웹 서비스는 어떤 부분들로 이루어져 있는지.', lessons: [
@@ -112,6 +112,7 @@
       { id: 'resilience', name: '장애 격리: 타임아웃과 서킷 브레이커', href: 'resilience.html', steps: 8, min: 13, level: '중급~심화' },
       { id: 'rate-limit', name: '속도 제한', href: 'rate-limit.html', steps: 8, min: 12, level: '중급' },
       { id: 'saga', name: '사가: 여러 서비스에 걸친 트랜잭션', href: 'saga.html', steps: 8, min: 13, level: '중급~심화' },
+      { id: 'card-pay', name: '카드 결제: 승인·매입·정산', href: 'card-pay.html', steps: 8, min: 13, level: '입문~중급' },
       { id: 'msa', name: '모놀리스와 마이크로서비스', href: 'msa.html', steps: 8, min: 12, level: '중급' },
       { id: 'unique-id', name: '분산 환경의 고유 ID', href: 'unique-id.html', steps: 8, min: 11, level: '중급' } ] },
     { id: 'algo', course: 'algo', name: '알고리즘 기초', color: '#a6687f', desc: '같은 답을 더 적은 연산으로 찾는 방법과 그 비용을 재는 법.', lessons: [
@@ -131,7 +132,12 @@
       { id: 'lru-cache', name: 'LRU 캐시 직접 만들기', href: 'lru-cache.html', steps: 8, min: 12, level: '중급' },
       { id: 'trie', name: '트라이: 자동 완성', href: 'trie.html', steps: 8, min: 11, level: '입문~중급' },
       { id: 'bitmask', name: '비트마스크', href: 'bitmask.html', steps: 8, min: 10, level: '입문~중급' },
-      { id: 'bloom-filter', name: '블룸 필터', href: 'bloom-filter.html', steps: 8, min: 11, level: '중급' } ] }
+      { id: 'bloom-filter', name: '블룸 필터', href: 'bloom-filter.html', steps: 8, min: 11, level: '중급' } ] },
+    { id: 'life', course: 'algo', name: '일상 속 알고리즘', color: '#7c9a6a', desc: '엘리베이터, 마트 계산대, 택배, 신호등처럼 매일 마주치는 시스템 속의 규칙. 서버 설계와 닮은 점이 많아요.', lessons: [
+      { id: 'elevator', name: '엘리베이터는 누구를 먼저 태울까', href: 'elevator.html', steps: 8, min: 11, level: '입문' },
+      { id: 'checkout-queue', name: '마트 계산대: 줄 하나 vs 여러 개', href: 'checkout-queue.html', steps: 8, min: 12, level: '입문~중급' },
+      { id: 'parcel-hub', name: '택배는 하룻밤에 어떻게 분류될까', href: 'parcel-hub.html', steps: 8, min: 10, level: '입문' },
+      { id: 'green-wave', name: '초록불이 이어지는 이유: 신호 연동', href: 'green-wave.html', steps: 8, min: 10, level: '입문' } ] }
   ];
   CURR.forEach((s, i) => { s.no = String(i + 1).padStart(2, '0'); });
 
@@ -143,6 +149,7 @@
       ['첫 코드', ['variables-types', 'control-flow', 'functions-stack']],
       ['개발 도구', ['terminal', 'git-basics']],
       ['인터넷 한 바퀴', ['http-flow', 'browser-render', 'dns']],
+      ['생활 속 알고리즘', ['elevator', 'checkout-queue', 'parcel-hub', 'green-wave']],
       ['다음 걸음', ['array-list', 'stack-queue', 'big-o']] ] },
     { id: 'major', name: '전공 공부', who: '컴퓨터 전공 공부를 시작했어요', color: '#6f9c91',
       desc: '수업에서 배우는 순서대로 컴퓨터 구조, 자료구조와 알고리즘, 운영체제, 네트워크, 데이터베이스를 그림으로.', groups: [
@@ -164,8 +171,8 @@
       desc: '매일 쓰는 코드의 속, 운영에서 바로 쓰는 도구, 장애와 설계, 다시 다지는 기본기.', groups: [
       ['지금 쓰는 코드 다시 보기', ['transactional', 'jpa-basics', 'n-plus-one', 'conn-pool', 'filter-interceptor', 'integration-test']],
       ['운영에서 바로 쓰는 것', ['logging', 'tracing', 'monitoring', 'k6', 'cloud-basics', 'k8s-basics', 'zero-downtime']],
-      ['장애와 설계', ['incident-response', 'resilience', 'rate-limit', 'scale-out', 'proxy-cdn', 'mq', 'saga', 'msa', 'websocket', 'replication', 'consistent-hash', 'unique-id', 'locks']],
-      ['기본기 다지기', ['index', 'join-plan', 'nosql', 'isolation', 'memory', 'jvm-gc', 'java-generics', 'http2-3', 'crypto-basics']] ] }
+      ['장애와 설계', ['incident-response', 'resilience', 'rate-limit', 'scale-out', 'proxy-cdn', 'mq', 'saga', 'card-pay', 'msa', 'websocket', 'replication', 'consistent-hash', 'unique-id', 'locks']],
+      ['기본기 다지기', ['index', 'join-plan', 'nosql', 'isolation', 'memory', 'jvm-gc', 'java-generics', 'http2-3', 'crypto-basics', 'checkout-queue']] ] }
   ];
 
 

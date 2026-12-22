@@ -25,7 +25,9 @@
   <url><loc>https://algo-bomyeon.vercel.app/bp-video.html</loc></url>
   <url><loc>https://algo-bomyeon.vercel.app/browser-render.html</loc></url>
   <url><loc>https://algo-bomyeon.vercel.app/cache-aside.html</loc></url>
+  <url><loc>https://algo-bomyeon.vercel.app/card-pay.html</loc></url>
   <url><loc>https://algo-bomyeon.vercel.app/cheatsheet.html</loc></url>
+  <url><loc>https://algo-bomyeon.vercel.app/checkout-queue.html</loc></url>
   <url><loc>https://algo-bomyeon.vercel.app/cicd.html</loc></url>
   <url><loc>https://algo-bomyeon.vercel.app/client-server.html</loc></url>
   <url><loc>https://algo-bomyeon.vercel.app/cloud-basics.html</loc></url>
@@ -42,11 +44,13 @@
   <url><loc>https://algo-bomyeon.vercel.app/docker.html</loc></url>
   <url><loc>https://algo-bomyeon.vercel.app/dp-apply.html</loc></url>
   <url><loc>https://algo-bomyeon.vercel.app/dp-basics.html</loc></url>
+  <url><loc>https://algo-bomyeon.vercel.app/elevator.html</loc></url>
   <url><loc>https://algo-bomyeon.vercel.app/error-response.html</loc></url>
   <url><loc>https://algo-bomyeon.vercel.app/filter-interceptor.html</loc></url>
   <url><loc>https://algo-bomyeon.vercel.app/functions-stack.html</loc></url>
   <url><loc>https://algo-bomyeon.vercel.app/git-basics.html</loc></url>
   <url><loc>https://algo-bomyeon.vercel.app/greedy.html</loc></url>
+  <url><loc>https://algo-bomyeon.vercel.app/green-wave.html</loc></url>
   <url><loc>https://algo-bomyeon.vercel.app/hash-table.html</loc></url>
   <url><loc>https://algo-bomyeon.vercel.app/http-flow.html</loc></url>
   <url><loc>https://algo-bomyeon.vercel.app/http2-3.html</loc></url>
@@ -81,6 +85,7 @@
   <url><loc>https://algo-bomyeon.vercel.app/normalize.html</loc></url>
   <url><loc>https://algo-bomyeon.vercel.app/nosql.html</loc></url>
   <url><loc>https://algo-bomyeon.vercel.app/oauth.html</loc></url>
+  <url><loc>https://algo-bomyeon.vercel.app/parcel-hub.html</loc></url>
   <url><loc>https://algo-bomyeon.vercel.app/password-hash.html</loc></url>
   <url><loc>https://algo-bomyeon.vercel.app/practice.html</loc></url>
   <url><loc>https://algo-bomyeon.vercel.app/prefix-sum.html</loc></url>

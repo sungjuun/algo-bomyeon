@@ -202,7 +202,7 @@ const STAGES=[
   p:['고속도로에서 사고가 났어요. 차들이 느려진 것이 대표속도에 드러나려면 몇 분이 걸려요. 그래서 <b>유고 접수</b>가 관제센터 입력, 기관 연계, 운전자 제보를 받아 바로 반영해요. 같은 사고를 여러 사람이 제보하면 위치와 시간이 가까운 것끼리 하나로 합쳐요.','유고가 확정되면 해당 링크를 <b>통제·정체</b>로 표시하고, 경로 서버는 그 링크를 피하는 길을 다시 계산해요. 그 길을 지나갈 예정인 차에는 앱 API의 <b>실시간 연결</b>로 "앞 2km 사고, 우회 경로 안내"를 보내고, 방송·전광판으로도 내보내요. 대표속도도 5분 창을 1분마다 밀어 가며 더 자주 갱신해요.'],
   nodes:['cars','col','raw','queue','mm','map','agg','speed','db','api','route','inc','bcast'],count:{mm:16,route:8},
   links:[['cars','col','req'],['col','raw','write'],['col','queue','job'],['queue','mm','job'],['mm','map','req'],['mm','agg','job'],['agg','speed','write'],['agg','db','write'],['cars','api','req'],['api','route','req'],['route','speed','req'],['inc','speed','write'],['inc','bcast','job'],['route','api','req'],['api','cars','req']]},
- {t:'출퇴근 몰림과 전국 확장',les:['consistent-hash','scale-out','monitoring'],chips:['3M','피크 60만','43억','120','1분'],
+ {t:'출퇴근 몰림과 전국 확장',les:['consistent-hash','scale-out','monitoring','green-wave'],chips:['3M','피크 60만','43억','120','1분'],
   p:['평일 아침 8시, 300만 대가 동시에 달려요. 수집 큐를 <b>지역 타일</b>이나 차량 ID로 수십 개 파티션으로 나누고, 맵매칭 서버도 파티션 수만큼 늘려요. 경로 서버는 그래프를 통째로 메모리에 들고 있어야 해서, 서버를 늘릴 때마다 각자 도로망과 속도를 받아 올려요.','가장 중요한 숫자는 "<b>점이 들어와서 도로 색이 바뀌기까지</b>"예요. 수집 큐의 밀림, 맵매칭 성공률, 링크별 표본 수, 경로 응답 시간을 대시보드로 보고, 반영이 2분 넘게 늦어지면 경보가 가요. 표본이 적은 새벽이나 시골 도로는 이력 패턴으로 빈칸을 채워요.'],
   nodes:['cars','col','raw','queue','mm','map','agg','speed','db','api','route','inc','bcast'],count:{col:8,queue:32,mm:40,agg:10,route:20},labels:{queue:'지역별\n수집 큐'},
   desc:{queue:{d:'지역 타일(또는 차량 ID)로 파티션을 나눠요. 한 차량의 점은 늘 같은 파티션으로 가서 순서가 지켜지고, 맵매칭 서버는 파티션을 나눠 맡아요.',lesson:'consistent-hash'}},
