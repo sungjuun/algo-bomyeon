@@ -19,156 +19,415 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <!--meta:end-->
-<meta name="claude:search" content="매일 쓰는 개발 기술의 속을 한 단계씩 들여다보는 인터랙티브 강의 사이트의 메인 페이지. 왼쪽에 섹션별 폴더와 레슨 목록이 있는 목차 트리, 이어서 보기 카드, 진행 막대, 섹션 카드가 있다. 대학생, 취준생, 저년차 개발자를 위해 CS 기초(네트워크, 운영체제, 데이터베이스, 자료구조), 백엔드 실전(웹 API, 인증, 동시성, 캐시, 배포), 설계와 운영, 알고리즘을 단계별 코스로 묶은 차분한 회녹색 톤의 강의 허브.">
+<meta name="claude:search" content="매일 쓰는 개발 기술의 속을 한 단계씩 들여다보는 인터랙티브 강의 사이트의 메인 페이지. 왼쪽에 섹션별 폴더와 레슨 목록이 있는 목차 트리, 질문을 고르면 그 레슨의 아이소메트릭 그림에서 요청이 움직이는 미리보기, 이어서 보기 카드, 단계마다 한 칸인 코스 로드맵과 진행 고리, 설계도·실험실·치트시트 소개가 있다. 대학생, 취준생, 저년차 개발자를 위해 CS 기초(네트워크, 운영체제, 데이터베이스, 자료구조), 백엔드 실전(웹 API, 인증, 동시성, 캐시, 배포), 설계와 운영, 알고리즘을 단계별 코스로 묶은 차분한 회녹색 톤의 강의 허브.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#eef1ed;--card:#fafbf9;--ink:#2f3833;--mute:#6f7a74;--line:#d3dad4;--l:#e3e9e4;--p:#e6edf2;--pB:#4f7290;--acc:#6f9c91;--accD:#4f7a70;--accI:#fff;--soft:0 1px 2px rgba(40,50,45,.05),0 4px 14px rgba(40,50,45,.05)}
-:root[data-theme=dark]{color-scheme:dark;--bg:#181d1b;--card:#1f2523;--ink:#dce3de;--mute:#93a09a;--line:#323b37;--l:#252c29;--p:#232d35;--pB:#9db8cf;--acc:#7faea3;--accD:#9fc9be;--accI:#141917;--soft:none}
+:root{color-scheme:light;--bg:#eef1ed;--card:#fafbf9;--ink:#2f3833;--mute:#6f7a74;--line:#d3dad4;--l:#e3e9e4;--p:#e6edf2;--pB:#4f7290;--acc:#6f9c91;--accD:#4f7a70;--accI:#fff;--grid:#cdd5ce;--red:#c4654f;--redS:#f5e4de;--soft:0 1px 2px rgba(40,50,45,.05),0 4px 14px rgba(40,50,45,.05)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#181d1b;--card:#1f2523;--ink:#dce3de;--mute:#93a09a;--line:#323b37;--l:#252c29;--p:#232d35;--pB:#9db8cf;--acc:#7faea3;--accD:#9fc9be;--accI:#141917;--grid:#303935;--red:#d98a76;--redS:#3a2723;--soft:none}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);word-break:keep-all;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;font:15.5px/1.7 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
-h1,h2,p{margin:0}a{color:inherit}
+h1,h2,h3,p{margin:0}a{color:inherit}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--pB);outline-offset:2px}
 .card{background:var(--card);border:1.5px solid var(--line);border-radius:8px;box-shadow:var(--soft)}
 .mono{font-family:"JetBrains Mono",monospace}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+main{padding:30px 32px 40px;display:flex;flex-direction:column;gap:30px;max-width:1400px;container-type:inline-size}
+
+/* ① 첫 줄: 무엇을 하는 곳인지 + 시작(처음) / 이어서 보기(다시 온 사람) */
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,390px);gap:24px 48px;align-items:center;padding:4px 4px 0}
+.eyebrow{font-size:13.5px;font-weight:700;color:var(--accD)}
+.top h1{margin:10px 0 14px;font-size:clamp(32px,2.9vw,46px);line-height:1.15;font-weight:800;letter-spacing:-.035em}
+.lead{font-size:16.5px;color:var(--mute);max-width:620px;line-height:1.65}
+.pts{display:flex;flex-wrap:wrap;gap:8px 20px;margin:18px 0 0;padding:0;list-style:none;font-size:14px;font-weight:600}
+.pts li{display:flex;align-items:center;gap:7px}.pts svg{color:var(--acc);flex:none}
+.go{display:flex;flex-direction:column;gap:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 22px;border-radius:9px;font-weight:700;font-size:16.5px;text-decoration:none;border:1.5px solid var(--line);background:var(--card)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accI);box-shadow:var(--soft)}
+.btn.pri:hover{filter:brightness(1.05)}.btn:not(.pri):hover{border-color:var(--acc)}
+.go small{font-size:12.5px;color:var(--mute);text-align:center}
+.resume{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:18px 20px;text-decoration:none}
+.resume:hover{border-color:var(--acc)}
+.resume .rg{grid-row:span 3;display:flex}
+.resume .ab-ring .bg{stroke-width:3.4}.resume .ab-ring .fg{stroke-width:4.4}
+.resume small{font-size:12.5px;color:var(--mute)}
+.resume b{font-size:19px;font-weight:800;line-height:1.35}
+.resume .ar{grid-row:span 3;width:46px;height:46px;border-radius:50%;background:var(--acc);color:var(--accI);display:grid;place-items:center;font-size:19px}
+.all{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mute)}
+.all b{font:inherit;font-weight:700;color:var(--ink)}
+@container (max-width:880px){.top{grid-template-columns:minmax(0,1fr)}.go{max-width:440px}}
+
+/* ② 질문을 고르면 그 레슨의 그림이 움직여요 */
+.demo{display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr);overflow:hidden}
+.ql{display:flex;flex-direction:column;gap:6px;padding:16px 14px;border-right:1.5px solid var(--line)}
+.ql h2{font-size:13px;font-weight:700;color:var(--mute);margin:2px 10px 6px}
+.qi{position:relative;display:flex;flex-direction:column;gap:4px;text-align:left;padding:12px 14px 16px;border-radius:9px;border:1.5px solid transparent;background:none;cursor:pointer;transition:background .15s,border-color .15s}
+.qi:hover{background:var(--l)}
+.qi.on{background:var(--bg);border-color:var(--line)}
+.qi .k{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--mute)}
+.qi .k i{width:9px;height:9px;border-radius:2px;background:var(--qc)}
+.qi b{font-size:15.5px;line-height:1.45;font-weight:700}
+.qi .m{font-size:12.5px;color:var(--mute)}
+.qi .m em{font-style:normal;font-weight:700;color:var(--accD)}
+.qi .pg{position:absolute;left:14px;right:14px;bottom:7px;height:3px;border-radius:2px;background:var(--line);overflow:hidden;opacity:0;transition:opacity .2s}
+.qi.on .pg{opacity:1}.qi .pg i{display:block;height:100%;width:0;background:var(--qc)}
+.st{display:flex;flex-direction:column;background:var(--bg);container-type:inline-size}
+svg#hero{display:block;width:100%;flex:1 1 auto;min-height:380px}
+svg#hero .scene{animation:sc .45s ease both}
+@keyframes sc{from{opacity:0;transform:translateY(8px)}}
+.cap{display:flex;align-items:center;gap:18px;padding:13px 20px 15px;border-top:1.5px solid var(--line);background:var(--card)}
+.cap p{flex:1;font-size:14px;line-height:1.6}
+.cap a{flex:none;font-weight:700;font-size:14px;color:var(--accD);text-decoration:none;white-space:nowrap}
+.cap a:hover{text-decoration:underline}
+@container (max-width:560px){.cap{flex-direction:column;align-items:flex-start;gap:6px}}  /* 그림 칸이 좁으면 요약 아래에 링크 */
+@container (max-width:760px){
+  .demo{grid-template-columns:minmax(0,1fr)}
+  .ql{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1.5px solid var(--line);padding:12px;scroll-snap-type:x mandatory;scroll-padding-inline:12px;scrollbar-width:none}
+  .ql h2{display:none}.qi{flex:0 0 76%;scroll-snap-align:start}
+}
+
+/* ③ 코스: 단계 흐름 + 섹션은 한 줄씩 */
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.sh h2{font-size:22px;font-weight:800;letter-spacing:-.02em}.sh span{font-size:13px;color:var(--mute)}
+#courses{container-type:inline-size}
+.road{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:0;padding:0;list-style:none}
+.col{display:flex;flex-direction:column;background:var(--card);border:1.5px solid var(--line);border-radius:8px;box-shadow:var(--soft);padding:15px 9px 8px;scroll-margin-top:80px}
+.col.side{border-style:dashed;background:none;box-shadow:none}
+.ch{padding:0 7px 10px}
+.ch small{font:700 11.5px "JetBrains Mono",monospace;color:var(--accD)}
+.ch h3{font-size:17px;font-weight:800;margin:1px 0 9px;letter-spacing:-.02em}
+.ch .pb{display:block;height:4px;border-radius:2px;background:var(--l);overflow:hidden}.ch .pb i{display:block;height:100%;background:var(--acc)}
+.ch em{display:block;font-style:normal;font-size:12px;color:var(--mute);margin-top:6px}
+.ch em b{font-weight:700;color:var(--accD)}
+.col ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.sr{display:flex;align-items:flex-start;gap:9px;padding:8px 7px;border-radius:7px;text-decoration:none}
+.sr:hover{background:var(--l)}
+.sr .ab-ring{flex:none;margin-top:2px}
+.sr b{display:block;font-size:14.5px;font-weight:700;line-height:1.35}
+.sr small{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--mute);margin-top:2px}
+.sr small i{width:7px;height:7px;border-radius:2px;background:var(--sc);flex:none}
+.sr small span{font:600 11.5px "JetBrains Mono",monospace}
+@container (max-width:860px){.road{grid-template-columns:repeat(2,minmax(0,1fr))}.col.side{grid-column:1/-1}}
+@container (max-width:500px){.road{grid-template-columns:minmax(0,1fr)}}
+
+/* ④ 레슨 밖에서도 */
+.mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.mc{display:flex;flex-direction:column;gap:6px;padding:0 0 18px;text-decoration:none;overflow:hidden}
+.mc:hover{border-color:var(--acc)}
+.mc .mini{display:block;width:100%;height:180px;background:var(--bg);border-bottom:1.5px solid var(--line);margin-bottom:8px}
+.mc .t,.mc .d,.mc .c{margin:0 20px}
+.mc .t{font-size:17px;font-weight:800}
+.mc .d{font-size:13.5px;color:var(--mute);line-height:1.55;flex:1}
+.mc .c{font-size:13px;font-weight:700;color:var(--accD);margin-top:4px}
+.mc .sheet{display:flex;flex-direction:column;justify-content:center;gap:9px;padding:16px 22px}
+.sheet div{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;align-items:center;font-size:12.5px}
+.sheet div b{font-weight:700}
+.sheet div span{font:600 11.5px "JetBrains Mono",monospace;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@container (max-width:800px){.mgrid{grid-template-columns:minmax(0,1fr)}}
+
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--mute);padding-top:12px;border-top:1px solid var(--line)}
+#reset{margin-left:8px;font:inherit;color:var(--ink);background:none;border:1.5px solid var(--line);border-radius:999px;padding:1px 10px;cursor:pointer}
+
+@media(max-width:640px){
+  main{padding:18px 14px 30px;gap:24px}
+  .top h1{font-size:29px}.lead{font-size:15.5px}
+  .go{max-width:none}
+  svg#hero{flex:none;min-height:0;height:auto;aspect-ratio:4/3}
+}
 </style>
 </head>
 <body>
-<style>
-main{padding:22px 28px 36px;display:flex;flex-direction:column;gap:22px;max-width:1400px}
-</style>
 <header id="hdr" class="ab-hdr"></header>
 <div class="ab-layout"><aside id="side" class="ab-side" aria-label="전체 목차"></aside><div class="ab-body">
 <main>
 
-<style>
-.hero{padding:34px 36px;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);gap:36px;align-items:center}
-@media(max-width:1180px){.hero{grid-template-columns:minmax(0,1fr)}}
-.eyebrow{font-size:13px;color:var(--accD);font-weight:600}
-.hero h1{margin:0 0 14px;font-size:clamp(30px,2.6vw,40px);line-height:1.2;font-weight:800;letter-spacing:-.03em}
-.hero p.lead{font-size:16px;color:var(--mute);max-width:460px}
-.btns{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 20px;border-radius:6px;font-weight:600;text-decoration:none;border:1.5px solid var(--line);background:var(--card)}
-.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accI)}
-.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.q{display:flex;flex-direction:column;gap:10px;padding:16px 18px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);text-decoration:none;color:var(--ink);min-height:150px;transition:border-color .15s,transform .15s}
-a.q:hover{border-color:var(--qc);transform:translateY(-2px)}
-.q .k{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--mute)}
-.q .k i{width:9px;height:9px;border-radius:2px;background:var(--qc)}
-.q b{font-size:16.5px;line-height:1.45;font-weight:700;flex:1}
-.q .d{display:flex;gap:4px}.q .d span{width:8px;height:8px;border-radius:50%;border:1.3px solid var(--qc)}.q .d span.f{background:var(--qc)}
-.q .f2{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--mute)}
-.q .f2 em{font-style:normal;font-weight:700;color:var(--ink)}
-div.q{opacity:.7}
-</style>
-<section class="card hero">
+<section class="top" aria-labelledby="ttl">
   <div>
-    <h1>궁금했던 그 순간,<br>알고 보면 단계의 연속이에요</h1>
-    <p class="lead">매일 쓰지만 속은 잘 몰랐던 기술을 질문 하나에서 시작해, 실제로 무슨 일이 일어나는지 한 단계씩 움직이며 봅니다.</p>
-    <div class="btns"><a class="btn pri" id="startBtn" href="session-cookie.html">처음부터 시작하기 <span aria-hidden="true">→</span></a><a class="btn" href="#courses">코스 둘러보기</a></div>
+    <p class="eyebrow">CS 기초부터 백엔드 실전까지 · 레슨 <span id="nLes">108</span>개</p>
+    <h1 id="ttl">궁금했던 그 순간,<br>알고 보면 단계의 연속이에요</h1>
+    <p class="lead">로그인, 동시 요청, 캐시, 배포처럼 매일 쓰지만 속은 몰랐던 기술을, 요청이 실제로 오가는 그림으로 한 단계씩 따라가요.</p>
+    <ul class="pts">
+      <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>움직이는 그림</li>
+      <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>레슨마다 퀴즈와 면접 질문</li>
+      <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>로그인 없이 무료</li>
+    </ul>
   </div>
-  <div class="qs" id="qs" aria-label="질문으로 시작하기"></div>
+  <div id="go" class="go">
+    <a class="btn pri" id="startBtn" href="what-is-program.html">처음부터 시작하기 <span aria-hidden="true">→</span></a>
+    <a class="btn" href="#courses">코스 둘러보기</a>
+    <small id="first">첫 레슨 · 프로그램과 프로그래밍 언어 · 약 10분</small>
+  </div>
 </section>
 
-<style>
-.row{display:flex;gap:16px;flex-wrap:wrap}
-.cont{flex:2 1 440px;display:flex;gap:18px;align-items:center;padding:18px 22px;text-decoration:none}
-.cont:hover{border-color:var(--acc)}
-.cont small{font-size:12px;color:var(--mute)}
-.cont b{display:block;font-size:19px;font-weight:800;margin-top:2px}
-.bar{height:6px;border-radius:3px;background:var(--l);margin-top:10px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
-.arrow{width:44px;height:44px;flex:none;border-radius:50%;background:var(--acc);color:var(--accI);display:grid;place-items:center;font-size:18px}
-</style>
-<section class="row">
-  <a class="card cont" id="cont" href="session-cookie.html">
-    <div style="flex:1"><small id="contK">처음이라면 여기부터 · 02. 인증과 보안</small><b id="contT">세션과 쿠키</b><div class="bar"><i id="contBar" style="width:0%"></i></div><small id="contS" style="display:block;margin-top:6px">10단계 · 약 12분</small></div>
-    <span class="arrow" aria-hidden="true">→</span>
-  </a>
+<section class="card demo" aria-label="질문으로 시작하기">
+  <div class="ql" id="ql"><h2>이런 게 궁금했다면</h2></div>
+  <div class="st">
+    <svg id="hero" role="img" aria-label="레슨 그림 미리보기"></svg>
+    <div class="cap"><p id="take"></p><a id="heroGo" href="session-cookie.html">레슨에서 단계별로 보기 →</a></div>
+  </div>
 </section>
 
-<style>
-.sh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
-.sh h2{font-size:22px;font-weight:800;letter-spacing:-.02em}.sh span{font-size:13px;color:var(--mute)}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-@media(max-width:1180px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.sc{display:flex;flex-direction:column;gap:10px;padding:18px 20px;min-height:200px;text-decoration:none}
-a.sc:hover{border-color:var(--acc)}
-.sc .t{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mute)}.sc .t span:nth-child(3){flex:1}
-.sc b{font-size:18px;font-weight:800}
-.sc p{font-size:13.5px;color:var(--mute);line-height:1.55;flex:1}
-.sc .pr{font-size:12px;color:var(--mute)}
-.sc .ready{font-size:12px;color:var(--accD);font-weight:600}
-.cr+.cr{margin-top:26px}
-.ch{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-.ch small{font:700 12px "JetBrains Mono",monospace;color:var(--accD);background:var(--l);border-radius:999px;padding:1px 10px}
-.ch h3{margin:0;font-size:18px;font-weight:800}.ch p{font-size:13.5px;color:var(--mute);flex-basis:100%}
-</style>
-<section id="courses">
-  <div class="sh"><h2>코스 둘러보기</h2><span id="secInfo"></span></div>
-  <div id="grid"></div>
+<section id="courses" aria-labelledby="crsT">
+  <div class="sh"><h2 id="crsT">코스</h2><span id="secInfo"></span></div>
+  <ol class="road" id="road" aria-label="코스 순서"></ol>
 </section>
 
-<footer style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--mute);padding-top:10px;border-top:1px solid var(--line)">
+<section aria-labelledby="moreT">
+  <div class="sh"><h2 id="moreT">레슨 밖에서도</h2><span>배운 걸 큰 그림과 문제로 확인해요</span></div>
+  <div class="mgrid">
+    <a class="card mc" href="blueprints.html"><svg class="mini" id="m1" aria-hidden="true"></svg><b class="t">설계도</b><p class="d">사용자가 늘 때 서비스 구조가 어떻게 바뀌는지, 쇼핑몰·채팅·결제 같은 서비스를 6단계로 키워 봐요.</p><span class="c">설계도 11개 →</span></a>
+    <a class="card mc" href="lab.html"><svg class="mini" id="m2" aria-hidden="true"></svg><b class="t">실험실</b><p class="d">장애가 난 상황에서 원인을 찾아 고쳐 봐요. 그림에서 약점 찾기와 숫자로 어림하는 계산 문제도 있어요.</p><span class="c">장애 해결 23개 →</span></a>
+    <a class="card mc" href="cheatsheet.html"><div class="mini sheet" aria-hidden="true">
+      <div><b>세션과 쿠키</b><span>로그인 → 세션 → 쿠키</span></div>
+      <div><b>캐시</b><span>MISS 300ms · HIT 3ms</span></div>
+      <div><b>격리 수준</b><span>기본 REPEATABLE READ</span></div>
+      <div><b>HTTP/2·3</b><span>멀티플렉싱 · QUIC</span></div>
+    </div><b class="t">치트시트</b><p class="d">섹션마다 핵심 흐름과 용어를 한 장으로 모았어요. 면접 전에 훑어보기 좋아요.</p><span class="c">섹션 20개 →</span></a>
+  </div>
+</section>
+
+<footer>
   <span>알고 보면 · 매일 쓰는 기술의 속을 한 단계씩</span>
-  <span>본 레슨은 로그인 없이 이 브라우저에만 기록돼요 <button id="reset" type="button" hidden style="margin-left:8px;font:inherit;color:var(--ink);background:none;border:1.5px solid var(--line);border-radius:999px;padding:1px 10px;cursor:pointer">기록 지우기</button></span>
+  <span>본 레슨은 로그인 없이 이 브라우저에만 기록돼요 <button id="reset" type="button" hidden>기록 지우기</button></span>
 </footer>
 </main>
 </div></div>
 
 <script src="curriculum.js"></script>
+<script src="draw.js"></script>
 <script>
 {
-const $=id=>document.getElementById(id);
-AB.mount({page:'home'});
-const all=AB.all(),P=AB.progress();
-const ready=all.filter(l=>l.href);
-$('q').addEventListener('input',e=>AB.filter(e.target.value));
+const $ = id => document.getElementById(id);
+AB.mount({ page: 'home' });
+const all = AB.all(), P = AB.progress(), ready = all.filter(l => l.href);
+$('q').addEventListener('input', e => AB.filter(e.target.value));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const NS = 'http://www.w3.org/2000/svg';
+const mkE = svg => (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); (p || svg).appendChild(e); return e; };
+const mkT = E => (g, x, y, s, o) => { const t = E('text', Object.assign({ x, y, 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--ink)', 'font-family': 'Pretendard Variable, Pretendard, system-ui, sans-serif' }, o || {}), g); t.textContent = s; return t; };
+const ST = { stroke: 'var(--ink)', 'stroke-width': 1.4, 'stroke-linejoin': 'round' };
+// 진행 고리 (사이드바와 같은 모양, 크기만 다르게)
+function ring(f, s) {
+  const c = s / 2, r = c - 2.2, C = 2 * Math.PI * r, k = s / 16;
+  if (f >= 1) return `<svg class="ab-ring" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" aria-hidden="true"><circle class="ok" cx="${c}" cy="${c}" r="${c - .8}"/><path class="ck" d="M${c - 3.3 * k},${c + .3 * k}l${2.2 * k},${2.2 * k} ${4.4 * k},${-4.6 * k}"/></svg>`;
+  return `<svg class="ab-ring" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" aria-hidden="true"><circle class="bg" cx="${c}" cy="${c}" r="${r}"/>` +
+    (f > 0 ? `<circle class="fg" cx="${c}" cy="${c}" r="${r}" stroke-dasharray="${(C * f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${c} ${c})"/>` : '') + '</svg>';
+}
+const doneN = ls => ls.filter(l => AB.status(l.id) === 'done').length;
+const frac = ls => ls.length ? ls.reduce((a, l) => { const v = P[l.id]; return a + (v ? (v.d ? 1 : (v.s + 1) / v.t) : 0); }, 0) / ls.length : 0;  // 보는 중인 레슨은 본 만큼
+const hours = ls => { const m = ls.reduce((a, l) => a + (l.min || 10), 0); return m >= 90 ? `약 ${Math.round(m / 60)}시간` : `약 ${m}분`; };
+$('nLes').textContent = ready.length;
 
-// 질문 카드
-const QS=[
- ['session-cookie','로그인하고 나면, 서버는 나를 어떻게 기억할까?'],
- ['seonchaksun','200명이 동시에 누르면, 정원 100명을 정확히 지킬 수 있을까?'],
- ['cache-aside','같은 페이지를 두 번째 열면 왜 더 빠를까?'],
- ['cicd','git push를 누른 뒤, 코드는 어떻게 사용자에게 닿을까?']
+// ── ① 처음 온 사람: 시작 버튼 / 다시 온 사람: 이어서 보기
+{
+  const firstReady = ready.find(l => AB.status(l.id) !== 'done') || ready[0];
+  $('startBtn').href = firstReady.href;
+  $('first').textContent = `첫 레슨 · ${firstReady.name} · 약 ${firstReady.min}분`;
+  if (AB.hasProgress()) {
+    const last = AB.last() && AB.find(AB.last());
+    let t = last && last.href ? last : firstReady, v = P[t.id], kind = '이어서 보기';
+    if (v && v.d) { const nx = AB.next(t.id); if (nx) { t = nx; v = P[t.id]; kind = '다음 레슨'; } else kind = '다시 보기'; }
+    const f = v ? (v.d ? 1 : (v.s + 1) / v.t) : 0, d = doneN(ready);
+    $('go').outerHTML = `<a class="card resume" href="${t.href}">${'<span class="rg">' + ring(f, 44) + '</span>'}
+      <small>${kind} · ${t.sec.no}. ${esc(t.sec.name)}</small><span class="ar" aria-hidden="true">→</span>
+      <b>${esc(t.name)}</b>
+      <small>${v && !v.d ? `${v.t}단계 중 ${v.s + 1}단계` : `${t.steps}단계 · 약 ${t.min}분`}</small>
+      <span class="all">${d ? `<span>전체 레슨 <b>${ready.length}개 중 ${d}개</b> 다 봤어요</span><span>${Math.round(d / ready.length * 100)}%</span>` : `<span>전체 레슨 ${ready.length}개 · 끝까지 본 레슨은 아직 없어요</span>`}</span></a>`;
+  }
+}
+
+// ── ② 질문을 고르면 그 레슨의 그림이 움직여요 (레슨과 같은 블록·연결선·토큰)
+// legs: 한 칸 = 같은 순간에 움직이는 토큰들 [from, to, kind, 말풍선, 글자]. notes: [노드, 글, 몇 번째 이동이 도착한 뒤부터]
+const SC = [
+  { id: 'session-cookie', q: '로그인하고 나면, 서버는 나를 어떻게 기억할까?',
+    N: { minji: { x: 95, y: 285, label: '성준', k: 'person' }, web: { x: 240, y: 230, label: '브라우저', k: 'laptop' },
+         srv: { x: 470, y: 190, label: '쇼핑몰 서버', sub: '로그인·장바구니', k: 'server' }, sess: { x: 665, y: 125, label: '세션\n저장소', sub: 'Redis', k: 'store', icon: 'key' } },
+    LINKS: [['minji', 'web'], ['web', 'srv'], ['srv', 'sess']],
+    legs: [[['web', 'srv', 'cred', 'POST /login']], [['srv', 'sess', 'q', '세션 저장']], [['srv', 'web', 'cookie', 'Set-Cookie']],
+           [['web', 'srv', 'cookie', 'GET /cart']], [['srv', 'sess', 'q', '7f3a?']], [['sess', 'srv', 'q', '성준']], [['srv', 'web', 'ok', '성준님 장바구니']]],
+    notes: [['sess', '7f3a → 성준', 1]],
+    take: '로그인하면 서버가 세션 저장소에 "7f3a = 성준"을 적어 두고, 브라우저는 그 번호를 쿠키에 담아 요청마다 보여 줘요.' },
+  { id: 'seonchaksun', q: '200명이 동시에 누르면, 정원 100명을 정확히 지킬 수 있을까?',
+    N: { users: { x: 100, y: 280, label: '사용자 200명', k: 'crowd' }, api: { x: 330, y: 235, label: 'API 서버', sub: 'Spring Boot', k: 'server', icon: 'api' },
+         db: { x: 585, y: 335, label: 'MySQL', sub: '이벤트·신청 내역', k: 'db', icon: 'db' } },
+    LINKS: [['users', 'api'], ['api', 'db']],
+    legs: [[['users', 'api', 'q', '', 'A'], ['users', 'api', 'q', '', 'B'], ['users', 'api', 'q', '동시에 신청', 'C']],
+           [['api', 'db', 'q', '', 'A'], ['api', 'db', 'q', '', 'B'], ['api', 'db', 'q', 'count 읽기', 'C']],
+           [['db', 'api', 'q', '', 'A'], ['db', 'api', 'q', '', 'B'], ['db', 'api', 'q', '셋 다 20', 'C']],
+           [['api', 'db', 'bad', '', 'A'], ['api', 'db', 'bad', '', 'B'], ['api', 'db', 'bad', '셋 다 21 저장', 'C']]],
+    notes: [['db', 'count = 21 (기대 23)', 3]],
+    take: '셋이 같은 20을 읽고 각자 21을 쓰면, 신청은 3건인데 카운트는 1만 올라요. 그래서 정원보다 많이 받아 버려요.' },
+  { id: 'cache-aside', q: '같은 페이지를 두 번째 열면 왜 더 빠를까?',
+    N: { minji: { x: 75, y: 320, label: '성준', k: 'person' }, web: { x: 215, y: 265, label: '브라우저', k: 'laptop' }, app: { x: 420, y: 250, label: '앱 서버', sub: '상품 상세 API', k: 'server' },
+         cache: { x: 620, y: 105, label: '캐시', sub: 'Redis', k: 'redis' }, db: { x: 620, y: 360, label: '상품 DB', sub: 'products', k: 'db' } },
+    LINKS: [['minji', 'web'], ['web', 'app'], ['app', 'cache'], ['app', 'db']],
+    legs: [[['web', 'app', 'q', 'GET /products/42']], [['app', 'cache', 'q', 'product:42 ?']], [['cache', 'app', 'bad', 'MISS']], [['app', 'db', 'q', '조인 쿼리']],
+           [['db', 'app', 'ok', '300ms']], [['app', 'cache', 'ok', '저장 (TTL 5분)']], [['web', 'app', 'q', '두 번째 요청']], [['app', 'cache', 'q', 'product:42 ?']],
+           [['cache', 'app', 'ok', 'HIT']], [['app', 'web', 'ok', '3ms']]],
+    notes: [['cache', 'product:42 없음', -1], ['cache', 'product:42 저장됨', 5]],
+    take: '처음엔 DB까지 다녀와서 느리지만(300ms), 답을 캐시에 적어 두면 두 번째부터는 캐시에서 바로 꺼내요(3ms).' },
+  { id: 'cicd', q: 'git push를 누른 뒤, 코드는 어떻게 사용자에게 닿을까?',
+    N: { minji: { x: 75, y: 320, label: '성준', k: 'person' }, web: { x: 215, y: 265, label: '개발 노트북', k: 'laptop' },
+         git: { x: 380, y: 110, label: 'GitHub', sub: '코드 저장소', k: 'server', tone: 'lav', icon: 'store' }, ci: { x: 590, y: 110, label: 'CI', sub: '빌드·테스트', k: 'server', tone: 'orange', icon: 'gear' },
+         stg: { x: 470, y: 360, label: '스테이징', sub: '미리보기 환경', k: 'server', tone: 'green', icon: 'globe' }, prod: { x: 670, y: 330, label: '운영', sub: '실제 사용자', k: 'server' } },
+    LINKS: [['minji', 'web'], ['web', 'git'], ['git', 'ci'], ['ci', 'stg'], ['stg', 'prod']],
+    legs: [[['web', 'git', 'q', 'git push']], [['git', 'ci', 'q', '워크플로 시작']], [['ci', 'ci', 'ok', '테스트 312개 ✓']], [['ci', 'stg', 'ok', '자동 배포']],
+           [['stg', 'stg', 'ok', '헬스 체크 ✓']], [['stg', 'prod', 'ok', '롤링 배포']]],
+    notes: [['prod', 'app:a1b2 실행 중', 5]],
+    take: 'push 한 번이면 CI가 빌드와 테스트를 돌리고, 스테이징에서 확인한 뒤 운영 서버를 하나씩 새 버전으로 바꿔요.' }
 ];
-$('qs').innerHTML=QS.map(([id,q])=>{
-  const l=AB.find(id),s=l.sec,v=P[id],n=l.steps||8,f=v?(v.d?n:v.s+1):0;
-  const dots=Array.from({length:n},(_,i)=>`<span class="${i<f?'f':''}"></span>`).join('');
-  const foot=l.href?`<span>${l.name} · ${n}단계</span><em>${v?(v.d?'다시 보기':'이어서'):'시작하기'} →</em>`:`<span>${l.name}</span><span>준비 중</span>`;
-  const inner=`<span class="k"><i></i>${s.no}. ${s.name}</span><b>${q}</b>${l.href?`<span class="d" aria-hidden="true">${dots}</span>`:''}<span class="f2">${foot}</span>`;
-  return l.href?`<a class="q" href="${l.href}" style="--qc:${s.color}">${inner}</a>`:`<div class="q" style="--qc:${s.color}">${inner}</div>`;
-}).join('');
+SC.forEach(s => { DR.snap(s.N, s.LINKS); for (const k in s.N) s.N[k].face = 1; });
 
-// 이어서 보기
-const lastId=AB.last(),last=lastId&&AB.find(lastId);
-let target=last&&last.href?last:ready.find(l=>AB.status(l.id)!=='done')||ready[0];
-const tp=P[target.id];
-$('cont').href=target.href;
-$('contT').textContent=target.name;
-$('contK').textContent=(tp?(tp.d?'다시 보기':'이어서 보기'):'처음이라면 여기부터')+' · '+target.sec.no+'. '+target.sec.name;
-$('contBar').style.width=tp?Math.round((tp.d?tp.t:tp.s+1)/tp.t*100)+'%':'0%';
-$('contS').textContent=tp?(tp.d?'완료한 레슨':`${tp.t}단계 중 ${tp.s+1}단계`):`${target.steps}단계 · 약 ${target.min}분 · ${target.level}`;
-const firstReady=ready.find(l=>AB.status(l.id)!=='done');
-if(firstReady)$('startBtn').href=firstReady.href;
+const svg = $('hero'), E = mkE(svg), T = mkT(E);
+const LEG = 950, HOLD = 2400, RIP = 420;
+const COL = { cred: '#f6efe2', cookie: '#c4955f', q: 'var(--pB)', bad: 'var(--red)', ok: 'var(--acc)', wait: '#e3c37a' };
+const HC = k => k === 'bad' ? 'var(--red)' : k === 'ok' ? 'var(--acc)' : 'var(--pB)';
+const ease = p => p < .5 ? 2 * p * p : 1 - ((-2 * p + 2) ** 2) / 2;
+const bubY = n => n.k === 'server' || n.k === 'store' || n.k === 'redis' ? 92 : n.k === 'db' ? 66 : n.k === 'laptop' ? 78 : n.k === 'crowd' ? 70 : 56;
+const labelY = n => n.k === 'laptop' ? n.y + 66 : n.k === 'person' ? n.y + 56 : n.k === 'db' ? n.y + 38 : n.k === 'crowd' ? n.y + 92 : n.y + 58;
+let si = 0, sc = SC[0], links = {}, hl, noteL, pk, bub, t0 = 0, raf = 0, auto = !reduce, run = false, pausedAt = 0;
+
+// 질문 목록
+const QI = SC.map((s, i) => {
+  const l = AB.find(s.id), v = P[s.id];
+  const m = v ? (v.d ? '<em>다 봤어요 ✓</em>' : `<em>이어서 ${v.s + 1}/${v.t}</em>`) : `${l.steps}단계 · 약 ${l.min}분`;
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'qi'; b.style.setProperty('--qc', l.sec.color);
+  b.innerHTML = `<span class="k"><i></i>${l.sec.no}. ${esc(l.sec.name)}</span><b>${esc(s.q)}</b><span class="m">${esc(l.name)} · ${m}</span><span class="pg" aria-hidden="true"><i></i></span>`;
+  b.onclick = () => show(i, true);
+  $('ql').appendChild(b); return b;
+});
+
+function token(x, y, kind, lb) {
+  if (kind === 'cred') { E('rect', Object.assign({ x: x - 11, y: y - 8, width: 22, height: 16, rx: 2, fill: COL.cred }, ST), pk); E('path', { d: `M${x - 11},${y - 8} l11,8 l11,-8`, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1.3 }, pk); return; }
+  E('circle', Object.assign({ cx: x, cy: y, r: lb ? 10.5 : 9, fill: COL[kind] || COL.q }, ST), pk);
+  if (kind === 'cookie') [[-3, -2], [3, 2], [-1, 4]].forEach(([a, b]) => E('circle', { cx: x + a, cy: y + b, r: 1.4, fill: '#5a3a1f' }, pk));
+  if (lb) T(pk, x, y + 4, lb, { 'font-size': 10.5, 'font-weight': 800, fill: '#fff', 'font-family': 'JetBrains Mono, monospace' });
+}
+function bubble(k, txt, kind, j, num) {
+  const n = sc.N[k], pad = num ? 22 : 0, w = Math.ceil(DR.tw(txt, 13.5, 700)) + 26 + pad, bad = kind === 'bad', x0 = n.x - w / 2, y = n.y - bubY(n) - j * 28;
+  const g = E('g', {}, bub), fill = bad ? 'var(--redS)' : 'var(--card)', line = bad ? 'var(--red)' : 'var(--ink)';
+  E('rect', Object.assign({ x: x0, y: y - 18, width: w, height: 27, rx: 13, fill }, ST, { 'stroke-width': 1.8, stroke: line }), g);
+  E('path', { d: `M${n.x - 5},${y + 8} l5,6 l5,-6`, fill, stroke: line, 'stroke-width': 1.8 }, g);
+  if (num) { E('circle', { cx: x0 + 15, cy: y - 4.5, r: 9, fill: line }, g); T(g, x0 + 15, y - .5, String(num), { 'font-size': 11.5, 'font-weight': 800, fill: 'var(--card)', 'font-family': 'JetBrains Mono, monospace' }); }
+  T(g, n.x + pad / 2, y + 1, txt, { 'font-weight': 700, 'font-size': 13.5 });
+}
+// 꼬리표: 노드마다 지금까지 도착한 것 중 마지막 하나
+function noteBox(k, txt) { const n = sc.N[k], w = Math.ceil(DR.tw(txt, 13, 700, DR.MONO)) + 24, ly = labelY(n) + 16, cx = n.x + (n.k === 'laptop' ? Math.max(0, w / 2 - 60) : 0); return { x: cx - w / 2, y: ly, w, cx }; }
+function drawNotes(arrived) {
+  noteL.textContent = ''; const cur = {};
+  sc.notes.forEach(([k, txt, from]) => { if (arrived > from) cur[k] = txt; });
+  for (const k in cur) { const b = noteBox(k, cur[k]); E('rect', Object.assign({ x: b.x, y: b.y, width: b.w, height: 30, rx: 8, fill: 'var(--card)' }, ST, { 'stroke-width': 2 }), noteL); T(noteL, b.cx, b.y + 20, cur[k], { 'font-size': 13, 'font-weight': 700, 'font-family': 'JetBrains Mono, Pretendard Variable, monospace' }); }
+}
+function orbit(n, col) { E('ellipse', { cx: n.x, cy: n.y - 74, rx: 26, ry: 8, fill: 'none', stroke: col, 'stroke-width': 2, 'stroke-dasharray': '3 4', opacity: .55 }, hl); }
+
+// el(밀리초) 시점의 모습
+function draw(el) {
+  const L = sc.legs, leg = Math.floor(el / LEG), p = leg < L.length ? (el - leg * LEG) / LEG : 1, e = ease(p);
+  pk.textContent = ''; bub.textContent = ''; hl.textContent = '';
+  const arrived = Math.min(leg + (leg < L.length && p > .985 ? 1 : 0), L.length);
+  // 말풍선: 재생 중엔 최근 2개, 다 도착하면 최근 3개. 이동이 둘 이상이면 순서 번호
+  const sh = []; for (let i = 0; i < arrived; i++) { const mv = L[i].find(m => m[3]); if (mv) sh.push([i, mv]); }
+  const cnt = {}; sh.slice(-(arrived >= L.length ? 3 : 2)).reverse().forEach(([i, mv]) => { const j = cnt[mv[1]] = (cnt[mv[1]] ?? -1) + 1; bubble(mv[1], mv[3], mv[2], j, L.length > 1 ? i + 1 : 0); });
+  drawNotes(arrived);
+  if (leg < L.length) {
+    const mv = L[leg], seen = {};
+    mv.forEach(([a, b, k, , lb], i) => {
+      const A = sc.N[a];
+      if (a === b) { orbit(A, HC(k)); token(A.x + Math.cos(p * 6.28) * 26, A.y - 74 + Math.sin(p * 6.28) * 8, k, lb); return; }
+      if (!seen[a + b]) { seen[a + b] = 1; DR.trail(E, hl, links, a, b, e, HC(k)); }
+      const q = DR.along(links, a, b, e), o = (i - (mv.length - 1) / 2);
+      if (q) token(q[0] + o * 13, q[1] + o * 7.5, k, lb);
+    });
+  }
+  const dn = Math.min(leg, L.length), since = el - dn * LEG;
+  if (dn > 0 && since < RIP) { const seen = {}; L[dn - 1].forEach(([a, b, k]) => { if (a === b || seen[a + b]) return; seen[a + b] = 1; DR.trail(E, hl, links, a, b, 1, HC(k), .3 * (1 - since / RIP)); DR.ripple(E, pk, links, a, b, since / RIP, HC(k)); }); }
+}
+const total = () => sc.legs.length * LEG + HOLD;
+function frame(now) {
+  let el = Math.max(0, now - t0);  // 프레임 시각이 시작 시각보다 조금 앞설 수 있어요
+  if (el >= total()) { if (auto) { show((si + 1) % SC.length, false); return; } t0 = now; el = 0; }
+  draw(el); QI[si].querySelector('.pg i').style.width = Math.min(100, el / (sc.legs.length * LEG) * 100) + '%';
+  raf = requestAnimationFrame(frame);
+}
+function show(i, byUser) {
+  if (byUser) auto = false;
+  si = i; sc = SC[i];
+  QI.forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-pressed', j === i); b.querySelector('.pg i').style.width = '0'; });
+  // 질문이 가로 목록일 때(좁은 화면) 고른 질문이 보이게. 위치는 목록 기준으로 재요
+  const ql = $('ql'); if (ql.scrollWidth > ql.clientWidth) ql.scrollTo({ left: QI[i].getBoundingClientRect().left - ql.getBoundingClientRect().left + ql.scrollLeft - 12, behavior: reduce ? 'auto' : 'smooth' });
+  const l = AB.find(sc.id);
+  $('take').textContent = sc.take; $('heroGo').href = l.href || '#courses'; $('heroGo').textContent = `${l.name} 레슨에서 단계별로 보기 →`;
+  svg.setAttribute('aria-label', `${sc.q} ${l.name} 레슨의 그림: ${sc.take}`);
+  // 그림 다시 그리기
+  svg.textContent = ''; DR.grid(E, svg);
+  const g = E('g', { class: 'scene' });
+  const E2 = (t, a, p) => E(t, a, p || g);
+  links = DR.links(E2, sc.N, sc.LINKS); for (const k in links) links[k].setAttribute('opacity', 1);
+  hl = E('g', {}, g);
+  Object.keys(sc.N).sort((a, b) => sc.N[a].y - sc.N[b].y).forEach(k => DR.node(E, T, sc.N[k], E('g', {}, g)));
+  noteL = E('g', {}, g); pk = E('g', {}, g); bub = E('g', {}, g);
+  const boxes = Object.values(sc.N).map(n => DR.box(n)).concat(sc.notes.map(([k, txt]) => { const b = noteBox(k, txt); return [b.x, b.y, b.x + b.w, b.y + 30]; }));
+  DR.fit(svg, boxes, {});
+  cancelAnimationFrame(raf);
+  if (reduce) { draw(sc.legs.length * LEG + RIP + 1); QI[si].querySelector('.pg i').style.width = '100%'; return; }
+  t0 = performance.now(); if (run) raf = requestAnimationFrame(frame);
+}
+// 화면에 보일 때만 움직여요
+function setRun(on) {
+  if (reduce || on === run) return; run = on;
+  if (on) { t0 += performance.now() - pausedAt; raf = requestAnimationFrame(frame); } else { pausedAt = performance.now(); cancelAnimationFrame(raf); }
+}
+show(0, false);
+if (!reduce) {
+  pausedAt = performance.now();
+  new IntersectionObserver(es => setRun(es[0].isIntersecting && !document.hidden), { threshold: .15 }).observe(svg);
+  document.addEventListener('visibilitychange', () => setRun(!document.hidden && svg.getBoundingClientRect().bottom > 0 && svg.getBoundingClientRect().top < innerHeight));
+}
+addEventListener('resize', () => DR.refit(svg));
+
+// ── ③ 코스: 단계마다 한 칸, 섹션은 진행 고리와 레슨 수 (설명은 마우스를 올리면)
+{
+  const courses = AB.COURSES, secsOf = c => AB.CURR.filter(s => s.course === c.id), lesOf = ss => ss.flatMap(s => s.lessons.filter(l => l.href));
+  $('secInfo').textContent = `코스 ${courses.length}개 · 레슨 ${ready.length}개 · ${hours(ready)}`;
+  $('road').innerHTML = courses.map(c => {
+    const ss = secsOf(c), ls = lesOf(ss), d = doneN(ls);
+    const rows = ss.map(s => {
+      const sl = s.lessons.filter(l => l.href), sd = doneN(sl), go = sl.find(l => AB.status(l.id) !== 'done') || sl[0];
+      return `<li><a class="sr" href="${go ? go.href : '#'}" style="--sc:${s.color}" title="${esc(s.desc)}" aria-label="${s.no}. ${esc(s.name)}, 레슨 ${sl.length}개${sd ? `, ${sd}개 봤어요` : ''}. ${esc(s.desc)}">
+        ${ring(frac(sl), 20)}<span><b>${esc(s.name)}</b><small><i></i><span>${s.no}</span>· ${sd ? `${sl.length}개 중 ${sd}개` : `레슨 ${sl.length}개`}</small></span></a></li>`;
+    }).join('');
+    return `<li class="col${c.id === 'algo' ? ' side' : ''}" id="c-${c.id}"><div class="ch" title="${esc(c.desc)}"><small>${c.step}</small><h3>${esc(c.name)}</h3>
+      <span class="pb"><i style="width:${Math.round(frac(ls) * 100)}%"></i></span><em>${d ? `<b>${ls.length}개 중 ${d}개</b> 봤어요` : `레슨 ${ls.length}개 · ${hours(ls)}`}</em></div><ul>${rows}</ul></li>`;
+  }).join('');
+}
+
+// ── ④ 레슨 밖에서도: 같은 그림 스타일로 작은 미리보기
+function mini(id, N, LINKS, opt) {
+  const s = $(id), E = mkE(s), T = mkT(E);
+  DR.snap(N, LINKS); for (const k in N) N[k].face = 1;
+  DR.grid(E, s);
+  const lk = DR.links(E, N, LINKS);
+  for (const k in lk) { lk[k].setAttribute('opacity', 1); if ((opt.down || []).some(d => k.includes(d))) { lk[k].setAttribute('opacity', .5); lk[k].path.setAttribute('stroke-dasharray', '7 6'); } }
+  Object.keys(N).sort((a, b) => N[a].y - N[b].y).forEach(k => { const g = E('g', {}); DR.node(E, T, N[k], g); if ((opt.down || []).includes(k)) g.style.filter = 'grayscale(1) opacity(.45)'; });
+  (opt.down || []).forEach(k => DR.downMark(E, N[k]).setAttribute('opacity', 1));
+  // 말풍선 자리가 필요 없으니 블록에 꼭 맞는 상자로
+  const tight = n => n.k === 'db' ? [n.x - 62, n.y - 58, n.x + 58 + DR.pillW(n.label, 'db'), n.y + 50] : n.k === 'laptop' ? [n.x - 66, n.y - 70, n.x + 66, n.y + 84] : [n.x - 74, n.y - 66, n.x + 74, n.y + 62];
+  DR.fit(s, Object.values(N).map(tight), { instant: true, zoom: 4 });
+}
+mini('m1', { lb: { x: 100, y: 180, label: '로드 밸런서', k: 'server', tone: 'orange', icon: 'split' }, app: { x: 295, y: 70, label: '앱 서버', k: 'server', icon: 'server', count: 3 } },
+     [['lb', 'app']], {});
+mini('m2', { api: { x: 100, y: 70, label: '주문 API', k: 'server', icon: 'api' }, pay: { x: 295, y: 180, label: '결제 서버', k: 'server', tone: 'coral', icon: 'bolt' } },
+     [['api', 'pay']], { down: ['pay'] });
+addEventListener('resize', () => { DR.refit($('m1')); DR.refit($('m2')); });
 
 // 기록 지우기 (기록이 있을 때만)
-if(AB.hasProgress()){const r=$('reset');r.hidden=false;r.onclick=()=>{if(confirm('이 브라우저에 남은 레슨 기록을 모두 지울까요?')){AB.reset();location.replace('index.html')}}}
-if(location.hash==='#reset'&&AB.hasProgress())$('reset').focus();
-
-// 코스별 섹션 카드
-$('secInfo').textContent=`코스 ${AB.COURSES.length}개 · 지금 볼 수 있는 레슨 ${ready.length}개`;
-const card=s=>{
-  const r=s.lessons.find(l=>l.href),d=AB.secDone(s),n=s.lessons.filter(l=>l.href).length,soon=s.lessons.length-n;
-  const inner=`<div class="t"><svg width="26" height="21" viewBox="0 0 20 16" aria-hidden="true"><path d="M1 3a2 2 0 0 1 2-2h4.5l2 2H17a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2z" fill="${s.color}"/></svg><span class="mono">${s.no}</span><span></span><span>${n?`레슨 ${n}개`:''}${n&&soon?' · ':''}${soon?`준비 중 ${soon}`:''}</span></div>
-  <b>${s.name}</b><p>${s.desc}</p>${r?`<span class="ready">지금 볼 수 있어요 · ${r.name} →</span>`:'<span class="ready" style="color:var(--mute)">준비 중</span>'}
-  ${d?`<span class="pr">✓ ${d}개 봤어요</span>`:''}`;
-  return r?`<a class="card sc" href="${r.href}">${inner}</a>`:`<div class="card sc">${inner}</div>`;
-};
-$('grid').innerHTML=AB.COURSES.map(c=>`<div class="cr"><div class="ch"><small>${c.step}</small><h3>${c.name}</h3><p>${c.desc}</p></div><div class="grid">${AB.CURR.filter(s=>s.course===c.id).map(card).join('')}</div></div>`).join('');
-
+if (AB.hasProgress()) { const r = $('reset'); r.hidden = false; r.onclick = () => { if (confirm('이 브라우저에 남은 레슨 기록을 모두 지울까요?')) { AB.reset(); location.replace('index.html'); } }; }
+if (location.hash === '#reset' && AB.hasProgress()) $('reset').focus();
 }
 </script>
 </body>

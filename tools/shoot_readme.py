@@ -35,7 +35,7 @@ def main():
                 'client-server': {s: 7, t: 8, d: true}, 'variables-types': {s: 3, t: 8, d: false}}));
               localStorage.setItem('ab.last', JSON.stringify('variables-types'))""")
             pg.reload()
-            pg.wait_for_timeout(800)
+            pg.wait_for_timeout(3800)   # 첫 질문 그림이 서너 번째 이동까지 재생된 뒤
             shot('main')
 
             # 레슨: 요청 흐름 4단계, 움직임이 지나간 뒤

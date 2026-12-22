@@ -90,7 +90,7 @@
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="docs/images/main.png" alt="메인: 질문 카드와 이어서 보기"><br><b>🧭 메인</b><br>궁금한 질문 하나로 시작하고, 보던 레슨은 이어서 봐요. 코스별 섹션 카드로 전체를 훑어볼 수 있어요.</td>
+<td width="50%" valign="top"><img src="docs/images/main.png" alt="메인: 질문을 고르면 움직이는 그림과 이어서 보기"><br><b>🧭 메인</b><br>궁금한 질문을 고르면 그 레슨의 그림이 바로 움직여요. 보던 레슨은 이어서 보고, 코스 로드맵에서 단계마다 얼마나 봤는지 한눈에 봐요.</td>
 <td width="50%" valign="top"><img src="docs/images/blueprint.png" alt="설계도: 쇼핑몰 4단계"><br><b>🏗️ 설계도</b><br>쇼핑몰, 선착순, 채팅, 티켓팅, 결제, 랭킹, 뉴스피드, 알림, 교통 정보 같은 서비스가 사용자 100명에서 수백만 명으로 커질 때 구조가 어떻게 자라는지 슬라이더로 봐요.</td>
 </tr>
 <tr>
