@@ -23,7 +23,7 @@ site/                    배포되는 정적 사이트 (이 폴더만 올리면 
   bp-shop.html           설계도 원본(쇼핑몰) — 다른 설계도의 템플릿 역할. draw()가 svg._bp에 지금 단계의 블록·선을 남긴다(검사용)
   og.png                 링크 미리보기 이미지 1200×630 (tools/shoot_og.py로 다시 만든다)
   sitemap.xml, robots.txt  build_meta.py가 생성
-  bp-*.html              생성된 설계도 9개
+  bp-*.html              생성된 설계도 10개
   cheatsheet.html        섹션별 치트시트
   quiz-data.js           레슨 끝 퀴즈: QZ = {레슨 id: [[질문, [보기 4개], 정답 idx, 해설], ...]} (HTML). 보기는 열 때마다 섞임.
                          마지막 단계에서 버튼이 보이고 최고 점수는 localStorage ab.quiz. 새 레슨에는 3문제를 꼭 추가
@@ -39,7 +39,7 @@ examples/sql/            MySQL 예제(compose.yml + 01-schema.sql). 로컬 도�
 examples/spring-shop/    Spring Boot 4 쇼핑몰(H2 기본, mysql 프로필). 테스트 21개, CI에서 test와 docker build.
                          이 PC에서는 Claude의 Bash 안에서 Gradle 데몬 연결이 막혀 터미널 탭에서 gradlew.bat --no-daemon 실행
 content/lessons/         레슨 데이터: <id>.js (N 노드, S 단계, LEGEND/LEARN 등) + meta.json
-content/blueprints/      설계도 데이터: rush, board, chat, video, ticket, pay, rank, feed, notify (새 설계도는 build_blueprints.py의 B·ICO와 blueprints.html의 BP에도 추가)
+content/blueprints/      설계도 데이터: rush, board, chat, video, ticket, pay, rank, feed, notify, traffic (새 설계도는 build_blueprints.py의 B·ICO와 blueprints.html의 BP에도 추가)
 tools/templates/         tpl_seq.html (순차 흐름 엔진), tpl_beat.html (동시 요청 엔진)
 tools/build_lessons.py   템플릿 + meta + 데이터 → site/<file>.html
 tools/build_blueprints.py  bp-shop.html을 틀로 삼아 → site/bp-*.html
@@ -73,7 +73,7 @@ tools/tests/             Playwright 검사 (shots/ 폴더에 이미지, check_*.
 
 ```bash
 python3 tools/build_lessons.py              # 전체 레슨 (특정 레슨만: ... http-flow docker)
-python3 tools/build_blueprints.py           # 설계도 9개 (특정만: ... chat)
+python3 tools/build_blueprints.py           # 설계도 10개 (특정만: ... chat)
 python3 tools/build_meta.py                 # 검색·미리보기 태그와 sitemap (빌드 뒤에 항상)
 python3 -m http.server 8765 -d site         # 로컬 확인 → http://localhost:8765
 python3 tools/tests/shoot_lessons.py http-flow.html   # pip install playwright && playwright install chromium

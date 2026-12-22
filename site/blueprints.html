@@ -70,6 +70,7 @@ const ICO={
  play:'<rect x="3" y="4" width="16" height="14" rx="2" fill="none" stroke="#2f3833" stroke-width="1.8"/><path d="M9.5 8.5v5l4.5-2.5z" fill="#2f3833"/>', 
  feed:'<rect x="3" y="3" width="16" height="16" rx="2" fill="none" stroke="#2f3833" stroke-width="1.8"/><circle cx="7.5" cy="8" r="1.6" fill="#2f3833"/><path d="M11 8h5M7 13h9M7 16h6" stroke="#2f3833" stroke-width="1.8" stroke-linecap="round"/>',
  bell:'<path d="M6 15V10a5 5 0 0 1 10 0v5l1.5 2h-13z" fill="none" stroke="#2f3833" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 19a1.6 1.6 0 0 0 3 0" fill="none" stroke="#2f3833" stroke-width="1.8" stroke-linecap="round"/>',
+ route:'<path d="M11 20s-6-5.6-6-10a6 6 0 0 1 12 0c0 4.4-6 10-6 10z" fill="none" stroke="#2f3833" stroke-width="1.8" stroke-linejoin="round"/><circle cx="11" cy="10" r="2.2" fill="#2f3833"/>',
  trophy:'<path d="M7 3h8v5a4 4 0 0 1-8 0z" fill="none" stroke="#2f3833" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 5H4v1.5A2.5 2.5 0 0 0 7 9M15 5h3v1.5A2.5 2.5 0 0 1 15 9M11 12v4M7.5 19h7M8.5 16h5" fill="none" stroke="#2f3833" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
  card:'<rect x="2.5" y="5" width="17" height="12" rx="2" fill="none" stroke="#2f3833" stroke-width="1.8"/><path d="M2.5 9h17" stroke="#2f3833" stroke-width="2.2"/><path d="M6 13.5h4" stroke="#2f3833" stroke-width="1.8" stroke-linecap="round"/>',
  ticket:'<path d="M3 7a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2a2 2 0 0 0 0 4v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2a2 2 0 0 0 0-4z" fill="none" stroke="#2f3833" stroke-width="1.8"/><path d="M13 6v10" stroke="#2f3833" stroke-width="1.6" stroke-dasharray="2 2"/>'
@@ -84,7 +85,8 @@ const BP=[
  ['결제·주문','card','#dcebd5','두 번 결제되면 안 되고 돈은 매일 맞아야 하는 서비스. 멱등 키, 서킷 브레이커, 아웃박스, 정산·대사.','100~5M 구매자 · 6단계','bp-pay.html'],
  ['실시간 랭킹','trophy','#fbe8c8','점수는 쉬지 않고 바뀌고 모두가 내 순위를 궁금해하는 서비스. 정렬 집합, 동시 갱신, 상위 100 캐시, 시즌 초기화.','1K~10M 플레이어 · 6단계','bp-rank.html'],
  ['뉴스피드','feed','#dbe7f6','팔로우한 사람들의 새 글을 모아 보는 서비스. 쓸 때 나눠 넣기와 볼 때 모으기, 유명인 예외, 커서 스크롤.','1K~10M 사용자 · 6단계','bp-feed.html'],
- ['알림 발송','bell','#f8d9d2','늦지 않게, 두 번 가지 않게 보내는 서비스. 발송 큐, 재시도와 중복 방지, 채널·수신 설정, 우선순위.','1K~10M 사용자 · 6단계','bp-notify.html']
+ ['알림 발송','bell','#f8d9d2','늦지 않게, 두 번 가지 않게 보내는 서비스. 발송 큐, 재시도와 중복 방지, 채널·수신 설정, 우선순위.','1K~10M 사용자 · 6단계','bp-notify.html'],
+ ['교통 정보·길찾기','route','#d9ece3','GPS 점을 도로에 붙이고 링크별 속도를 만들어 길을 찾는 서비스. 맵매칭, 대표속도, A*, 유고 전파.','100~3M 차량 · 6단계','bp-traffic.html']
 ];
 const dots='<span class="dots">'+[3,4,5,6,7,9].map(s=>`<span style="width:${s}px;height:${s}px"></span>`).join('')+'</span>';
 document.getElementById('grid').innerHTML=BP.map(([t,ic,bg,d,f,href])=>{

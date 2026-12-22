@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>교통 정보·길찾기 · 설계도 · 알고 보면</title>
+<!--meta:start-->
+<meta name="description" content="차량이 보내는 GPS 점이 도로 위의 속도가 되고, 막힌 길을 피하는 경로와 사고 소식이 되기까지. 점을 쌓는 서버 하나에서 전국 규모까지 구조가 어떻게 자라는지 봅니다.">
+<link rel="canonical" href="https://algo-bomyeon.vercel.app/bp-traffic.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="알고 보면">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="교통 정보·길찾기 · 설계도 · 알고 보면">
+<meta property="og:description" content="차량이 보내는 GPS 점이 도로 위의 속도가 되고, 막힌 길을 피하는 경로와 사고 소식이 되기까지. 점을 쌓는 서버 하나에서 전국 규모까지 구조가 어떻게 자라는지 봅니다.">
+<meta property="og:url" content="https://algo-bomyeon.vercel.app/bp-traffic.html">
+<meta property="og:image" content="https://algo-bomyeon.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!--meta:end-->
+<meta name="claude:search" content="교통 정보·길찾기의 시스템 구조가 주행 차량 100대에서 300만 대까지 어떻게 자라는지 보여주는 인터랙티브 설계도. 슬라이더로 규모를 바꾸며 단계마다 추가되는 부품과 이유를 다이어그램으로 본다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef1ed;--card:#fafbf9;--ink:#2f3833;--mute:#6f7a74;--line:#d3dad4;--l:#e3e9e4;--p:#e6edf2;--pB:#4f7290;--acc:#6f9c91;--accD:#4f7a70;--accI:#fff;--grid:#cdd5ce;--red:#c4654f;--redS:#f5e4de;--soft:0 1px 2px rgba(40,50,45,.05),0 4px 14px rgba(40,50,45,.05)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#181d1b;--card:#1f2523;--ink:#dce3de;--mute:#93a09a;--line:#323b37;--l:#252c29;--p:#232d35;--pB:#9db8cf;--acc:#7faea3;--accD:#9fc9be;--accI:#141917;--grid:#303935;--red:#d98a76;--redS:#3a2723;--soft:none}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.7 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;overflow-x:clip}
+h1,h2,h3,p{margin:0}a{color:inherit}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--pB);outline-offset:2px}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:8px;box-shadow:var(--soft)}
+.mono{font-family:"JetBrains Mono",monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header id="hdr" class="ab-hdr"></header>
+
+<style>
+.bp{padding:16px 22px 24px;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(360px,1fr);gap:18px;max-width:1720px;margin:0 auto}
+.top{grid-column:1/-1;display:flex;align-items:flex-end;gap:16px 24px;flex-wrap:wrap}
+.back{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--mute);text-decoration:none}
+.back:hover{color:var(--ink)}
+.tt{display:flex;align-items:center;gap:12px;margin-top:6px}
+.tt i{width:42px;height:42px;border-radius:9px;border:1.5px solid var(--ink);background:#f7eab8;display:grid;place-items:center}
+.tt h1{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.top p{color:var(--mute);font-size:14.5px;max-width:420px;flex:1 1 260px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.tags span{font-size:12.5px;font-weight:600;padding:5px 12px;border-radius:999px;border:1.5px solid var(--ink);background:var(--card);box-shadow:1.5px 1.5px 0 var(--ink)}
+</style>
+<main class="bp">
+<div class="top">
+  <div>
+    <a class="back" href="blueprints.html">← 설계도</a>
+    <div class="tt"><i><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 20s-6-5.6-6-10a6 6 0 0 1 12 0c0 4.4-6 10-6 10z" fill="none" stroke="#2f3833" stroke-width="1.8" stroke-linejoin="round"/><circle cx="11" cy="10" r="2.2" fill="#2f3833"/></svg></i><h1>교통 정보·길찾기</h1></div>
+  </div>
+  <p>차량이 보내는 GPS 점이 도로 위의 속도가 되고, 막힌 길을 피하는 경로와 사고 소식이 되기까지. 점을 쌓는 서버 하나에서 전국 규모까지 구조가 어떻게 자라는지 봅니다.</p>
+  <div class="tags"><span>점은 그냥 좌표예요</span><span>도로 상태는 몇 분마다 바뀌어요</span><span>출퇴근에 한꺼번에 몰려요</span></div>
+</div>
+
+<style>
+.left{display:flex;flex-direction:column;gap:14px}
+.stage{position:relative;overflow:hidden;padding:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--card);border:1.5px solid var(--line);border-radius:6px;padding:5px 12px;min-width:96px;transition:border-color .3s,background .3s}
+.chip small{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--mute)}
+.chip b{font:700 15px "JetBrains Mono",monospace}
+.chip.up{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+svg#d{display:block;width:100%;height:clamp(360px,calc(100vh - 380px),660px);margin-top:4px}
+svg#d g.nd{cursor:pointer}
+svg#d g.nd:focus{outline:none}
+svg#d g.nd:focus-visible .sel,svg#d g.nd:hover .sel{opacity:.6}
+.lg{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;border:1.5px solid var(--ink);vertical-align:-1px;margin-right:5px}
+.legend em{font-style:normal}
+.ctl{display:flex;gap:6px}
+.ctl button{width:38px;height:38px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer}
+.note{font-size:11.5px;color:var(--mute)}
+.scale{display:flex;align-items:center;gap:16px;padding:14px 18px}
+.scale label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;white-space:nowrap}
+.rng{flex:1;position:relative;padding-bottom:22px}
+.rng input{width:100%;accent-color:var(--acc);height:28px;cursor:pointer}
+.ticks{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;font:600 12px "JetBrains Mono",monospace;color:var(--mute);padding:0 2px}
+.ticks span.on{color:var(--ink)}
+.arr{display:flex;gap:6px}
+.arr button{width:44px;height:44px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);font-size:17px;cursor:pointer}
+.arr button:disabled{opacity:.35;cursor:default}
+</style>
+<section class="left">
+  <div class="panel stage">
+    <div class="chips" id="chips"></div>
+    <svg id="d" viewBox="0 0 1040 600" role="img" aria-label="교통 정보·길찾기 시스템 구조 다이어그램"></svg>
+    <div class="lg">
+      <div class="legend"><span><i style="background:#e8a36b"></i>요청</span><span><i style="background:#8fbf9a"></i>응답</span><span><i style="background:#a796d8"></i>쓰기·복제</span><span><i style="background:#e3c37a"></i>작업·이벤트</span><em class="note">수치와 비용은 대략적인 예시예요</em></div>
+      <div class="ctl"><button id="replay" aria-label="흐름 다시 보기">↻</button><button id="pause" aria-label="일시정지">❚❚</button></div>
+    </div>
+  </div>
+  <div class="panel scale">
+    <label for="rng"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="7" cy="6" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1.5 15.5a5.5 5 0 0 1 11 0M12 3.5a3 3 0 0 1 0 5.5M14 11a5 5 0 0 1 3 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>차량</label>
+    <div class="rng"><input type="range" id="rng" min="0" max="5" step="1" value="0" aria-label="차량 규모"><div class="ticks" id="ticks"></div></div>
+    <div class="arr"><button id="b-prev" aria-label="더 작은 규모">←</button><button id="b-next" aria-label="더 큰 규모">→</button></div>
+  </div>
+</section>
+
+<style>
+.right{display:flex;flex-direction:column;padding:20px 22px;max-height:calc(100vh - 92px);position:sticky;top:76px}
+.sn{font-size:13px;color:var(--mute);font-weight:600}
+.right h2{font-size:25px;font-weight:800;letter-spacing:-.02em;line-height:1.3;margin:6px 0 10px}
+.body{overflow-y:auto;flex:1;padding-right:6px;margin-right:-6px}
+.body p{font-size:15px;margin-bottom:10px}
+.ops{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14.5px;margin:16px 0 10px}
+.ops small{font-weight:600;color:var(--mute);font-size:12px}
+.comp{border:1.5px solid var(--line);border-radius:8px;padding:11px 13px;margin-bottom:8px;background:var(--card);transition:border-color .2s,box-shadow .2s}
+.comp.sel{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
+.ch{display:flex;align-items:center;gap:9px}
+.ch i{width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);flex:none}
+.ch b{font-size:14.5px;flex:1}
+.new{font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--acc);color:var(--accI)}
+.comp p{font-size:13.5px;color:var(--mute);margin:6px 0 0;line-height:1.6}
+.sles{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 2px}.sles small{width:100%;font-size:12px;font-weight:700;color:var(--mute)}.sles .lk{margin-top:0}
+.lk{display:inline-flex;align-items:center;gap:4px;margin-top:7px;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;border:1.5px solid var(--ink);text-decoration:none;background:var(--card)}
+a.lk:hover{background:var(--l)}
+.lk.soon{border-color:var(--line);color:var(--mute);font-weight:600}
+.hint{font-size:12.5px;color:var(--mute);margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.nav{display:flex;gap:8px;margin-top:12px}
+.nav button{min-height:48px;border-radius:6px;border:1.5px solid var(--line);background:var(--card);padding:0 16px;font-weight:600;font-size:14px;cursor:pointer}
+.nav #n-next{flex:1;background:var(--acc);border-color:var(--acc);color:var(--accI);display:flex;justify-content:space-between;align-items:center}
+.nav button:disabled{opacity:.4;cursor:default}
+@media(max-width:1000px){.bp{grid-template-columns:minmax(0,1fr)}.right{position:static;max-height:none}}
+@media(max-width:600px){.bp{padding:10px 8px 20px;gap:12px}.scale{flex-wrap:wrap;gap:6px 12px;padding:12px}.scale label{flex:1}.scale .rng{order:3;flex:1 1 100%}.ticks{font-size:11px}}
+</style>
+<aside class="panel right" aria-live="polite">
+  <div class="sn" id="sn"></div>
+  <h2 id="st"></h2>
+  <div class="body">
+    <div id="sp"></div>
+    <div class="ops">지금 운영하는 것 <small id="opsn"></small></div>
+    <div id="comps"></div>
+  </div>
+  <p class="hint">다이어그램에서 부품을 누르면 여기서 설명을 볼 수 있어요.</p>
+  <div class="nav"><button id="n-prev">← 더 작게</button><button id="n-next"><span id="n-lbl"></span><span>→</span></button></div>
+</aside>
+</main>
+
+<script src="draw.js"></script>
+<script src="curriculum.js"></script>
+<script>
+{
+AB.mount({page:'blueprints'});
+const UNIT='차량';
+const STOPS=['100','1K','10K','100K','1M','3M'],USERS=['100대','1,000대','1만 대','10만 대','100만 대','300만 대'];
+const N={
+  cars:{x:150,y:440,label:'주행 중인 차량',k:'crowd',face:1},
+  col:{x:345,y:330,label:'수집 서버',sub:'GPS 점 받기',k:'server',tone:'orange',icon:'api',face:1},
+  raw:{x:345,y:550,label:'원본 점 저장소',sub:'좌표 그대로 보관',k:'db',face:1},
+  queue:{x:540,y:440,label:'수집 큐',sub:'점의 줄',k:'server',tone:'amber',icon:'queue',face:1},
+  mm:{x:735,y:330,label:'맵매칭',sub:'점 → 도로 링크',k:'server',tone:'green',icon:'gear',face:1},
+  map:{x:930,y:220,label:'도로망',sub:'노드·링크 (메모리)',k:'store',tone:'cream',icon:'split',face:1},
+  agg:{x:735,y:110,label:'속도 집계',sub:'링크별 대표속도',k:'server',tone:'lav',icon:'chart',face:1},
+  db:{x:930,y:0,label:'주 DB',sub:'링크 속도 이력',k:'db',face:1},
+  speed:{x:540,y:220,label:'링크 속도',sub:'지금 도로 상태',k:'redis',tone:'coral',icon:'bolt',face:1},
+  api:{x:150,y:220,label:'앱 API',sub:'길 찾기 · 실시간 연결',k:'server',tone:'blue',icon:'server',face:1},
+  route:{x:345,y:110,label:'경로 서버',sub:'A* · 그래프 메모리',k:'server',tone:'blue',icon:'globe',face:1},
+  inc:{x:540,y:0,label:'유고 접수',sub:'사고·공사·통제',k:'server',tone:'red',icon:'bolt',face:1},
+  bcast:{x:735,y:-110,label:'방송·전광판',sub:'교통 방송 · 도로 표지',k:'server',tone:'kakao',icon:'chat',face:1}
+};
+const C={
+  cars:{d:'내비 앱을 켜고 달리는 차량들이에요. 몇 초마다 자기 위치를 보내고, 출발 전에는 길을 묻고, 달리는 중에는 앞길 소식을 받아요. 출퇴근 시간에 한꺼번에 몰려요.'},
+  col:{d:'차량이 보내는 GPS 점(차량 ID, 시각, 위도·경도, 속도, 방향)을 받아요. 받는 일만 빠르게 하고 무거운 계산은 뒤로 넘겨요.',lesson:'client-server'},
+  raw:{d:'받은 점을 손대지 않고 그대로 보관해요. 맵매칭 방법을 고치거나 버그가 났을 때 처음부터 다시 계산할 수 있어야 하니까요. 양이 많아 오래된 것은 싼 저장소로 옮겨요.',lesson:'sql-basics'},
+  queue:{d:'수집 서버와 맵매칭 사이의 줄이에요. 맵매칭이 잠깐 밀려도 점이 사라지지 않고, 처리 서버를 늘리면 줄을 나눠 가져가요. 같은 차량의 점은 같은 파티션에 넣어 순서를 지켜요.',lesson:'mq'},
+  mm:{d:'좌표를 "어느 도로의 어느 방향"으로 바꿔요. 점 근처의 후보 링크를 찾고, 진행 방향과 앞뒤 점이 이어지는지를 함께 봐서 가장 그럴듯한 링크를 골라요.',lesson:'index'},
+  map:{d:'교차로(노드)와 그 사이의 한 방향 도로(링크)로 된 그래프예요. 링크마다 길이, 제한 속도, 차로 수, 회전 제한이 붙어 있어요. 자주 안 바뀌니 서버 메모리에 올려 두고 써요.',lesson:'bfs-dfs'},
+  agg:{d:'맵매칭된 점을 링크별로 모아 정해진 시간 창마다 대표속도를 만들어요. 신호 대기로 멈춘 점, 튀는 값을 걸러 내고 평균 대신 중앙값처럼 덜 흔들리는 값을 써요.',lesson:'two-pointer'},
+  db:{d:'링크별 대표속도 이력을 저장해요. "월요일 8시의 평소 속도" 같은 패턴을 만들어, 지나가는 차가 적은 도로의 빈칸을 채우는 데 써요.',lesson:'index'},
+  speed:{d:'모든 링크의 지금 속도를 들고 있는 빠른 저장소예요. 집계가 덮어쓰고, 경로 서버와 화면의 색칠(원활·서행·정체)이 읽어 가요.',lesson:'redis'},
+  api:{d:'앱의 요청을 받는 입구예요. 길 찾기 요청을 경로 서버로 넘기고, 달리는 차량과는 연결을 열어 두고 앞길 소식을 바로 보내요.',lesson:'websocket'},
+  route:{d:'도로망과 지금 속도로 출발지에서 목적지까지 가장 빨리 가는 길을 찾아요. 링크를 지나는 시간(길이 ÷ 속도)을 가중치로 쓰고, 목적지 쪽부터 살피는 A*로 탐색을 줄여요.',lesson:'dijkstra'},
+  inc:{d:'사고, 공사, 통제, 낙하물 같은 돌발 상황(유고)을 받아요. 관제센터 입력, 경찰·도로 관리 기관 연계, 운전자 제보가 들어오고, 같은 사고의 중복 제보는 하나로 합쳐요.',lesson:'dedupe'},
+  bcast:{d:'라디오 교통 방송, 도로 위 전광판, 다른 내비 회사처럼 바깥으로 소식을 내보내는 곳이에요. 받는 쪽마다 형식과 주기가 달라 따로 변환해서 보내요.',lesson:'mq'}
+};
+const STAGES=[
+ {t:'점을 받아 쌓기',les:['client-server','rest-status','sql-basics'],chips:['100','20','14만','1','–'],
+  p:['차량 100대에 단말을 달았어요. 단말은 5초마다 (차량 ID, 시각, 위도, 경도, 속도, 방향)을 수집 서버로 보내고, 서버는 받은 그대로 DB에 쌓아요. 하루에 점이 14만 개쯤 모여요.','그런데 점은 그냥 <b>좌표</b>예요. 이 차가 고가도로 위인지 아래 도로인지, 어느 방향 차로인지 모르고, GPS는 건물 사이에서 10~30m씩 튀기도 해요. 이대로는 "이 도로가 막힌다"를 말할 수 없어요.'],
+  nodes:['cars','col','raw'],links:[['cars','col','req'],['col','raw','write']]},
+ {t:'점을 도로에 붙이기: 맵매칭',les:['index','bfs-dfs','memory-hierarchy'],chips:['1K','200','150만','2','–'],
+  p:['도로를 <b>노드</b>(교차로)와 <b>링크</b>(교차로 사이의 한 방향 도로)로 된 그래프로 만들어요. 그리고 점마다 "어느 링크 위인가"를 정하는 일, <b>맵매칭</b>을 해요.','가장 가까운 도로를 고르면 나란히 달리는 옆 도로나 위아래 도로에 잘못 붙어요. 그래서 반경 30m 안의 <b>후보 링크</b>를 공간 인덱스로 찾고, 차의 <b>진행 방향</b>과 <b>앞뒤 점이 실제로 이어지는 길인지</b>를 함께 따져 골라요. 도로망은 자주 안 바뀌니 서버 메모리에 올려 둬요.'],
+  nodes:['cars','col','raw','mm','map','db'],desc:{db:{d:'맵매칭된 결과(차량, 시각, 링크, 속도)를 저장해요. 아직 집계 전이라 지금은 "이 차가 이 도로를 지나갔다"는 기록이 쌓여요.',lesson:'sql-basics'}},links:[['cars','col','req'],['col','raw','write'],['col','mm','req'],['mm','map','req'],['mm','db','write']]},
+ {t:'링크별 대표속도 만들기',les:['mq','two-pointer','redis'],chips:['10K','2,000','1,400만','6','5분'],
+  p:['차량이 1만 대가 되자 맵매칭이 밀리면 수집까지 느려져요. 수집 서버는 점을 <b>수집 큐</b>에 넣고 바로 답하고, 맵매칭 서버 여러 대가 꺼내 가요. 같은 차량의 점은 같은 파티션에 넣어야 앞뒤 점을 이어 볼 수 있어요.','<b>속도 집계</b>는 링크마다 5분 동안 지나간 차들의 속도를 모아 <b>대표속도</b>를 만들어요. 신호 대기로 멈춘 점, 휴게소에 들어간 차, 튀는 값을 걸러 내고 평균 대신 중앙값을 써요. 결과는 <b>링크 속도</b> 저장소에 덮어쓰고, 이력은 DB에 남겨요.'],
+  nodes:['cars','col','raw','queue','mm','map','agg','speed','db'],count:{mm:3},
+  links:[['cars','col','req'],['col','raw','write'],['col','queue','job'],['queue','mm','job'],['mm','map','req'],['mm','agg','job'],['agg','speed','write'],['agg','db','write']]},
+ {t:'길 찾기: 다익스트라에서 A*로',les:['dijkstra','tree-heap','cache-aside'],chips:['100K','2만','1.4억','15','5분'],
+  p:['이제 길을 찾아 줄 수 있어요. <b>경로 서버</b>는 도로망 그래프에서 출발지부터 목적지까지 통과 시간(링크 길이 ÷ 지금 속도)의 합이 가장 작은 길을 찾아요. 다익스트라는 출발지에서 사방으로 고르게 퍼져서, 서울에서 부산을 찾는 데 강원도까지 뒤져요.','<b>A*</b>는 "여기까지 걸린 시간 + 목적지까지 직선거리로 최고 속도로 가면 걸릴 시간"이 작은 곳부터 살펴서, 목적지 쪽으로 곧게 뻗어 가요. 전국 도로망은 링크가 수백만 개라 고속도로·간선도로를 먼저 타는 계층 구조나 미리 계산해 둔 지름길도 함께 써요. 같은 구간 요청이 많으니 결과는 잠깐 캐시해요.'],
+  nodes:['cars','col','raw','queue','mm','map','agg','speed','db','api','route'],count:{mm:6,route:3},
+  links:[['cars','col','req'],['col','raw','write'],['col','queue','job'],['queue','mm','job'],['mm','map','req'],['mm','agg','job'],['agg','speed','write'],['agg','db','write'],['cars','api','req'],['api','route','req'],['route','speed','req']]},
+ {t:'사고가 나면: 유고 정보 전파',les:['mq','websocket','dedupe'],chips:['1M','20만','14억','40','유고 30초'],
+  p:['고속도로에서 사고가 났어요. 차들이 느려진 것이 대표속도에 드러나려면 몇 분이 걸려요. 그래서 <b>유고 접수</b>가 관제센터 입력, 기관 연계, 운전자 제보를 받아 바로 반영해요. 같은 사고를 여러 사람이 제보하면 위치와 시간이 가까운 것끼리 하나로 합쳐요.','유고가 확정되면 해당 링크를 <b>통제·정체</b>로 표시하고, 경로 서버는 그 링크를 피하는 길을 다시 계산해요. 그 길을 지나갈 예정인 차에는 앱 API의 <b>실시간 연결</b>로 "앞 2km 사고, 우회 경로 안내"를 보내고, 방송·전광판으로도 내보내요. 대표속도도 5분 창을 1분마다 밀어 가며 더 자주 갱신해요.'],
+  nodes:['cars','col','raw','queue','mm','map','agg','speed','db','api','route','inc','bcast'],count:{mm:16,route:8},
+  links:[['cars','col','req'],['col','raw','write'],['col','queue','job'],['queue','mm','job'],['mm','map','req'],['mm','agg','job'],['agg','speed','write'],['agg','db','write'],['cars','api','req'],['api','route','req'],['route','speed','req'],['inc','speed','write'],['inc','bcast','job'],['route','api','req'],['api','cars','req']]},
+ {t:'출퇴근 몰림과 전국 확장',les:['consistent-hash','scale-out','monitoring'],chips:['3M','피크 60만','43억','120','1분'],
+  p:['평일 아침 8시, 300만 대가 동시에 달려요. 수집 큐를 <b>지역 타일</b>이나 차량 ID로 수십 개 파티션으로 나누고, 맵매칭 서버도 파티션 수만큼 늘려요. 경로 서버는 그래프를 통째로 메모리에 들고 있어야 해서, 서버를 늘릴 때마다 각자 도로망과 속도를 받아 올려요.','가장 중요한 숫자는 "<b>점이 들어와서 도로 색이 바뀌기까지</b>"예요. 수집 큐의 밀림, 맵매칭 성공률, 링크별 표본 수, 경로 응답 시간을 대시보드로 보고, 반영이 2분 넘게 늦어지면 경보가 가요. 표본이 적은 새벽이나 시골 도로는 이력 패턴으로 빈칸을 채워요.'],
+  nodes:['cars','col','raw','queue','mm','map','agg','speed','db','api','route','inc','bcast'],count:{col:8,queue:32,mm:40,agg:10,route:20},labels:{queue:'지역별\n수집 큐'},
+  desc:{queue:{d:'지역 타일(또는 차량 ID)로 파티션을 나눠요. 한 차량의 점은 늘 같은 파티션으로 가서 순서가 지켜지고, 맵매칭 서버는 파티션을 나눠 맡아요.',lesson:'consistent-hash'}},
+  links:[['cars','col','req'],['col','raw','write'],['col','queue','job'],['queue','mm','job'],['mm','map','req'],['mm','agg','job'],['agg','speed','write'],['agg','db','write'],['cars','api','req'],['api','route','req'],['route','speed','req'],['inc','speed','write'],['inc','bcast','job'],['route','api','req'],['api','cars','req']]}
+];
+const CHIPS=[['주행 차량','users'],['초당 GPS 점','rps'],['하루 쌓이는 점','data'],['서버','srv'],['도로 정보 반영','cost']];
+const TONECOL={blue:'#dbe7f6',green:'#d9ece3',cream:'#faf6ef',orange:'#fbd9b8',amber:'#f7eab8',coral:'#f8d9d2',lav:'#ebe4f8',red:'#f6dcd5',kakao:'#fbeb8f'};
+const COL={req:'#e8a36b',res:'#8fbf9a',write:'#a796d8',job:'#e3c37a'};
+
+const svg=document.getElementById('d'),NS='http://www.w3.org/2000/svg';
+const E=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
+const T=(g,x,y,s,o)=>{const t=E('text',Object.assign({x,y,'text-anchor':'middle','font-size':12,fill:'var(--ink)','font-family':'Pretendard Variable, Pretendard, system-ui, sans-serif'},o||{}),g);t.textContent=s;return t};
+const gridG=DR.grid(E,svg);
+const linkL=E('g',{}),nodeL=E('g',{}),dotL=E('g',{});
+const $=id=>document.getElementById(id);
+
+let cur=0,prev=-1,sel=null,raf=0,t0=0,paused=false,pAt=0,links=[];
+if(DR.expand)DR.expand(svg,{prev:()=>go(cur-1),next:()=>go(cur+1),label:()=>`${cur+1}/6 · `+$('st').textContent});
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function info(k,s){const st=STAGES[s];return Object.assign({},C[k],(st.desc||{})[k]||{})}
+function nodeOf(k,s){const st=STAGES[s];return Object.assign({},N[k],{label:(st.labels||{})[k]||N[k].label,icon:(st.icons||{})[k]||N[k].icon,count:(st.count||{})[k]||0})}
+
+// 연결선은 레슨과 같은 DR.paths: 아이소메트릭 축만 따라 한 번 꺾고, 같은 면의 선은 나란히 벌리고, 양 끝은 블록 외곽선에
+const route=(A,B,obs)=>DR.route(A,B,false,obs);
+if(!document.getElementById('bp-arr')){const d=E('defs',{}),m=E('marker',{id:'bp-arr',viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:7,markerHeight:7,orient:'auto'},d);E('path',{d:'M1,1L9,5L1,9',fill:'none',stroke:'var(--ink)','stroke-width':1.9,'stroke-linecap':'round','stroke-linejoin':'round'},m);d.id='bp-arr-defs'}
+
+// 블록 자리를 배경 격자 교차점에 맞춤 (모든 단계의 연결 기준, 한 번만)
+let snapped=false;
+function draw(){
+  if(!snapped){DR.snap(N,STAGES.flatMap(s=>s.links.map(l=>[l[0],l[1]])));snapped=true}
+  const st=STAGES[cur];
+  linkL.textContent='';nodeL.textContent='';
+  const NN={};st.nodes.forEach(k=>NN[k]=nodeOf(k,cur));
+  const D=DR.paths(NN,st.links.map(([a,b])=>[a,b]));
+  svg._bp={N,C,STAGES,CHIPS,cur,NN,D};  // tools/tests/check_blueprints.py가 읽는 지금 단계의 블록·선
+  links=st.links.map(([a,b,kind],i)=>{
+    const p=E('path',{d:D[i],fill:'none',stroke:'var(--ink)','stroke-width':1.7,'stroke-linejoin':'round','marker-end':'url(#bp-arr)'},linkL);
+    return{p,L:p.getTotalLength(),kind};
+  });
+  const prevNodes=prev>=0?STAGES[prev].nodes:st.nodes;
+  // 뒤쪽(위)부터 그려서 겹침 순서를 자연스럽게
+  const order=[...st.nodes].sort((a,b)=>NN[a].y-NN[b].y);
+  for(const k of order){
+    const n=NN[k],g=E('g',{class:'nd',tabindex:0,role:'button','aria-label':n.label.replace('\n',' ')+' 설명 보기'},nodeL);
+    E('ellipse',{class:'sel',cx:n.x,cy:n.y+8,rx:n.k==='crowd'?112:86,ry:n.k==='crowd'?56:50,fill:'none',stroke:'var(--acc)','stroke-width':2.5,'stroke-dasharray':'7 6',opacity:sel===k?1:0},g);
+    DR.node(E,T,n,g);
+    if(prev>=0&&prev<cur&&!prevNodes.includes(k)&&!reduce){g.style.opacity=0;g.style.transition='opacity .5s';requestAnimationFrame(()=>requestAnimationFrame(()=>g.style.opacity=1))}
+    const pick=()=>{sel=k;draw();renderPanel(true)};
+    g.addEventListener('click',pick);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}});
+  }
+  // 단계마다 지금 있는 부품만 보이게 자동 확대 (부품이 적은 초기 단계일수록 크게)
+  fitBoxes=st.nodes.map(k=>DR.box(NN[k]));fit();
+}
+// 실제 그림 영역의 가로세로 비율에 맞춰 확대 (svg 높이가 화면 높이에 따라 바뀜)
+let fitBoxes=[];
+function fit(instant){const r=svg.getBoundingClientRect();DR.fit(svg,fitBoxes,{W:1040,H:600,instant})}
+addEventListener('resize',()=>fit(true));
+
+function frame(now){
+  dotL.textContent='';
+  const t=(now-t0)/1000,per=2.8,many=1+Math.floor(cur/2);
+  links.forEach((l,i)=>{
+    for(let m=0;m<many;m++){
+      let p=((t+i*0.41+m*per/many)%per)/per,col=COL[l.kind];
+      if(l.kind==='req'){if(p<.5){p=p*2}else{p=1-(p-.5)*2;col=COL.res}}
+      const pt=l.p.getPointAtLength(p*l.L);
+      E('circle',{cx:pt.x,cy:pt.y,r:5.5,fill:col,stroke:'var(--ink)','stroke-width':1.3},dotL);
+    }
+  });
+  raf=requestAnimationFrame(frame);
+}
+function play(){cancelAnimationFrame(raf);dotL.textContent='';paused=false;$('pause').textContent='❚❚';t0=performance.now();if(!reduce)raf=requestAnimationFrame(frame)}
+function pause(){if(reduce)return;if(paused){t0+=performance.now()-pAt;paused=false;$('pause').textContent='❚❚';raf=requestAnimationFrame(frame)}else{pAt=performance.now();paused=true;cancelAnimationFrame(raf);$('pause').textContent='▶'}}
+
+function lessonChip(id){
+  if(Array.isArray(id))return id.map(lessonChip).join('');
+  const l=id&&AB.find(id);if(!l)return'';
+  return l.href?`<a class="lk" href="${l.href}">▶ ${l.name} · ${l.sec.no}</a>`:`<span class="lk soon">${l.name} · 준비 중</span>`;
+}
+function renderPanel(scroll){
+  const st=STAGES[cur];
+  $('sn').textContent=`6단계 중 ${cur+1}단계 · ${UNIT} ${USERS[cur]}`;
+  $('st').textContent=st.t;
+  $('sp').innerHTML=st.p.map(x=>`<p>${x}</p>`).join('')+(st.les?`<div class="sles"><small>이 단계와 이어지는 레슨</small>${lessonChip(st.les)}</div>`:'');
+  const prevNodes=cur>0?STAGES[cur-1].nodes:[];
+  const prevLabels=cur>0?STAGES[cur-1].labels||{}:{};
+  $('opsn').textContent=`${st.nodes.length}개`;
+  const order=[...st.nodes].sort((a,b)=>(prevNodes.includes(a)&&prevLabels[a]===(st.labels||{})[a])-(prevNodes.includes(b)&&prevLabels[b]===(st.labels||{})[b]));
+  $('comps').innerHTML=order.map(k=>{
+    const n=nodeOf(k,cur),c=info(k,cur),isNew=cur>0&&(!prevNodes.includes(k)||prevLabels[k]!==(st.labels||{})[k]);
+    return `<div class="comp${sel===k?' sel':''}" id="c-${k}"><div class="ch"><i style="background:${n.k==='db'?'#ebe4f8':n.k==='crowd'?'#efe6d8':TONECOL[n.tone]||'#dbe7f6'}"></i><b>${n.label}${n.count>1?` ×${n.count}`:''}</b>${isNew?'<span class="new">새로</span>':''}</div><p>${c.d}</p>${lessonChip(c.lesson)}</div>`;
+  }).join('');
+  if(scroll&&sel){const el=$('c-'+sel);if(el)el.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})}
+  $('n-prev').disabled=cur===0;$('b-prev').disabled=cur===0;
+  $('n-next').disabled=cur===5;$('b-next').disabled=cur===5;
+  $('n-lbl').textContent=cur<5?`${UNIT} ${USERS[cur+1]}으로 키우기`:'가장 큰 규모예요';
+}
+function renderChips(){
+  const st=STAGES[cur],pv=cur>0?STAGES[cur-1].chips:null;
+  $('chips').innerHTML=CHIPS.map(([lb],i)=>`<div class="chip${pv&&pv[i]!==st.chips[i]&&prev<cur?' up':''}"><small>${lb}</small><b>${st.chips[i]}</b></div>`).join('');
+  $('ticks').innerHTML=STOPS.map((s,i)=>`<span class="${i===cur?'on':''}">${s}</span>`).join('');
+}
+function go(i){
+  i=Math.max(0,Math.min(5,i));prev=cur===i?prev:cur;cur=i;
+  if(sel&&!STAGES[cur].nodes.includes(sel))sel=null;
+  $('rng').value=cur;
+  draw();renderChips();renderPanel(false);play();
+  try{history.replaceState(null,'','#s'+(cur+1))}catch(e){}
+}
+$('rng').addEventListener('input',e=>go(+e.target.value));
+$('b-prev').onclick=$('n-prev').onclick=()=>go(cur-1);
+$('b-next').onclick=$('n-next').onclick=()=>go(cur+1);
+$('replay').onclick=play;$('pause').onclick=pause;
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,[role=button]'))return;
+  if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1);
+  else if(e.key===' '){e.preventDefault();pause()}
+});
+const h=/^#s([1-6])$/.exec(location.hash);
+prev=-1;cur=h?+h[1]-1:0;go(cur);
+addEventListener('hashchange',()=>{const m=/^#s([1-6])$/.exec(location.hash);if(m&&+m[1]-1!==cur)go(+m[1]-1)});
+}
+</script>
+</body>
+</html>
