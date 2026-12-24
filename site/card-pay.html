@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{var t=JSON.parse(localStorage.getItem("lt"));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>카드 결제: 승인·매입·정산 · 알고 보면</title>
 <!--meta:start-->
@@ -100,9 +101,9 @@ const S=[
  {note:['card','승인 번호 30481234'],t:'카드를 꽂고 2초 동안 생기는 일',tag:'흐름',cap:'승인 흐름',b:'성준이 빵집에서 12,000원을 카드로 내요. 단말기에 카드를 꽂으면 2초쯤 뒤 "승인되었습니다"가 떠요. 그 사이 요청은 <b>단말기 → VAN사 → 카드사</b>로 갔다가 같은 길로 돌아와요.<pre>승인    지금 결제해도 되는지 묻고 답받기\n매입    하루치 승인을 모아 "청구합니다"\n정산    수수료를 떼고 가맹점에 입금\n결제일  성준 계좌에서 한 달 치 출금</pre>',i:'영수증이 나온 순간에도 <b>돈은 아직 한 푼도 움직이지 않았어요</b>. 승인은 "이 금액을 카드사가 책임지고 내주겠다"는 약속이고, 실제 돈은 며칠에 걸쳐 따로 움직여요.',show:['web','pos','van','card'],
   flow:[['web','pos','cred','카드'],['pos','van','q','승인 요청 12,000원'],['van','card','q',''],['card','van','ok','승인'],['van','pos','ok',''],['pos','web','ok','영수증']],c:['승인','요청·응답','아직 없음','2초']},
  {note:['van','카드 앞 6자리 → 어느 카드사?'],t:'단말기와 VAN사: 전문을 만들어 길을 찾아요',tag:'VAN',cap:'VAN과 전문',b:'단말기는 IC칩에서 카드 정보를 읽어 <b>암호화</b>하고, 정해진 자리에 정해진 길이로 값을 채운 <b>승인 전문</b>을 만들어요.<pre>전문 종류    승인 요청\n카드 번호    9410-12**-****-3456\n금액         12,000\n할부         00 (일시불)\n가맹점 번호  1234567890\n거래 번호    T0042-000318</pre><b>VAN사</b>(부가가치통신망)는 수많은 가맹점 단말기와 여러 카드사를 잇는 중계소예요. 카드 번호 앞 6자리(BIN)를 보고 어느 카드사로 보낼지 정해요.',i:'빵집이 카드사 여러 곳과 하나하나 연결하고 계약하기는 어려워요. VAN사 한 곳과만 붙으면 모든 카드사로 길이 열려요. 서버 구조로 치면 <b>API 게이트웨이</b> 같은 자리예요.',show:['web','pos','van','card'],
-  flow:[['pos','van','q','승인 전문'],['van','card','q','BIN 9410 → 이 카드사']],c:['승인','전문','아직 없음','0.3초']},
- {note:['card','한도 300만 − 사용 120만'],t:'카드사의 심사: 한도, 잔액, 이상 거래',tag:'심사',cap:'승인 심사',b:'카드사는 아주 짧은 시간 안에 여러 가지를 확인해요.<pre>카드 상태   분실·정지·유효기간\n신용카드    남은 한도 ≥ 12,000원?\n체크카드    은행 계좌 잔액 확인\n이상 거래   평소와 다른 장소·시간·금액\n결과        승인 번호 또는 거절 코드</pre>통과하면 <b>승인 번호</b>를 붙여 돌려보내고, 그 금액만큼 한도를 잡아 둬요.',i:'이상 거래 탐지(FDS)는 평소와 다른 패턴을 점수로 매겨요. 방금 서울에서 쓴 카드가 10분 뒤 해외에서 쓰이면 거절하거나 본인 확인 문자를 보내요. 이 심사를 1초 안에 끝내야 해요.',show:['pos','van','card','bank'],
-  flow:[['van','card','q','승인 요청'],['card','bank','q','잔액 확인 (체크카드)'],['bank','card','ok','잔액 충분'],['card','van','ok','승인 30481234'],['van','pos','ok','']],c:['승인','심사','한도만 잡음','1초'],good:2},
+  flow:[['pos','van','q','승인 전문'],['van','card','q','BIN 941012 → 이 카드사']],c:['승인','전문','아직 없음','0.3초']},
+ {note:[['card','한도 300만 − 사용 120만'],['bank','체크카드면 여기서 잔액 확인']],t:'카드사의 심사: 한도, 잔액, 이상 거래',tag:'심사',cap:'승인 심사',b:'카드사는 아주 짧은 시간 안에 여러 가지를 확인해요.<pre>카드 상태   분실·정지·유효기간\n신용카드    남은 한도 ≥ 12,000원?\n체크카드    은행 계좌 잔액 확인\n이상 거래   평소와 다른 장소·시간·금액\n결과        승인 번호 또는 거절 코드</pre>통과하면 <b>승인 번호</b>를 붙여 돌려보내고, 그 금액만큼 한도를 잡아 둬요.',i:'이상 거래 탐지(FDS)는 평소와 다른 패턴을 점수로 매겨요. 방금 서울에서 쓴 카드가 10분 뒤 해외에서 쓰이면 거절하거나 본인 확인 문자를 보내요. 이 심사를 1초 안에 끝내야 해요.',show:['pos','van','card','bank'],
+  flow:[['van','card','q','승인 요청'],['card','card','q','한도 · 상태 · 이상 거래'],['card','van','ok','승인 30481234'],['van','pos','ok','']],c:['승인','심사','한도만 잡음','1초'],good:2},
  {note:['pos','망취소: 방금 그 거래 없던 일로'],t:'응답이 안 오면: 망취소',tag:'장애',cap:'망취소',b:'카드사는 승인했는데 돌아오는 길에 통신이 끊겼어요. 단말기는 정해진 시간(예: 20초)이 지나도 응답이 없으니 "실패"로 보여 줘요. 성준이 카드를 다시 꽂으면 <b>승인이 두 번</b> 잡혀요.<br><br>그래서 응답을 못 받은 거래는 단말기가 곧바로 <b>망취소</b> 전문을 보내요. "방금 거래 번호 000318이 승인됐다면 취소해 달라"는 뜻이에요.',i:'"응답이 없다 = 실패"가 아니에요. 상대편에서는 성공했을 수도 있어요. 그래서 <b>거래마다 고유 번호</b>를 붙여 같은 거래를 가리킬 수 있게 하고, 결과를 모르면 취소부터 해요. 서버의 <b>멱등 키</b>, 타임아웃 뒤 상태 조회와 같은 생각이에요.',show:['web','pos','van','card'],
   flow:[['pos','van','q','승인 요청 000318'],['van','card','q',''],['card','van','ok','승인'],['van','pos','bad','응답 끊김'],['pos','van','bad','망취소 000318'],['van','card','bad','승인 취소']],c:['망취소','취소 전문','두 번 잡힐 뻔','20초'],w:2},
  {note:['van','오늘 승인 318건 → 매입 요청'],t:'매입: 하루치를 모아 청구해요',tag:'매입',cap:'매입',b:'승인만으로는 카드사가 돈을 내주지 않아요. 가게 문을 닫은 뒤 (보통 VAN사가 대신) 그날 승인된 거래를 모아 <b>매입 요청</b>을 보내요. "이 거래들을 우리 가게 매출로 확정해 주세요"라는 뜻이에요.<pre>승인 → (그날 밤) 매입 요청\n     → 카드사가 매입 확정\n\n매입 전 취소  승인 취소로 끝\n매입 후 취소  다음 정산에서 빼기</pre>',i:'승인은 한 건씩 실시간으로, 매입은 <b>모아서 한 번에</b>(배치) 처리해요. 실시간으로 꼭 해야 하는 일과 나중에 모아서 해도 되는 일을 나누는 건 서버 설계에서도 자주 쓰는 방법이에요.',show:['pos','van','card'],
@@ -129,7 +130,8 @@ for(const k of Object.keys(N).sort((a,b)=>N[a].y-N[b].y)){N[k].face=1;const g=E(
 // 장애 표시(down: ['노드', ...]): 블록은 흐리게, 오른쪽 위에 빨간 ✕, 이어진 선은 점선
 const downG={};S.forEach(s=>(s.down||[]).forEach(k=>{if(N[k]&&!downG[k])downG[k]=DR.downMark(E,N[k])}));
 // 꼬리표(note): ['노드','글'] 하나 또는 [['노드','글'], ...] 여러 개. 이름표 아래에 붙고, 같은 노드면 아래로 쌓여요
-const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+58;
+// 서버·저장소 블록은 이름이 윗면에 있어 꼬리표를 블록 바닥(y+54) 바로 아래(12px)에 붙인다. 아래 블록 말풍선과 덜 부딪히게
+const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+50;
 const noteL=E('g',{}),notes=[],noteList=nt=>!nt?[]:Array.isArray(nt[0])?nt:[nt];
 function noteEl(i){
   if(notes[i])return notes[i];
@@ -255,7 +257,9 @@ const HASC=typeof CODE!=='undefined',HASP=typeof PKT!=='undefined';
 function ltab(t){[...$('ltabs').children].forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t)});$('codeBox').hidden=t!=='code';$('learn').hidden=t!=='learn'}
 if(HASC){
   $('ltabs').hidden=false;$('lh').hidden=true;document.querySelector('.learn').classList.add('has-code');
-  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code>${esc(l)||' '}</code></li>`).join('');
+  // 줄이 칸보다 길면 들여쓰기 + 2칸(--hi) 아래로 이어 쓰고, // 주석(.cm)은 흐린 색으로 통째로 넘긴다
+  const cline=l=>{const m=l.match(/^(.*?)(\s*)(\/\/.*)$/);return m&&(!m[1]||m[2])?`${esc(m[1])}${m[2]}<i class="cm">${esc(m[3])}</i>`:esc(l)||' '};
+  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code style="--hi:${l.match(/^ */)[0].length+2}ch">${cline(l)}</code></li>`).join('');
   $('ltabs').onclick=e=>{const b=e.target.closest('button');if(b)ltab(b.dataset.t)};ltab('code');
 }
 function codeStep(i){

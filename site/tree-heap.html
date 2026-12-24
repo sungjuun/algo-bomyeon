@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{var t=JSON.parse(localStorage.getItem("lt"));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>트리와 힙 · 알고 보면</title>
 <!--meta:start-->
@@ -100,9 +101,16 @@ const N={
   ha1:{x:-135,y:330,label:'12',sub:'',k:'store',tone:'cream',icon:'store'},
   ha2:{x:255,y:330,label:'10',sub:'',k:'store',tone:'cream',icon:'store'},
   hb1:{x:645,y:330,label:'8',sub:'',k:'store',tone:'cream',icon:'store'},
-  hb2:{x:1035,y:330,label:'3',sub:'새로 들어옴',k:'store',tone:'coral',icon:'bolt'}
+  hb2:{x:1035,y:330,label:'3',sub:'새로 들어옴',k:'store',tone:'coral',icon:'bolt'},
+  er:{x:450,y:0,label:'3',sub:'꺼낼 최솟값',k:'store',tone:'coral',icon:'bolt'},
+  ea:{x:60,y:220,label:'9',sub:'',k:'store',tone:'green',icon:'store'},
+  eb:{x:840,y:220,label:'5',sub:'더 작은 자식',k:'store',tone:'green',icon:'store'},
+  ea1:{x:-135,y:330,label:'12',sub:'',k:'store',tone:'cream',icon:'store'},
+  ea2:{x:255,y:330,label:'10',sub:'',k:'store',tone:'cream',icon:'store'},
+  eb1:{x:645,y:330,label:'8',sub:'',k:'store',tone:'cream',icon:'store'},
+  eb2:{x:1035,y:330,label:'7',sub:'맨 끝 노드',k:'store',tone:'amber',icon:'store'}
 };
-const LINKS=[['r','a'],['r','b'],['a','a1'],['a','a2'],['b','b1'],['b','b2'],['hr','ha'],['hr','hb'],['ha','ha1'],['ha','ha2'],['hb','hb1'],['hb','hb2']];
+const LINKS=[['r','a'],['r','b'],['a','a1'],['a','a2'],['b','b1'],['b','b2'],['hr','ha'],['hr','hb'],['ha','ha1'],['ha','ha2'],['hb','hb1'],['hb','hb2'],['er','ea'],['er','eb'],['ea','ea1'],['ea','ea2'],['eb','eb1'],['eb','eb2']];
 const S=[
  {note:['r','루트'],t:'트리: 위에서 아래로 갈라져요',tag:'트리',cap:'트리',b:'<b>트리</b>는 맨 위 <b>루트</b>에서 시작해 아래로 가지를 치는 구조예요. 위가 <b>부모</b>, 아래가 <b>자식</b>, 자식이 없는 끝은 <b>리프</b>예요. 폴더 구조, 카테고리, HTML의 DOM이 모두 트리예요.',i:'자식이 최대 둘인 트리를 <b>이진 트리</b>라고 해요. 이번 레슨의 두 주인공, 이진 탐색 트리와 힙이 모두 이진 트리예요.',show:['r','a','b','a1','a2','b1','b2'],
   flow:[['r','a','ok',''],['r','b','ok','']],c:['이진 트리','부모-자식','–','폴더·DOM']},
@@ -115,9 +123,9 @@ const S=[
  {note:['hr','항상 맨 위가 가장 작음'],t:'힙: 맨 위가 늘 가장 작아요',tag:'힙',cap:'힙',b:'<b>최소 힙</b>의 규칙은 <b>부모 ≤ 자식</b>이에요. 왼쪽, 오른쪽 크기 비교는 상관없어요. 그래서 전체 정렬은 아니지만 <b>맨 위에는 항상 최솟값</b>이 있어요.',i:'힙은 위에서부터 빈틈없이 채우는 트리라서, 포인터 없이 <b>배열 하나</b>로 저장해요. i번 노드의 자식은 2i+1, 2i+2번이에요.',show:['hr','ha','hb','ha1','ha2','hb1'],
   flow:[['hr','ha','ok','5 ≤ 9'],['hr','hb','ok','5 ≤ 7']],c:['최소 힙','부모 ≤ 자식','최솟값 O(1)','우선순위 큐']},
  {note:['hr','3이 맨 위로'],t:'넣기: 맨 끝에 넣고 올라가요',tag:'힙',cap:'넣기',b:'3을 넣으면 먼저 <b>맨 끝 자리</b>에 놓고, 부모보다 작으면 자리를 바꾸며 위로 올라가요. 7과 바꾸고, 5와 바꾸면 3이 루트가 돼요.',i:'올라가는 횟수는 높이만큼, <b>O(log n)</b>이에요.',show:['hr','ha','hb','ha1','ha2','hb1','hb2'],
-  flow:[['hb','hb2','q','3 < 7 → 바꾸기'],['hr','hb','q','3 < 5 → 바꾸기']],c:['최소 힙','부모 ≤ 자식','O(log n)','우선순위 큐'],good:2},
- {note:['hr','꺼낸 뒤 다시 정리'],t:'꺼내기: 맨 위를 빼고 다시 내려 보내요',tag:'힙',cap:'꺼내기',b:'가장 작은 값을 꺼낼 땐 루트를 빼고, <b>맨 끝 노드를 루트로</b> 올린 다음 더 작은 자식과 바꾸며 아래로 내려 보내요. 이것도 <b>O(log n)</b>이에요.<pre>PriorityQueue&lt;Job&gt; pq = new PriorityQueue&lt;&gt;(\n  Comparator.comparing(Job::runAt));\npq.poll();  // 가장 이른 작업</pre><pre>// 가장 큰 k개: 크기 k인 최소 힙 유지\nPriorityQueue&lt;Integer&gt; pq =\n    new PriorityQueue&lt;&gt;();\nfor (int v : scores) {\n  pq.offer(v);\n  if (pq.size() &gt; k)\n    pq.poll();  // 가장 작은 것 버림\n}\n// 남은 k개가 상위 k개, O(n log k)</pre>',i:'자바 <code>PriorityQueue</code>가 바로 힙이에요. 예약 작업 중 가장 빠른 것, 점수 상위 K개, 최단 경로(다익스트라)에 써요.',show:['hr','ha','hb','ha1','ha2','hb1','hb2'],
-  flow:[['hr','ha','q','내려 보내기'],['ha','ha2','q','더 작은 자식과']],c:['최소 힙','부모 ≤ 자식','O(log n)','PriorityQueue'],good:3},
+  flow:[['hb2','hb','q','3 < 7 → 바꾸기'],['hb','hr','q','3 < 5 → 바꾸기']],c:['최소 힙','부모 ≤ 자식','O(log n)','우선순위 큐'],good:2},
+ {note:['er','꺼낸 뒤 맨 위 = 5 (다음 최솟값)'],t:'꺼내기: 맨 위를 빼고 다시 내려 보내요',tag:'힙',cap:'꺼내기',b:'가장 작은 값을 꺼낼 땐 루트를 빼고, <b>맨 끝 노드를 루트로</b> 올린 다음 더 작은 자식과 바꾸며 아래로 내려 보내요. 이것도 <b>O(log n)</b>이에요.<pre>PriorityQueue&lt;Job&gt; pq = new PriorityQueue&lt;&gt;(\n  Comparator.comparing(Job::runAt));\npq.poll();  // 가장 이른 작업</pre><pre>// 가장 큰 k개: 크기 k인 최소 힙 유지\nPriorityQueue&lt;Integer&gt; pq =\n    new PriorityQueue&lt;&gt;();\nfor (int v : scores) {\n  pq.offer(v);\n  if (pq.size() &gt; k)\n    pq.poll();  // 가장 작은 것 버림\n}\n// 남은 k개가 상위 k개, O(n log k)</pre>',i:'자바 <code>PriorityQueue</code>가 바로 힙이에요. 예약 작업 중 가장 빠른 것, 점수 상위 K개, 최단 경로(다익스트라)에 써요.',show:['er','ea','eb','ea1','ea2','eb1','eb2'],
+  flow:[['er','er','bad','3 꺼내기'],['eb2','er','q','맨 끝 7을 맨 위로'],['er','eb','q','7 > 5 → 더 작은 자식과 바꾸기']],c:['최소 힙','부모 ≤ 자식','O(log n)','PriorityQueue'],good:3},
  {note:['r','검색은 BST, 순위는 힙'],t:'정리',tag:'정리',cap:'정리',b:'<pre>             이진 탐색 트리     힙\n규칙         왼 &lt; 부모 &lt; 오     부모 ≤ 자식\n찾기         O(log n)          최솟값만 O(1)\n넣기·빼기    O(log n)          O(log n)\n정렬 순회    가능               불가\n자바         TreeMap           PriorityQueue</pre>',i:'"이 값이 있나? 범위는?"이면 트리, "지금 가장 급한 건?"이면 힙이에요. 둘 다 균형이 깨지지 않게 높이를 log n으로 유지하는 게 핵심이에요.',show:['r','a','b','a1','a2','b1','b2'],
   flow:[['r','b','ok',''],['b','b1','ok','']],c:['트리 · 힙','규칙이 다름','O(log n)','검색 vs 우선순위'],good:2}
 ];
@@ -136,7 +144,8 @@ for(const k of Object.keys(N).sort((a,b)=>N[a].y-N[b].y)){N[k].face=1;const g=E(
 // 장애 표시(down: ['노드', ...]): 블록은 흐리게, 오른쪽 위에 빨간 ✕, 이어진 선은 점선
 const downG={};S.forEach(s=>(s.down||[]).forEach(k=>{if(N[k]&&!downG[k])downG[k]=DR.downMark(E,N[k])}));
 // 꼬리표(note): ['노드','글'] 하나 또는 [['노드','글'], ...] 여러 개. 이름표 아래에 붙고, 같은 노드면 아래로 쌓여요
-const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+58;
+// 서버·저장소 블록은 이름이 윗면에 있어 꼬리표를 블록 바닥(y+54) 바로 아래(12px)에 붙인다. 아래 블록 말풍선과 덜 부딪히게
+const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+50;
 const noteL=E('g',{}),notes=[],noteList=nt=>!nt?[]:Array.isArray(nt[0])?nt:[nt];
 function noteEl(i){
   if(notes[i])return notes[i];
@@ -262,7 +271,9 @@ const HASC=typeof CODE!=='undefined',HASP=typeof PKT!=='undefined';
 function ltab(t){[...$('ltabs').children].forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t)});$('codeBox').hidden=t!=='code';$('learn').hidden=t!=='learn'}
 if(HASC){
   $('ltabs').hidden=false;$('lh').hidden=true;document.querySelector('.learn').classList.add('has-code');
-  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code>${esc(l)||' '}</code></li>`).join('');
+  // 줄이 칸보다 길면 들여쓰기 + 2칸(--hi) 아래로 이어 쓰고, // 주석(.cm)은 흐린 색으로 통째로 넘긴다
+  const cline=l=>{const m=l.match(/^(.*?)(\s*)(\/\/.*)$/);return m&&(!m[1]||m[2])?`${esc(m[1])}${m[2]}<i class="cm">${esc(m[3])}</i>`:esc(l)||' '};
+  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code style="--hi:${l.match(/^ */)[0].length+2}ch">${cline(l)}</code></li>`).join('');
   $('ltabs').onclick=e=>{const b=e.target.closest('button');if(b)ltab(b.dataset.t)};ltab('code');
 }
 function codeStep(i){

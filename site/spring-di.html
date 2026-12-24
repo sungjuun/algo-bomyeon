@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{var t=JSON.parse(localStorage.getItem("lt"));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>IoC와 DI: 스프링이 객체를 만드는 법 · 알고 보면</title>
 <!--meta:start-->
@@ -97,7 +98,7 @@ const LINKS=[['web','ctl'],['ctl','svc'],['svc','repo'],['repo','db'],['svc','fa
 const S=[
  {note:['ctl','new OrderService()'],t:'필요한 객체를 직접 만들면',tag:'문제',cap:'직접 new',b:'컨트롤러가 서비스를, 서비스가 저장소를 <b>직접 new로</b> 만든다고 해요.<pre>class OrderController {\n  OrderService service =\n      new OrderService();\n}\nclass OrderService {\n  OrderRepository repo =\n      new JdbcOrderRepository();\n}</pre>',i:'저장소를 JPA로 바꾸려면 서비스 코드를 열어야 하고, 테스트할 때 진짜 DB 대신 가짜를 넣을 방법이 없어요. <b>쓰는 쪽이 만드는 쪽까지 알고 있어서</b> 생기는 문제예요.',show:['ctl','svc','repo','db'],
   flow:[['ctl','svc','code','new'],['svc','repo','code','new']],c:['Controller','Service가 직접 생성','교체 어려움','테스트 어려움'],w:2},
- {note:['web','객체 생성은 내가'],t:'IoC: 만드는 일을 컨테이너에 맡기기',tag:'IoC',cap:'IoC',b:'스프링에서는 객체를 만드는 일을 <b>스프링 컨테이너</b>가 맡아요. 개발자는 "이 클래스가 필요하다"는 것만 표시하고, 언제 누가 만들지는 컨테이너가 정해요. 제어권이 개발자에서 프레임워크로 넘어가서 <b>제어의 역전(IoC)</b>이라고 해요.',i:'컨테이너가 만들어 관리하는 객체를 <b>빈(Bean)</b>이라고 불러요. 컨트롤러, 서비스, 저장소가 모두 빈이에요.',show:['web','ctl','svc','repo'],
+ {note:['web','객체 생성은 컨테이너가'],t:'IoC: 만드는 일을 컨테이너에 맡기기',tag:'IoC',cap:'IoC',b:'스프링에서는 객체를 만드는 일을 <b>스프링 컨테이너</b>가 맡아요. 개발자는 "이 클래스가 필요하다"는 것만 표시하고, 언제 누가 만들지는 컨테이너가 정해요. 제어권이 개발자에서 프레임워크로 넘어가서 <b>제어의 역전(IoC)</b>이라고 해요.',i:'컨테이너가 만들어 관리하는 객체를 <b>빈(Bean)</b>이라고 불러요. 컨트롤러, 서비스, 저장소가 모두 빈이에요.',show:['web','ctl','svc','repo'],
   flow:[['web','ctl','ok','빈 생성'],['web','svc','ok','빈 생성'],['web','repo','ok','빈 생성']],c:['컨테이너','빈 3개','–','생성은 컨테이너']},
  {note:['web','@Component 스캔'],t:'어떤 클래스를 빈으로 만들까',tag:'빈 등록',cap:'빈 등록',b:'애플리케이션이 시작할 때 컨테이너는 패키지를 훑어 <code>@Component</code>(그리고 그걸 품은 <code>@Controller</code>, <code>@Service</code>, <code>@Repository</code>)가 붙은 클래스를 찾아 빈으로 등록해요. 외부 라이브러리 객체는 <code>@Configuration</code> 클래스의 <code>@Bean</code> 메서드로 직접 등록해요.<pre>@Service\nclass OrderService { ... }\n\n@Bean\nClock clock() {\n  return Clock.systemDefaultZone();\n}</pre>',i:'빈 목록과 서로의 관계를 컨테이너가 다 알고 있어서, 필요한 순서대로 만들어 끼워 줄 수 있어요.',show:['web','ctl','svc','repo'],
   flow:[['web','ctl','code','@RestController'],['web','svc','code','@Service'],['web','repo','code','@Repository']],c:['컨테이너','빈 3개 발견','등록 완료','–']},
@@ -127,7 +128,8 @@ for(const k of Object.keys(N).sort((a,b)=>N[a].y-N[b].y)){N[k].face=1;const g=E(
 // 장애 표시(down: ['노드', ...]): 블록은 흐리게, 오른쪽 위에 빨간 ✕, 이어진 선은 점선
 const downG={};S.forEach(s=>(s.down||[]).forEach(k=>{if(N[k]&&!downG[k])downG[k]=DR.downMark(E,N[k])}));
 // 꼬리표(note): ['노드','글'] 하나 또는 [['노드','글'], ...] 여러 개. 이름표 아래에 붙고, 같은 노드면 아래로 쌓여요
-const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+58;
+// 서버·저장소 블록은 이름이 윗면에 있어 꼬리표를 블록 바닥(y+54) 바로 아래(12px)에 붙인다. 아래 블록 말풍선과 덜 부딪히게
+const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+50;
 const noteL=E('g',{}),notes=[],noteList=nt=>!nt?[]:Array.isArray(nt[0])?nt:[nt];
 function noteEl(i){
   if(notes[i])return notes[i];
@@ -253,7 +255,9 @@ const HASC=typeof CODE!=='undefined',HASP=typeof PKT!=='undefined';
 function ltab(t){[...$('ltabs').children].forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t)});$('codeBox').hidden=t!=='code';$('learn').hidden=t!=='learn'}
 if(HASC){
   $('ltabs').hidden=false;$('lh').hidden=true;document.querySelector('.learn').classList.add('has-code');
-  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code>${esc(l)||' '}</code></li>`).join('');
+  // 줄이 칸보다 길면 들여쓰기 + 2칸(--hi) 아래로 이어 쓰고, // 주석(.cm)은 흐린 색으로 통째로 넘긴다
+  const cline=l=>{const m=l.match(/^(.*?)(\s*)(\/\/.*)$/);return m&&(!m[1]||m[2])?`${esc(m[1])}${m[2]}<i class="cm">${esc(m[3])}</i>`:esc(l)||' '};
+  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code style="--hi:${l.match(/^ */)[0].length+2}ch">${cline(l)}</code></li>`).join('');
   $('ltabs').onclick=e=>{const b=e.target.closest('button');if(b)ltab(b.dataset.t)};ltab('code');
 }
 function codeStep(i){

@@ -5,7 +5,7 @@ const N={
   ds:{x:645,y:250,label:'Dispatcher\nServlet',sub:'Spring 입구',k:'server',tone:'lav',icon:'split'},
   inter:{x:645,y:470,label:'Interceptor',sub:'컨트롤러 앞뒤',k:'server',tone:'amber',icon:'door'},
   ctl:{x:840,y:360,label:'OrderController',sub:'주문 API',k:'server',tone:'blue',icon:'api'},
-  aop:{x:840,y:140,label:'OrderService',sub:'AOP 프록시로 감쌈',k:'server',tone:'green',icon:'gear'}
+  aop:{x:840,y:115,label:'OrderService',sub:'AOP 프록시로 감쌈',k:'server',tone:'green',icon:'gear'}
 };
 const LINKS=[['minji','web'],['web','filter'],['filter','ds'],['ds','inter'],['inter','ctl'],['ctl','aop']];
 const S=[

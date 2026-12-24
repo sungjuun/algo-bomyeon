@@ -68,7 +68,7 @@ window.LAB = [
     { t: '트랜잭션(=DB 연결)을 쥔 채로 느려진 결제사 API를 기다려서 연결이 바닥났다', ok: true, why: '맞아요. 결제사가 느려지자 연결 하나를 8초씩 붙잡게 됐고, 10개가 금방 바닥났어요. DB는 한가한데 연결만 없는 상태예요.' },
     { t: 'DB가 느려서 쿼리가 오래 걸린다', why: 'DB CPU는 12%이고 연결은 전부 Sleep 상태예요. DB는 일을 기다리는 쪽이에요.' },
     { t: '커넥션 풀 크기(10)가 너무 작다', why: '크기를 키우면 잠시 버티지만, 결제사가 느린 동안엔 더 큰 풀도 똑같이 바닥나요. 원인이 아니라 결과예요.' },
-    { t: '평소보다 사용자가 몰렸다', why: '요청 수는 평소 금요일 저녁과 같아요. 같은 양인데 연결을 쥐는 시간이 25배 길어진 거예요.' }
+    { t: '평소보다 사용자가 몰렸다', why: '요청 수는 평소 금요일 저녁과 같아요. 같은 양인데 연결을 쥐는 시간이 25배 넘게 길어진 거예요.' }
   ],
   fixes: [
     { t: '결제사 호출을 트랜잭션 밖으로 빼고, 외부 호출에 짧은 타임아웃(예: 3초)을 건다', v: 'best', why: 'DB 연결은 DB 일을 할 때만 쥐어요. 외부가 느려져도 연결은 금방 반납되고, 결제사 장애가 우리 서비스 전체 장애로 번지지 않아요.' },
@@ -78,7 +78,7 @@ window.LAB = [
   ],
   wrap: '"DB 연결 부족"이라는 증상은 DB가 아니라 연결을 오래 쥔 코드 때문인 경우가 많아요. 트랜잭션 안의 외부 호출은 바깥 서비스의 지연을 우리 연결 풀로 끌고 들어와요.',
   prevent: ['@Transactional 안에서 외부 API·메일·파일 업로드 호출하지 않기', '모든 외부 호출에 연결·응답 타임아웃 걸기', '커넥션 풀 active·pending 지표에 알림 걸기'],
-  lessons: ['conn-pool', 'isolation', 'monitoring']
+  lessons: ['conn-pool', 'transactional', 'resilience', 'monitoring']
 },
 {
   id: 'oversell', title: '타임딜 재고 초과 판매', sec: 'conc', level: '입문~중급', min: 6,
@@ -95,7 +95,7 @@ window.LAB = [
   checks: [
     { q: '주문 집계', a: '재고 100개 상품의 결제 완료 주문 113건. <b>주문자는 113명 모두 다른 사람</b>이에요. 한 사람이 여러 번 누른 건 아니에요.' },
     { q: '재고 차감 코드', key: true, a: '<pre>Product p = productRepo.findById(id);\nif (p.getStock() > 0) {\n    p.setStock(p.getStock() - 1);\n    productRepo.save(p);\n}</pre>읽고, 애플리케이션에서 계산하고, 다시 저장해요. <b>읽기와 쓰기 사이에 틈</b>이 있어요.' },
-    { q: 'DB 쿼리 로그', key: true, a: '<pre>12:00:01.214 SELECT … WHERE id=7  → stock=37\n12:00:01.215 SELECT … WHERE id=7  → stock=37\n12:00:01.215 SELECT … WHERE id=7  → stock=37\n12:00:01.231 UPDATE … SET stock=36 WHERE id=7\n12:00:01.232 UPDATE … SET stock=36 WHERE id=7</pre>세 요청이 <b>같은 37을 읽고</b> 각자 36을 저장했어요. 재고는 1개만 줄었는데 주문은 3건이에요.' },
+    { q: 'DB 쿼리 로그', key: true, a: '<pre>12:00:01.214 SELECT … WHERE id=7  → stock=37\n12:00:01.215 SELECT … WHERE id=7  → stock=37\n12:00:01.215 SELECT … WHERE id=7  → stock=37\n12:00:01.231 UPDATE … SET stock=36 WHERE id=7\n12:00:01.232 UPDATE … SET stock=36 WHERE id=7\n12:00:01.233 UPDATE … SET stock=36 WHERE id=7</pre>세 요청이 <b>같은 37을 읽고</b> 각자 36을 저장했어요. 재고는 1개만 줄었는데 주문은 3건이에요.' },
     { q: '서버 지표', a: 'CPU 58%, 에러 0건, 응답 시간 정상. <b>서버는 아무 문제 없다고 생각하고 있어요.</b> 그래서 알림도 안 왔어요.' }
   ],
   causes: [
@@ -181,7 +181,7 @@ window.LAB = [
   ],
   wrap: '느린 쿼리가 없는데 느린 화면은 "쿼리 개수"를 의심해 보세요. ORM의 지연 로딩은 코드에서 보이지 않는 쿼리를 만들어요.',
   prevent: ['개발 중 요청마다 실행된 SQL 개수를 로그로 보기', 'default_batch_fetch_size 기본값 정해 두기', '목록 API 테스트에 "쿼리 수 ≤ N" 검사 넣기'],
-  lessons: ['n-plus-one', 'index', 'conn-pool']
+  lessons: ['n-plus-one', 'jpa-basics', 'index']
 },
 {
   id: 'cors-preflight', title: '브라우저에서만 API가 막혀요', sec: 'auth', level: '입문', min: 5,
@@ -286,7 +286,7 @@ window.LAB = [
   ],
   wrap: '인덱스는 "컬럼 값 그대로" 정렬해 둔 목차예요. WHERE에서 컬럼을 함수로 감싸거나 형 변환, 앞쪽 와일드카드(LIKE \'%값\')를 쓰면 목차를 펼 수 없어요.',
   prevent: ['새 쿼리는 EXPLAIN으로 type과 key 확인', 'WHERE 왼쪽 컬럼은 가공하지 않고, 값 쪽을 바꾸기', '느린 쿼리 로그에서 Rows_examined가 큰 쿼리 주기적으로 점검'],
-  lessons: ['index', 'n-plus-one', 'monitoring']
+  lessons: ['index', 'join-plan', 'monitoring']
 },
 {
   id: 'disk-full', title: '새벽 3시, 서버가 응답이 없어요', sec: 'ops', level: '입문~중급', min: 5,
@@ -315,7 +315,7 @@ window.LAB = [
   ],
   fixes: [
     { t: '로그 레벨을 INFO로 되돌리고, 크기·날짜별 회전과 보관 기간(예: 7일)을 설정한다. 디스크 사용률 80% 알림도 건다', v: 'best', why: '로그 양을 줄이고, 쌓여도 오래된 것부터 지워지게 했어요. 알림이 있으면 다음엔 차기 전에 알 수 있어요.' },
-    { t: '큰 로그 파일을 지우고 서버를 재시작한다', v: 'part', why: '지금 불은 꺼지지만 DEBUG 로그는 그대로라 이틀 뒤 똑같이 멈춰요. 그리고 지우기 전에 원인 조사에 쓸 로그를 잃어요.' },
+    { t: '큰 로그 파일을 지우고 서버를 재시작한다', v: 'part', why: '지금 불은 꺼지지만 DEBUG 로그는 그대로라 하루쯤 지나면 똑같이 멈춰요. 그리고 지우기 전에 원인 조사에 쓸 로그를 잃어요.' },
     { t: '디스크를 200GB로 늘린다', v: 'part', why: '멈추는 날이 4일쯤 미뤄질 뿐이에요. 한 파일이 끝없이 커지는 구조는 그대로예요.' },
     { t: '로그를 아예 끈다', v: 'bad', why: '다음 장애 때 무슨 일이 있었는지 알 방법이 없어져요. 로그는 줄이는 것이지 없애는 게 아니에요.' }
   ],
@@ -461,7 +461,7 @@ window.LAB = [
   ],
   wrap: '읽기 복제본은 "조금 늦은 사본"이에요. 대부분의 읽기는 늦어도 괜찮지만, 방금 쓴 것을 확인하는 화면은 주 DB에서 읽어야 해요. 어디가 그런 화면인지 고르는 게 핵심이에요.',
   prevent: ['쓴 직후 읽기(read-your-writes)가 필요한 화면 목록 만들기', '복제 지연 지표와 알림 (예: 1초 이상)', '저장 성공 응답을 화면에도 즉시 반영'],
-  lessons: ['replication', 'isolation', 'monitoring']
+  lessons: ['replication', 'cache-aside', 'monitoring']
 },
 {
   id: 'sql-inject', title: '검색창에 이상한 값이 들어와요', sec: 'auth', level: '입문~중급', min: 6,
@@ -607,7 +607,7 @@ window.LAB = [
   id: 'h2-only', title: '테스트는 다 통과했는데 운영에서 SQL 오류', sec: 'test', level: '입문~중급', min: 5,
   card: 'CI가 초록불이라 안심하고 배포했는데, 운영에서 통계 API가 바로 500을 냈어요. 테스트가 거짓말을 한 걸까요?',
   when: '화요일 11:30', alert: '[알림] stats-api 5xx 100% · 11:28 배포 직후부터',
-  metrics: [['stats API 오류율', '100%', '0%'], ['CI 테스트', '312개 통과', '312개 통과 (MySQL)'], ['배포 → 장애 발견', '2분', '배포 전 CI에서']],
+  metrics: [['stats API 오류율', '100%', '0%'], ['CI 테스트', '312개 통과', '312개 통과 (MySQL)'], ['장애를 안 때', '배포 2분 뒤', '배포 전 CI에서']],
   N: {
     ci: { x: 100, y: 250, label: 'CI 테스트', sub: 'H2 메모리 DB', k: 'server', tone: 'green', icon: 'gear' },
     h2: { x: 300, y: 135, label: 'H2', sub: 'MySQL 호환 모드', k: 'db' },
@@ -671,7 +671,7 @@ window.LAB = [
   ],
   wrap: '"잠깐만 열어 둘게"는 클라우드에서 가장 흔한 사고의 시작이에요. DB는 비공개 구역에 두고, 들어올 수 있는 곳을 보안 그룹으로 좁혀 두면 비밀번호까지 갈 일이 없어요.',
   prevent: ['DB는 비공개 서브넷, 퍼블릭 액세스 끄기', '보안 그룹에 0.0.0.0/0 규칙이 생기면 알림(AWS Config 등)', '개발자 접속은 배스천·SSM 터널로'],
-  lessons: ['cloud-basics', 'password-hash', 'monitoring']
+  lessons: ['cloud-basics', 'ip-nat', 'monitoring']
 },
 {
   id: 'token-in-log', title: '로그를 본 사람이 다른 계정으로 로그인했어요', sec: 'incident', level: '입문~중급', min: 6,
@@ -782,7 +782,7 @@ window.LAB = [
 },
 {
   id: 'checked-no-rollback', title: '결제는 실패했는데 주문이 남아요', sec: 'java', level: '중급', min: 6,
-  card: '결제 API가 타임아웃으로 실패했는데, DB에는 "결제 대기" 주문과 줄어든 재고가 그대로 남아 있어요. @Transactional을 분명히 붙였는데요.',
+  card: '결제 API 연결이 실패했는데, DB에는 "결제 대기" 주문과 줄어든 재고가 그대로 남아 있어요. @Transactional을 분명히 붙였는데요.',
   when: '월요일 13:15', alert: '[CS] 결제 실패한 주문이 주문 목록에 보여요 · 재고 불일치 17건',
   metrics: [['결제 실패 후 남은 주문', '17건', '0건'], ['재고 불일치', '17개', '0개'], ['결제 실패율', '2%', '2%']],
   N: {
@@ -794,7 +794,7 @@ window.LAB = [
   LINKS: [['me', 'app'], ['app', 'pay'], ['app', 'db']],
   bad: ['app', 'db'], noteBad: { app: 'IOException → 커밋', db: '주문·재고 남음' }, noteOk: { app: '업무 예외 → 롤백', db: '변경 없음' },
   checks: [
-    { q: '서버 로그', key: true, a: '<pre>13:15:22 ERROR 결제 실패 orderId=9182\njava.io.IOException: 결제 API 응답 없음 (3초 타임아웃)\n13:15:22 DEBUG Committing JPA transaction</pre>예외가 났는데 그다음 줄이 <b>커밋</b>이에요. 롤백이 아니에요.' },
+    { q: '서버 로그', key: true, a: '<pre>13:15:22 ERROR 결제 실패 orderId=9182\njava.io.IOException: 결제 API 연결 실패 (Connection refused)\n13:15:22 DEBUG Committing JPA transaction</pre>예외가 났는데 그다음 줄이 <b>커밋</b>이에요. 롤백이 아니에요.' },
     { q: 'OrderService 코드', key: true, a: '<pre>@Transactional\npublic void place(...) throws IOException {\n  stock.decrease(...);  orders.save(order);\n  payment.pay(order);   // IOException 발생\n}</pre>던진 예외가 <b>IOException(체크 예외)</b>이에요.' },
     { q: 'Spring 문서의 롤백 규칙', key: true, a: '기본 설정에서 @Transactional은 <b>RuntimeException과 Error에서만 롤백</b>하고, 체크 예외는 <b>커밋</b>해요.' },
     { q: 'DB 커넥션 풀', a: '사용 중 6/20, 대기 0. 커넥션 문제는 없어요.' }
@@ -803,7 +803,7 @@ window.LAB = [
     { t: '체크 예외(IOException)는 @Transactional의 기본 롤백 대상이 아니라서, 예외가 났는데도 커밋됐다', ok: true, why: '맞아요. 예외가 났다고 항상 롤백되는 게 아니에요. 기본 규칙은 언체크 예외만 롤백이에요.' },
     { t: '같은 클래스 안에서 호출해서 프록시를 거치지 않았다', why: '컨트롤러에서 서비스를 바로 불렀고, 로그에 트랜잭션 시작과 커밋이 찍혀 있어요. 트랜잭션은 걸렸어요.' },
     { t: 'DB가 롤백을 지원하지 않는다', why: 'InnoDB는 트랜잭션을 지원하고, 언체크 예외가 난 다른 주문은 롤백돼 있어요.' },
-    { t: '결제 API가 성공 응답을 보냈다', why: '로그에 타임아웃 예외가 분명히 찍혀 있어요.' }
+    { t: '결제 API가 성공 응답을 보냈다', why: '로그에 연결 실패 예외가 분명히 찍혀 있어요. 요청이 결제사에 닿지도 않았어요.' }
   ],
   fixes: [
     { t: 'IOException을 잡아 원인을 담은 업무 예외(RuntimeException)로 바꿔 던진다', v: 'best', why: '여기서 되살릴 수 없는 실패는 언체크 예외로 표현하는 게 Spring의 기본 롤백 규칙과 맞아요. 원인(cause)을 담아 두면 로그에서 진짜 이유도 보여요.' },
@@ -812,7 +812,7 @@ window.LAB = [
     { t: '결제가 실패하면 직접 주문을 지우는 코드를 추가한다', v: 'bad', why: '재고 되돌리기 같은 다른 변경을 빼먹기 쉽고, 그 코드도 실패할 수 있어요. 트랜잭션에 맡기는 게 맞아요.' }
   ],
   wrap: '"예외가 나면 롤백된다"는 반만 맞아요. Spring은 기본으로 언체크 예외에서만 롤백해요. 체크 예외를 업무 예외로 감싸 던지면 롤백과 원인 추적을 함께 얻어요.',
-  prevent: ['서비스 계층에서는 체크 예외를 업무 예외(언체크)로 바꿔 던지기', '결제 실패 테스트: 실패 뒤 주문과 재고가 그대로인지 확인', '외부 API 호출은 가능하면 트랜잭션 밖으로 (커넥션을 오래 잡지 않게)'],
+  prevent: ['서비스 계층에서는 체크 예외를 업무 예외(언체크)로 바꿔 던지기', '결제 실패 테스트: 실패 뒤 주문과 재고가 그대로인지 확인', '외부 API 호출은 가능하면 트랜잭션 밖으로 (커넥션을 오래 잡지 않게)', '응답이 없는(타임아웃) 결제는 성공했을 수도 있으니, 되돌리기 전에 결제사에 결과를 조회'],
   lessons: ['java-exception', 'transactional', 'error-response']
 }
 ];

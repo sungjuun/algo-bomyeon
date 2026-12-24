@@ -3,8 +3,8 @@ const N={
   h1:{x:265,y:140,label:'HTTP/1.1',sub:'한 연결에 한 번에 하나',k:'server',tone:'amber',icon:'api'},
   h2:{x:265,y:360,label:'HTTP/2',sub:'한 연결에 여러 스트림',k:'server',tone:'blue',icon:'split'},
   tcp:{x:460,y:250,label:'TCP',sub:'순서대로 전달',k:'store',tone:'cream',icon:'queue'},
-  srv:{x:655,y:140,label:'shop.example',sub:'웹 서버 · Nginx',k:'server',tone:'green',icon:'server'},
-  quic:{x:655,y:360,label:'QUIC',sub:'UDP 위 · HTTP/3',k:'server',tone:'lav',icon:'bolt'}
+  srv:{x:640,y:140,label:'shop.example',sub:'웹 서버 · Nginx',k:'server',tone:'green',icon:'server'},
+  quic:{x:640,y:360,label:'QUIC',sub:'UDP 위 · HTTP/3',k:'server',tone:'lav',icon:'bolt'}
 };
 const LINKS=[['web','h1'],['web','h2'],['h1','tcp'],['h2','tcp'],['tcp','srv'],['web','quic'],['quic','srv']];
 const S=[

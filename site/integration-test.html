@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{var t=JSON.parse(localStorage.getItem("lt"));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>통합 테스트와 Testcontainers · 알고 보면</title>
 <!--meta:start-->
@@ -106,7 +107,7 @@ const S=[
   flow:[['web','mysql','ok','컨테이너 시작'],['app','mysql','q','SKIP LOCKED'],['mysql','app','ok','운영과 같은 동작']],c:['MySQL 8.0','운영과 같음','도커 필요','믿을 수 있는 통과'],good:1},
  {note:['mysql','앞 테스트의 주문이 남음'],t:'테스트끼리 데이터가 섞이면',tag:'격리',cap:'격리',b:'A 테스트가 주문 1건을 만들고, B 테스트가 "주문은 0건"을 기대하면 <b>실행 순서에 따라</b> B가 실패해요. 혼자 돌리면 통과하는데 전체로 돌리면 실패하는 테스트는 대부분 이 문제예요.',i:'해결: ① 테스트에 <code>@Transactional</code>을 붙이면 끝날 때 <b>롤백</b>돼요(단, 다른 스레드에서 커밋되는 비동기 코드는 예외). ② 각 테스트 전에 테이블을 비워요. ③ 테스트마다 서로 다른 데이터를 써요.',show:['web','app','mysql'],
   flow:[['web','app','q','테스트 A: 주문 생성'],['app','mysql','ok','1건 남음'],['web','app','q','테스트 B: 0건 기대'],['app','web','bad','1건 → 실패']],c:['테스트 A','데이터 남음','테스트 B 실패','순서 의존'],w:3},
- {note:['app','컨텍스트 재사용'],t:'느려지지 않게: 컨텍스트 캐시와 슬라이스',tag:'속도',cap:'속도',b:'스프링은 설정이 같은 테스트끼리 <b>컨텍스트를 재사용</b>해요. 그런데 테스트마다 <code>@MockBean</code> 조합이 다르면 컨텍스트를 매번 새로 띄워서 느려져요. 필요한 부분만 띄우는 <b>슬라이스 테스트</b>도 있어요.<pre>// 웹 계층만\n@WebMvcTest(OrderController.class)\n// JPA만\n@DataJpaTest</pre>',i:'통합 테스트용 설정을 공통 부모 클래스 하나로 모아 두면 컨텍스트가 한 번만 떠서 전체 시간이 크게 줄어요.',show:['web','app','mysql'],
+ {note:['app','컨텍스트 재사용'],t:'느려지지 않게: 컨텍스트 캐시와 슬라이스',tag:'속도',cap:'속도',b:'스프링은 설정이 같은 테스트끼리 <b>컨텍스트를 재사용</b>해요. 그런데 테스트마다 <code>@MockitoBean</code>(Spring Boot 3.4 전에는 <code>@MockBean</code>) 조합이 다르면 컨텍스트를 매번 새로 띄워서 느려져요. 필요한 부분만 띄우는 <b>슬라이스 테스트</b>도 있어요.<pre>// 웹 계층만\n@WebMvcTest(OrderController.class)\n// JPA만\n@DataJpaTest</pre>',i:'통합 테스트용 설정을 공통 부모 클래스 하나로 모아 두면 컨텍스트가 한 번만 떠서 전체 시간이 크게 줄어요.',show:['web','app','mysql'],
   flow:[['web','app','ok','이미 뜬 컨텍스트 사용']],c:['설정 통일','컨텍스트 1번','슬라이스 테스트','빠른 전체 실행'],good:1},
  {note:['ci','실패하면 배포 중단'],t:'정리: push마다 자동으로',tag:'정리',cap:'CI',b:'단위 테스트와 통합 테스트를 <b>CI</b>에서 push와 PR마다 돌리고, 하나라도 실패하면 합치거나 배포하지 못하게 막아요. GitHub Actions 러너에는 도커가 있어서 Testcontainers도 그대로 돌아가요.',i:'규칙 검사는 단위 테스트로 많이, 조립 검사는 통합 테스트로 중요한 흐름만. 둘이 함께 있어야 "고쳐도 안전하다"는 믿음이 생겨요. "CI/CD" 레슨으로 이어져요.',show:['web','app','mysql','ci'],
   flow:[['ci','web','q','push → 테스트'],['web','app','q',''],['app','mysql','q',''],['web','ci','ok','통과 → 배포']],c:['단위 테스트','통합 테스트','CI 자동 실행','실패 시 배포 중단'],good:3}
@@ -126,7 +127,8 @@ for(const k of Object.keys(N).sort((a,b)=>N[a].y-N[b].y)){N[k].face=1;const g=E(
 // 장애 표시(down: ['노드', ...]): 블록은 흐리게, 오른쪽 위에 빨간 ✕, 이어진 선은 점선
 const downG={};S.forEach(s=>(s.down||[]).forEach(k=>{if(N[k]&&!downG[k])downG[k]=DR.downMark(E,N[k])}));
 // 꼬리표(note): ['노드','글'] 하나 또는 [['노드','글'], ...] 여러 개. 이름표 아래에 붙고, 같은 노드면 아래로 쌓여요
-const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+58;
+// 서버·저장소 블록은 이름이 윗면에 있어 꼬리표를 블록 바닥(y+54) 바로 아래(12px)에 붙인다. 아래 블록 말풍선과 덜 부딪히게
+const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+50;
 const noteL=E('g',{}),notes=[],noteList=nt=>!nt?[]:Array.isArray(nt[0])?nt:[nt];
 function noteEl(i){
   if(notes[i])return notes[i];
@@ -252,7 +254,9 @@ const HASC=typeof CODE!=='undefined',HASP=typeof PKT!=='undefined';
 function ltab(t){[...$('ltabs').children].forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t)});$('codeBox').hidden=t!=='code';$('learn').hidden=t!=='learn'}
 if(HASC){
   $('ltabs').hidden=false;$('lh').hidden=true;document.querySelector('.learn').classList.add('has-code');
-  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code>${esc(l)||' '}</code></li>`).join('');
+  // 줄이 칸보다 길면 들여쓰기 + 2칸(--hi) 아래로 이어 쓰고, // 주석(.cm)은 흐린 색으로 통째로 넘긴다
+  const cline=l=>{const m=l.match(/^(.*?)(\s*)(\/\/.*)$/);return m&&(!m[1]||m[2])?`${esc(m[1])}${m[2]}<i class="cm">${esc(m[3])}</i>`:esc(l)||' '};
+  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code style="--hi:${l.match(/^ */)[0].length+2}ch">${cline(l)}</code></li>`).join('');
   $('ltabs').onclick=e=>{const b=e.target.closest('button');if(b)ltab(b.dataset.t)};ltab('code');
 }
 function codeStep(i){

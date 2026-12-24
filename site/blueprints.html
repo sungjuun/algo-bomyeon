@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{var t=JSON.parse(localStorage.getItem("lt"));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>설계도 · 알고 보면</title>
 <!--meta:start-->
@@ -24,8 +25,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#eef1ed;--card:#fafbf9;--ink:#2f3833;--mute:#6f7a74;--line:#d3dad4;--l:#e3e9e4;--p:#e6edf2;--pB:#4f7290;--acc:#6f9c91;--accD:#4f7a70;--accI:#fff;--soft:0 1px 2px rgba(40,50,45,.05),0 4px 14px rgba(40,50,45,.05)}
-:root[data-theme=dark]{color-scheme:dark;--bg:#181d1b;--card:#1f2523;--ink:#dce3de;--mute:#93a09a;--line:#323b37;--l:#252c29;--p:#232d35;--pB:#9db8cf;--acc:#7faea3;--accD:#9fc9be;--accI:#141917;--soft:none}
+:root{color-scheme:light;--bg:#eef1ed;--card:#fafbf9;--ink:#2f3833;--mute:#5e6963;--line:#d3dad4;--l:#e3e9e4;--p:#e6edf2;--pB:#4f7290;--acc:#6f9c91;--accF:#557c72;--accD:#476f65;--accI:#fff;--soft:0 1px 2px rgba(40,50,45,.05),0 4px 14px rgba(40,50,45,.05)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#181d1b;--card:#1f2523;--ink:#dce3de;--mute:#93a09a;--line:#323b37;--l:#252c29;--p:#232d35;--pB:#9db8cf;--acc:#7faea3;--accF:#7faea3;--accD:#9fc9be;--accI:#141917;--soft:none}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.7 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;overflow-x:clip}
 h1,h2,p{margin:0}a{color:inherit}
@@ -80,8 +81,8 @@ const BP=[
  ['선착순 이벤트','bolt','#f8d9d2','몇 초 사이에 수십만 명이 같은 버튼을 누를 때. 대기열, 재고 카운터, 중복 신청 방어.','1K~1M 동시 접속 · 6단계','bp-rush.html'],
  ['커뮤니티 게시판','board','#dbe7f6','글쓰기는 적고 읽기는 많은 서비스. 인기 글 캐시, 검색, 이미지 업로드, 스팸 막기.','100~10M 사용자 · 6단계','bp-board.html'],
  ['실시간 채팅','chat','#d9ece3','요청에 답하는 게 아니라 연결을 계속 열어 두는 서비스. 웹소켓, 접속 상태, 메시지 순서.','100~10M 접속 · 6단계','bp-chat.html'],
- ['동영상 스트리밍','play','#ebe4f8','파일은 거대하고 시청은 끊기면 안 되는 서비스. 인코딩, 저장 비용, CDN과 대역폭.','100~10M 시청 · 6단계','bp-video.html'],
- ['예약·티켓팅','ticket','#fbd9b8','좌석 하나를 두 사람에게 팔면 안 되는 서비스. 임시 선점, 결제 시간 제한, 대기열.','1K~1M 예약 · 6단계','bp-ticket.html'],
+ ['동영상 스트리밍','play','#ebe4f8','파일은 거대하고 시청은 끊기면 안 되는 서비스. 인코딩, 저장 비용, CDN과 대역폭.','100~10M 시청자 · 6단계','bp-video.html'],
+ ['예약·티켓팅','ticket','#fbd9b8','좌석 하나를 두 사람에게 팔면 안 되는 서비스. 임시 선점, 결제 시간 제한, 대기열.','1K~1M 예매자 · 6단계','bp-ticket.html'],
  ['결제·주문','card','#dcebd5','두 번 결제되면 안 되고 돈은 매일 맞아야 하는 서비스. 멱등 키, 서킷 브레이커, 아웃박스, 정산·대사.','100~5M 구매자 · 6단계','bp-pay.html'],
  ['실시간 랭킹','trophy','#fbe8c8','점수는 쉬지 않고 바뀌고 모두가 내 순위를 궁금해하는 서비스. 정렬 집합, 동시 갱신, 상위 100 캐시, 시즌 초기화.','1K~10M 플레이어 · 6단계','bp-rank.html'],
  ['뉴스피드','feed','#dbe7f6','팔로우한 사람들의 새 글을 모아 보는 서비스. 쓸 때 나눠 넣기와 볼 때 모으기, 유명인 예외, 커서 스크롤.','1K~10M 사용자 · 6단계','bp-feed.html'],

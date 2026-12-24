@@ -9,6 +9,8 @@
 - 코드 블록(pre)이 오른쪽 설명 칸을 넘침
 - 그 단계에 보여야 할 블록이 확대된 그림 밖으로 잘림
 - 연결선이 아이소메트릭 축(±30°, 세로)을 벗어남 (DR.paths가 예비로 비스듬한 선을 그린 경우)
+- 서버·저장소 블록 윗면의 이름·부가 설명이 블록 밖으로 나감 (긴 이름은 label에 \n)
+- 단계의 마지막 장면(움직임 줄이기 모드)에서 말풍선·꼬리표가 블록을 가리거나 서로 겹침
 - 데이터 실수: show·flow·note·down·LINKS가 없는 노드를 가리킴, note·down 노드가 그 단계 show에 없음,
   w·good이 칩 범위를 넘음, LEARN이 없는 단계를 가리킴, seq 레슨에 N.web 없음
 
@@ -19,7 +21,7 @@
   pip install playwright && playwright install chromium
   python tools/tests/check_lessons.py                 # 열린 레슨 전부
   python tools/tests/check_lessons.py dns big-o       # 특정 레슨만 (레슨 id = 파일 이름)
-  python tools/tests/check_lessons.py --shots dns     # 단계별 그림을 모아 shots/lessons/<id>.png로 저장
+  python tools/tests/check_lessons.py --shots dns     # 단계별 마지막 장면을 모아 shots/lessons/<id>.png로 저장
 """
 import base64
 import os
@@ -171,7 +173,52 @@ def check(ok, msg):
         print('  ✗', msg)
 
 
-def lesson(pg, les, errs, shots):
+# 서버·저장소·Redis 블록 윗면의 이름(17px)과 부가 설명(12.5px)이 블록 외곽선 안에 있는지.
+# 글자 상자의 네 모서리(조금 안쪽)를 외곽선 path에 isPointInFill로 확인한다. 길면 label에 \n을 넣어 두 줄로.
+LABEL_CHECK = r"""async () => {
+  if (document.fonts) await document.fonts.ready;
+  const out = [];
+  for (const g of document.querySelectorAll('svg#d g.dr-n')) {
+    const sil = g.querySelector('path');
+    if (!sil || Math.abs(sil.getBBox().width - 136) > 3) continue;
+    for (const t of g.querySelectorAll(':scope > g text')) {
+      const fs = t.getAttribute('font-size');
+      if (fs !== '17' && fs !== '12.5') continue;
+      const b = t.getBBox(), ix = 3, iy = b.height * 0.22;
+      const pts = [[b.x + ix, b.y + iy], [b.x + b.width - ix, b.y + iy], [b.x + ix, b.y + b.height - iy], [b.x + b.width - ix, b.y + b.height - iy]];
+      if (pts.some(([x, y]) => !sil.isPointInFill(new DOMPoint(x, y)))) out.push(t.textContent);
+    }
+  }
+  return [...new Set(out)];
+}"""
+
+
+# 마지막 장면(움직임 줄이기 모드라 단계를 누르면 바로 그려짐)에서 말풍선·꼬리표가 보이는 블록을 가리거나 서로 겹치는지.
+# 블록은 외곽선 path에 isPointInFill로, 말풍선·꼬리표끼리는 사각형으로 비교한다.
+OVERLAP_CHECK = r"""async () => {
+  if (document.fonts) await document.fonts.ready;
+  const svg = document.querySelector('svg#d'), out = [];
+  if (!svg) return out;
+  const vis = el => { for (let e = el; e && e !== svg; e = e.parentNode) if (e.getAttribute && e.getAttribute('opacity') === '0') return false; return true; };
+  const blocks = [...svg.querySelectorAll('g.dr-n:not(.dr-off)')].map(g => ({p: g.querySelector('path'), name: (g.querySelector('text') || {}).textContent || '?'}));
+  const box = (r, kind) => { const b = r.getBBox(); return {x: b.x, y: b.y, w: b.width, h: b.height, kind, tx: [...r.parentNode.querySelectorAll('text')].map(t => t.textContent).join(' ').trim()}; };
+  const items = [...svg.querySelectorAll('rect[rx="13"][height="27"]')].filter(vis).map(r => box(r, '말풍선'))
+    .concat([...svg.querySelectorAll('rect[rx="8"][height="30"]')].filter(vis).map(r => box(r, '꼬리표')));
+  for (const it of items) {
+    const pts = [];
+    for (let i = 0; i <= 6; i++) for (let j = 0; j <= 2; j++) pts.push([it.x + 3 + (it.w - 6) * i / 6, it.y + 3 + (it.h - 6) * j / 2]);
+    for (const b of blocks) if (b.p && pts.filter(([x, y]) => b.p.isPointInFill(new DOMPoint(x, y))).length >= 2) out.push(`${it.kind} "${it.tx}"가 블록 "${b.name}"를 가림`);
+  }
+  for (let a = 0; a < items.length; a++) for (let c = a + 1; c < items.length; c++) {
+    const A = items[a], B = items[c];
+    const ox = Math.min(A.x + A.w, B.x + B.w) - Math.max(A.x, B.x), oy = Math.min(A.y + A.h, B.y + B.h) - Math.max(A.y, B.y);
+    if (ox > 4 && oy > 4) out.push(`${A.kind} "${A.tx}"와 ${B.kind} "${B.tx}"가 겹침`);
+  }
+  return out;
+}"""
+
+
+def lesson(pg, les, errs, shots, pr):
     lid, href = les['id'], les['href']
     errs.clear()
     pg.goto(f'{BASE}/{href}')
@@ -188,19 +235,29 @@ def lesson(pg, les, errs, shots):
         warns.append(f'{lid}: {m}')
     for m in pg.evaluate(AXIS_CHECK):
         check(False, f'{lid}: 연결선이 격자 축을 벗어남 ({m})')
+    for m in pg.evaluate(LABEL_CHECK):
+        check(False, f'{lid}: 블록 글자 "{m}"가 블록 밖으로 나감 (label에 \\n을 넣어 두 줄로, 또는 sub를 짧게)')
     n = pg.locator('.dots button').count()
     if les.get('steps'):
         check(n == les['steps'], f'{lid}: 단계 {n}개, 커리큘럼은 {les["steps"]}개')
     imgs = []
     for i in range(n):
         pg.click(f'.dots button >> nth={i}')
-        pg.wait_for_timeout(2300 if shots else 350)
+        pg.wait_for_timeout(350)
         r = pg.evaluate(STEP_CHECK, [src, i])
         check(r['bad'] == 0, f'{lid}: 단계 {i + 1} 그림 경로에 NaN')
         check(r['over'] == 0, f'{lid}: 단계 {i + 1} 코드 블록 넘침')
         check(not r['cut'], f'{lid}: 단계 {i + 1} 블록이 화면 밖으로 잘림 {r["cut"]} (좌표를 0~800, 0~480 쪽으로)')
-        if shots and pg.locator('svg#d').count():
-            imgs.append(base64.b64encode(pg.locator('svg#d').screenshot()).decode())
+    # 마지막 장면: 말풍선·꼬리표 겹침, 그림 모음
+    pr.goto(f'{BASE}/{href}')
+    pr.wait_for_timeout(300)
+    for i in range(n):
+        pr.click(f'.dots button >> nth={i}')
+        pr.wait_for_timeout(150)
+        for m in pr.evaluate(OVERLAP_CHECK):
+            check(False, f'{lid}: 단계 {i + 1} {m} (꼬리표를 다른 블록에, 말풍선 글을 짧게, 또는 블록 자리를 옮기기)')
+        if shots and pr.locator('svg#d').count():
+            imgs.append(base64.b64encode(pr.locator('svg#d').screenshot()).decode())
     # 패킷 표·시퀀스 보기: 단계마다 보이는 줄 수가 PKT.at과 같은지
     if d.get('pat'):
         for i, k in enumerate(d['pat']):
@@ -246,6 +303,8 @@ def main():
             errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)))
             pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
+            pr = b.new_page(viewport={'width': 1600, 'height': 900})  # 움직임 줄이기: 단계를 누르면 마지막 장면이 바로 그려짐
+            pr.emulate_media(reduced_motion='reduce')
             pg.goto(f'{BASE}/index.html')
             pg.wait_for_timeout(300)
             lessons = pg.evaluate("AB.CURR.flatMap(s => s.lessons.filter(l => l.href)"
@@ -256,7 +315,7 @@ def main():
                 check(len(lessons) == len(only), f'없는 레슨 id: {set(only) - {x["id"] for x in lessons}}')
             total = 0
             for les in lessons:
-                n = lesson(pg, les, errs, shots)
+                n = lesson(pg, les, errs, shots, pr)
                 total += n
                 print(f'{les["id"]:22s} 단계 {n}')
             pg.evaluate('localStorage.clear()')

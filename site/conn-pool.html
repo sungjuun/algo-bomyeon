@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{var t=JSON.parse(localStorage.getItem("lt"));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>커넥션 풀 · 알고 보면</title>
 <!--meta:start-->
@@ -94,8 +95,8 @@ const N={
 };
 const LINKS=[['users','app'],['app','pool'],['pool','db']];
 const S=[
- {t:'DB 연결은 비싸요',tag:'배경',cap:'연결 비용',b:'DB와 연결 하나를 새로 맺으려면 TCP 연결, 인증, 세션 설정을 거쳐야 해서 수십 ms가 걸려요. 요청마다 연결을 새로 맺고 끊으면 쿼리 자체보다 연결 비용이 더 커져요.',i:'자주 쓰는 비싼 자원은 미리 만들어 두고 돌려 쓰는 게 기본이에요.',show:['users','app','db'],flow:[['users','app','q','요청'],['app','db','q','연결 맺기…'],['db','app','bad','30ms 뒤 준비']],c:['–','–','30ms+','매번 연결']},
- {note:["pool","active 1 · idle 9"],t:'커넥션 풀: 미리 만들어 두고 빌려 쓰기',tag:'원리',cap:'풀',b:'서버가 시작할 때 연결 10개를 미리 만들어 풀에 넣어 둬요. 요청은 풀에서 연결을 <b>빌려</b> 쿼리를 하고, 끝나면 <b>반납</b>해요. Spring Boot의 기본 풀은 HikariCP예요.Spring Boot에서는 설정 몇 줄로 크기와 대기 시간을 정해요.<pre>spring:\n  datasource:\n    hikari:\n      maximum-pool-size: 10\n      connection-timeout: 3000   # ms\n      max-lifetime: 1800000      # 30분</pre>',i:'연결을 "만드는" 비용이 사라지고 "빌리는" 비용만 남아요.',show:['users','app','pool','db'],flow:[['app','pool','ok','대여'],['pool','db','q','쿼리'],['db','pool','ok','결과'],['pool','app','ok','반납']],c:['1/10','0','5ms','여유'],good:3},
+ {t:'DB 연결은 비싸요',tag:'배경',cap:'연결 비용',b:'DB와 연결 하나를 새로 맺으려면 TCP 연결, 인증, 세션 설정을 거쳐야 해서 몇 ms에서 수십 ms(TLS를 쓰면 더)가 걸려요. 요청마다 연결을 새로 맺고 끊으면 쿼리 자체보다 연결 비용이 더 커져요.',i:'자주 쓰는 비싼 자원은 미리 만들어 두고 돌려 쓰는 게 기본이에요.',show:['users','app','db'],flow:[['users','app','q','요청'],['app','db','q','연결 맺기…'],['db','app','bad','30ms 뒤 준비']],c:['–','–','30ms+','매번 연결']},
+ {note:["pool","active 1 · idle 9"],t:'커넥션 풀: 미리 만들어 두고 빌려 쓰기',tag:'원리',cap:'풀',b:'서버가 시작할 때 연결 10개를 미리 만들어 풀에 넣어 둬요. 요청은 풀에서 연결을 <b>빌려</b> 쿼리를 하고, 끝나면 <b>반납</b>해요. Spring Boot의 기본 풀은 HikariCP예요. Spring Boot에서는 설정 몇 줄로 크기와 대기 시간을 정해요.<pre>spring:\n  datasource:\n    hikari:\n      maximum-pool-size: 10\n      connection-timeout: 3000   # ms\n      max-lifetime: 1800000      # 30분</pre>',i:'연결을 "만드는" 비용이 사라지고 "빌리는" 비용만 남아요.',show:['users','app','pool','db'],flow:[['app','pool','ok','대여'],['pool','db','q','쿼리'],['db','pool','ok','결과'],['pool','app','ok','반납']],c:['1/10','0','5ms','여유'],good:3},
  {note:["pool","active 10 · pending 190"],t:'요청이 몰리면 줄을 서요',tag:'문제',cap:'대기',b:'동시에 200개 요청이 와도 연결은 10개뿐이에요. 10개가 모두 쓰이는 동안 나머지 190개는 풀 앞에서 기다려요.',i:'서버 스레드가 아무리 많아도 DB 작업은 커넥션 수만큼만 동시에 진행돼요.',show:['users','app','pool','db'],flow:[['users','app','q','200건'],['app','pool','wait','10개 사용 중'],['app','pool','bad','190건 대기']],c:['10/10','190','늘어남','대기'],w:1},
  {note:["app","connection timeout"],t:'기다리다 지치면 오류',tag:'문제',cap:'타임아웃',b:'HikariCP는 연결을 기다리는 시간이 <code>connectionTimeout</code>(기본 30초)을 넘으면 <code>Connection is not available</code> 예외를 던져요. 사용자에겐 500 오류로 보여요.<pre>HikariPool-1 - Connection is not\n  available, request timed out\n  after 30000ms.</pre>기본 30초는 사용자에겐 너무 길어요. 실무에서는 2~5초로 줄여서, 막혔을 때 빨리 실패하고 알림이 오게 해요.',i:'"DB는 멀쩡한데 API가 다 죽었다"면 커넥션 풀 고갈을 먼저 의심해 보세요.',show:['users','app','pool','db'],flow:[['app','pool','wait','30초 대기'],['pool','app','bad','Connection is not available'],['app','users','bad','500']],c:['10/10','190','30s','타임아웃'],w:3},
  {note:["db","느린 쿼리 3s"],t:'느린 쿼리 하나가 풀을 잡아먹어요',tag:'원인',cap:'느린 쿼리',b:'3초 걸리는 쿼리가 동시에 10번 실행되면 3초 동안 풀의 연결이 전부 묶여요. 그 사이 1ms짜리 간단한 조회도 연결을 못 얻어 기다려요.',i:'풀 고갈의 원인은 대개 "연결을 오래 쥐고 있는 무언가"예요. 인덱스 레슨이 여기서도 이어져요.',show:['users','app','pool','db'],flow:[['pool','db','bad','3초 쿼리 ×10'],['app','pool','wait','간단한 조회도 대기']],c:['10/10','늘어남','3s+','묶임'],w:0},
@@ -118,7 +119,8 @@ for(const k of Object.keys(N).sort((a,b)=>N[a].y-N[b].y)){N[k].face=1;const g=E(
 // 장애 표시(down: ['노드', ...]): 블록은 흐리게, 오른쪽 위에 빨간 ✕, 이어진 선은 점선
 const downG={};S.forEach(s=>(s.down||[]).forEach(k=>{if(N[k]&&!downG[k])downG[k]=DR.downMark(E,N[k])}));
 // 꼬리표(note): ['노드','글'] 하나 또는 [['노드','글'], ...] 여러 개. 이름표 아래에 붙고, 같은 노드면 아래로 쌓여요
-const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+58;
+// 서버·저장소 블록은 이름이 윗면에 있어 꼬리표를 블록 바닥(y+54) 바로 아래(12px)에 붙인다. 아래 블록 말풍선과 덜 부딪히게
+const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+50;
 const noteL=E('g',{}),notes=[],noteList=nt=>!nt?[]:Array.isArray(nt[0])?nt:[nt];
 function noteEl(i){
   if(notes[i])return notes[i];
@@ -244,7 +246,9 @@ const HASC=typeof CODE!=='undefined',HASP=typeof PKT!=='undefined';
 function ltab(t){[...$('ltabs').children].forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t)});$('codeBox').hidden=t!=='code';$('learn').hidden=t!=='learn'}
 if(HASC){
   $('ltabs').hidden=false;$('lh').hidden=true;document.querySelector('.learn').classList.add('has-code');
-  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code>${esc(l)||' '}</code></li>`).join('');
+  // 줄이 칸보다 길면 들여쓰기 + 2칸(--hi) 아래로 이어 쓰고, // 주석(.cm)은 흐린 색으로 통째로 넘긴다
+  const cline=l=>{const m=l.match(/^(.*?)(\s*)(\/\/.*)$/);return m&&(!m[1]||m[2])?`${esc(m[1])}${m[2]}<i class="cm">${esc(m[3])}</i>`:esc(l)||' '};
+  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code style="--hi:${l.match(/^ */)[0].length+2}ch">${cline(l)}</code></li>`).join('');
   $('ltabs').onclick=e=>{const b=e.target.closest('button');if(b)ltab(b.dataset.t)};ltab('code');
 }
 function codeStep(i){

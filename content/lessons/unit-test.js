@@ -1,5 +1,5 @@
 const N={
-  web:{x:60,y:250,label:'OrderServiceTest',sub:'JUnit 5',k:'server',tone:'green',icon:'gear'},
+  web:{x:60,y:250,label:'OrderService\nTest',sub:'JUnit 5',k:'server',tone:'green',icon:'gear'},
   svc:{x:255,y:140,label:'OrderService',sub:'테스트 대상',k:'server',tone:'blue',icon:'server'},
   repo:{x:450,y:250,label:'OrderRepository',sub:'진짜 · DB 필요',k:'server',tone:'orange',icon:'split'},
   pay:{x:450,y:30,label:'PaymentClient',sub:'진짜 · 결제 API',k:'server',tone:'orange',icon:'globe'},
@@ -20,7 +20,7 @@ const S=[
   flow:[['web','svc','q','order(30000)'],['svc','mpay','q','approve'],['mpay','svc','ok','ok(T-1)'],['svc','mrepo','q','save'],['svc','web','ok','PAID ✓']],c:['OrderService','Mock 2개','DB·API 없음','수 ms'],good:3},
  {note:['mpay','일부러 거절'],t:'실패 상황도 마음대로 만들 수 있어요',tag:'Mock',cap:'실패 테스트',b:'진짜 결제사로는 "잔액 부족"을 일부러 만들기 어려워요. Mock이면 한 줄이에요.<pre>when(pay.approve(anyInt()))\n    .thenReturn(\n        PayResult.fail("잔액 부족"));\n\nvar order = service.order(30000);\nassertThat(order.status())\n    .isEqualTo(FAILED);</pre>',i:'버그는 대부분 <b>실패 경로</b>에 숨어 있어요. 타임아웃, 거절, 예외를 Mock으로 만들어 서비스가 올바르게 대처하는지 확인해요.',show:['web','svc','mrepo','mpay'],
   flow:[['web','svc','q','order(30000)'],['svc','mpay','q','approve'],['mpay','svc','bad','fail(잔액 부족)'],['svc','web','ok','FAILED ✓']],c:['결제 실패 지정','FAILED 저장','예외 없음','실패 경로 검증'],good:3},
- {note:['mrepo','save 호출 0번?'],t:'verify: 무엇을 불렀는지 확인',tag:'verify',cap:'verify',b:'결과 값만이 아니라 <b>무엇을 불렀는지</b>도 확인할 수 있어요. 결제가 실패했으면 재고를 줄이면 안 되죠.<pre>verify(stock, never())\n    .decrease(anyLong());\nverify(pay, times(1)).approve(30000);</pre>',i:'다만 호출 순서와 횟수를 너무 자세히 검사하면, 동작은 같은데 내부 구현만 바꿔도 테스트가 깨져요. <b>결과로 확인할 수 있으면 결과로</b>, 부수 효과(결제, 메일 발송)만 verify로 확인해요.',show:['web','svc','mrepo','mpay'],
+ {note:['mrepo','재고 차감 0번 확인'],t:'verify: 무엇을 불렀는지 확인',tag:'verify',cap:'verify',b:'결과 값만이 아니라 <b>무엇을 불렀는지</b>도 확인할 수 있어요. 결제가 실패했으면 재고를 줄이면 안 되죠.<pre>verify(stock, never())\n    .decrease(anyLong());\nverify(pay, times(1)).approve(30000);</pre>',i:'다만 호출 순서와 횟수를 너무 자세히 검사하면, 동작은 같은데 내부 구현만 바꿔도 테스트가 깨져요. <b>결과로 확인할 수 있으면 결과로</b>, 부수 효과(결제, 메일 발송)만 verify로 확인해요.',show:['web','svc','mrepo','mpay'],
   flow:[['web','mrepo','q','verify(never)'],['mrepo','web','ok','0번 ✓']],c:['결제 실패','재고 차감 0번','verify','부수 효과만'],good:2},
  {note:['svc','Clock도 주입'],t:'테스트하기 쉬운 코드는 좋은 설계예요',tag:'설계',cap:'설계',b:'코드 안에서 <code>LocalDateTime.now()</code>를 직접 부르면 "자정이 지나면 쿠폰 만료" 같은 규칙을 테스트할 수 없어요. 시간도 주입받으면 테스트에서 원하는 시각을 넣을 수 있어요.<pre>class CouponService {\n  private final Clock clock;\n  boolean expired(Coupon c) {\n    return c.until().isBefore(\n        LocalDateTime.now(clock));\n  }\n}</pre>',i:'테스트하기 어렵다면 <b>한 클래스가 너무 많은 것에 직접 기대고 있다</b>는 신호예요. DI와 인터페이스는 테스트를 위한 것이기도 해요.',show:['web','svc'],
   flow:[['web','svc','q','고정 시각 주입'],['svc','web','ok','만료 ✓']],c:['now() 직접 호출','테스트 불가','Clock 주입','설계 개선'],good:3},

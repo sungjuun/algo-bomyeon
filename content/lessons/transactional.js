@@ -1,8 +1,8 @@
 const N={
   web:{x:60,y:250,label:'OrderController',sub:'주문 요청',k:'server',tone:'blue',icon:'api'},
-  proxy:{x:255,y:140,label:'OrderService\n프록시',sub:'스프링이 만든 대리인',k:'server',tone:'lav',icon:'shield'},
+  proxy:{x:255,y:140,label:'OrderService\n프록시',sub:'스프링이 만든 것',k:'server',tone:'lav',icon:'shield'},
   svc:{x:450,y:250,label:'OrderService',sub:'실제 객체',k:'server',tone:'green',icon:'server'},
-  tm:{x:450,y:30,label:'TransactionManager',sub:'커넥션 · 커밋 · 롤백',k:'server',tone:'orange',icon:'gear'},
+  tm:{x:450,y:30,label:'Transaction\nManager',sub:'커넥션·커밋·롤백',k:'server',tone:'orange',icon:'gear'},
   db:{x:645,y:140,label:'MySQL',sub:'orders · stock',k:'db',tone:'cream'},
   pay:{x:645,y:360,label:'결제 API',sub:'외부 · 3초 걸림',k:'server',tone:'red',icon:'globe'}
 };
@@ -20,7 +20,7 @@ const S=[
   flow:[['svc','proxy','bad','재고 부족 예외'],['proxy','tm','q','rollback'],['tm','db','bad','INSERT 취소'],['proxy','web','bad','예외 전달']],c:['예외 발생','롤백','주문도 취소','체크 예외는 커밋!'],w:3},
  {note:['svc','this.order() → 프록시 안 거침'],t:'함정 1: 같은 클래스 안에서 부르면',tag:'함정',cap:'self 호출',b:'트랜잭션이 없는 메서드가 같은 클래스의 <code>@Transactional</code> 메서드를 부르면, 그 호출은 <b>프록시를 거치지 않고</b> <code>this</code>로 바로 가요. 트랜잭션이 시작되지 않아요.<pre>public void orderAll(List&lt;Long&gt; ids) {\n  // this.order(): 프록시를 안 거침\n  ids.forEach(id -> order(id));\n}\n@Transactional\npublic void order(long id) { ... }</pre>',i:'프록시는 <b>밖에서 들어오는 호출</b>만 가로채요. 트랜잭션 메서드를 다른 빈으로 분리하거나, 바깥 메서드에 <code>@Transactional</code>을 붙여요. <code>private</code> 메서드에 붙여도 같은 이유로 동작하지 않아요.',show:['web','proxy','svc','db'],
   flow:[['web','proxy','q','orderAll()'],['proxy','svc','q','트랜잭션 없음'],['svc','svc','q','this.order()'],['svc','db','bad','SQL마다 즉시 커밋']],c:['self 호출','프록시 우회','트랜잭션 없음','부분 저장 위험'],w:2},
- {note:['pay','3초 동안 커넥션 점유'],t:'함정 2: 트랜잭션 안에서 외부 API 부르기',tag:'함정',cap:'긴 트랜잭션',b:'트랜잭션 안에서 결제 API를 부르면, 응답을 기다리는 3초 동안 <b>DB 커넥션과 행 잠금을 쥐고</b> 있어요. 요청이 몰리면 커넥션 풀이 바닥나 상관없는 API까지 멈춰요.',i:'외부 호출은 <b>트랜잭션 밖으로</b> 빼요. 예: 결제 승인 → 짧은 트랜잭션으로 주문 저장. 실패하면 결제 취소로 되돌리는 보상 처리를 둬요.',show:['proxy','svc','tm','db','pay'],
+ {note:['pay','3초 동안 커넥션 점유'],t:'함정 2: 트랜잭션 안에서 외부 API 부르기',tag:'함정',cap:'긴 트랜잭션',b:'트랜잭션 안에서 결제 API를 부르면, 응답을 기다리는 3초 동안 <b>DB 커넥션을 쥐고</b> 있어요. 앞에서 재고를 UPDATE했다면 그 행의 잠금까지요. 요청이 몰리면 커넥션 풀이 바닥나 상관없는 API까지 멈춰요.',i:'외부 호출은 <b>트랜잭션 밖으로</b> 빼요. 예: 결제 승인 → 짧은 트랜잭션으로 주문 저장. 실패하면 결제 취소로 되돌리는 보상 처리를 둬요.',show:['proxy','svc','tm','db','pay'],
   flow:[['tm','db','q','커넥션 대여'],['svc','pay','q','결제 승인 요청'],['pay','svc','wait','3초…'],['svc','db','q','INSERT']],c:['트랜잭션 시작','외부 호출 대기','커넥션 3초 점유','풀 고갈'],w:3},
  {note:['proxy','readOnly · 전파'],t:'정리: 자주 쓰는 옵션',tag:'정리',cap:'정리',b:'<b>readOnly = true</b>: 조회만 하는 메서드에. 변경 감지를 건너뛰어 가볍고, 읽기 전용 DB로 보내는 설정에도 쓰여요. <b>전파(propagation)</b>: 이미 트랜잭션이 있으면 기본(<code>REQUIRED</code>)은 거기에 참여하고, <code>REQUIRES_NEW</code>는 따로 새로 시작해요(실패 로그는 롤백돼도 남겨야 할 때).',i:'면접 핵심 정리: @Transactional은 <b>프록시(AOP)</b>로 동작한다 → 그래서 self 호출·private에선 안 된다 → 런타임 예외만 기본 롤백 → 트랜잭션은 짧게.',show:['web','proxy','svc','tm','db'],
   flow:[['web','proxy','q',''],['proxy','tm','q','begin'],['proxy','svc','q',''],['svc','db','q',''],['proxy','tm','ok','commit']],c:['프록시','런타임 예외만 롤백','self 호출 주의','짧게'],good:3}

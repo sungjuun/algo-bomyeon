@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{var t=JSON.parse(localStorage.getItem("lt"));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>알고 보면</title>
 <!--meta:start-->
@@ -24,8 +25,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#eef1ed;--card:#fafbf9;--ink:#2f3833;--mute:#6f7a74;--line:#d3dad4;--l:#e3e9e4;--p:#e6edf2;--pB:#4f7290;--acc:#6f9c91;--accD:#4f7a70;--accI:#fff;--grid:#cdd5ce;--red:#c4654f;--redS:#f5e4de;--soft:0 1px 2px rgba(40,50,45,.05),0 4px 14px rgba(40,50,45,.05)}
-:root[data-theme=dark]{color-scheme:dark;--bg:#181d1b;--card:#1f2523;--ink:#dce3de;--mute:#93a09a;--line:#323b37;--l:#252c29;--p:#232d35;--pB:#9db8cf;--acc:#7faea3;--accD:#9fc9be;--accI:#141917;--grid:#303935;--red:#d98a76;--redS:#3a2723;--soft:none}
+:root{color-scheme:light;--bg:#eef1ed;--card:#fafbf9;--ink:#2f3833;--mute:#5e6963;--line:#d3dad4;--l:#e3e9e4;--p:#e6edf2;--pB:#4f7290;--acc:#6f9c91;--accF:#557c72;--accD:#476f65;--accI:#fff;--grid:#cdd5ce;--red:#c4654f;--redS:#f5e4de;--soft:0 1px 2px rgba(40,50,45,.05),0 4px 14px rgba(40,50,45,.05)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#181d1b;--card:#1f2523;--ink:#dce3de;--mute:#93a09a;--line:#323b37;--l:#252c29;--p:#232d35;--pB:#9db8cf;--acc:#7faea3;--accF:#7faea3;--accD:#9fc9be;--accI:#141917;--grid:#303935;--red:#d98a76;--redS:#3a2723;--soft:none}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);word-break:keep-all;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;font:15.5px/1.7 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
 h1,h2,h3,p{margin:0}a{color:inherit}
@@ -46,7 +47,7 @@ main{padding:30px 32px 40px;display:flex;flex-direction:column;gap:30px;max-widt
 .pts li{display:flex;align-items:center;gap:7px}.pts svg{color:var(--acc);flex:none}
 .go{display:flex;flex-direction:column;gap:10px}
 .btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 22px;border-radius:9px;font-weight:700;font-size:16.5px;text-decoration:none;border:1.5px solid var(--line);background:var(--card)}
-.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accI);box-shadow:var(--soft)}
+.btn.pri{background:var(--accF,var(--acc));border-color:var(--accF,var(--acc));color:var(--accI);box-shadow:var(--soft)}
 .btn.pri:hover{filter:brightness(1.05)}.btn:not(.pri):hover{border-color:var(--acc)}
 .go small{font-size:12.5px;color:var(--mute);text-align:center}
 .resume{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:18px 20px;text-decoration:none}
@@ -55,7 +56,7 @@ main{padding:30px 32px 40px;display:flex;flex-direction:column;gap:30px;max-widt
 .resume .ab-ring .bg{stroke-width:3.4}.resume .ab-ring .fg{stroke-width:4.4}
 .resume small{font-size:12.5px;color:var(--mute)}
 .resume b{font-size:19px;font-weight:800;line-height:1.35}
-.resume .ar{grid-row:span 3;width:46px;height:46px;border-radius:50%;background:var(--acc);color:var(--accI);display:grid;place-items:center;font-size:19px}
+.resume .ar{grid-row:span 3;width:46px;height:46px;border-radius:50%;background:var(--accF,var(--acc));color:var(--accI);display:grid;place-items:center;font-size:19px}
 .all{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mute)}
 .all b{font:inherit;font-weight:700;color:var(--ink)}
 @container (max-width:880px){.top{grid-template-columns:minmax(0,1fr)}.go{max-width:440px}}
@@ -80,7 +81,7 @@ svg#hero .scene{animation:sc .45s ease both}
 @keyframes sc{from{opacity:0;transform:translateY(8px)}}
 .cap{display:flex;align-items:center;gap:18px;padding:13px 20px 15px;border-top:1.5px solid var(--line);background:var(--card)}
 .cap p{flex:1;font-size:14px;line-height:1.6}
-.cap a{flex:none;font-weight:700;font-size:14px;color:var(--accD);text-decoration:none;white-space:nowrap}
+.cap a{flex:none;font-weight:700;font-size:14px;color:var(--accD);text-decoration:none;white-space:nowrap;padding:5px 0;margin:-5px 0}
 .cap a:hover{text-decoration:underline}
 @container (max-width:560px){.cap{flex-direction:column;align-items:flex-start;gap:6px}}  /* 그림 칸이 좁으면 요약 아래에 링크 */
 @container (max-width:760px){
@@ -288,7 +289,7 @@ const COL = { cred: '#f6efe2', cookie: '#c4955f', q: 'var(--pB)', bad: 'var(--re
 const HC = k => k === 'bad' ? 'var(--red)' : k === 'ok' ? 'var(--acc)' : 'var(--pB)';
 const ease = p => p < .5 ? 2 * p * p : 1 - ((-2 * p + 2) ** 2) / 2;
 const bubY = n => n.k === 'server' || n.k === 'store' || n.k === 'redis' ? 92 : n.k === 'db' ? 66 : n.k === 'laptop' ? 78 : n.k === 'crowd' ? 70 : 56;
-const labelY = n => n.k === 'laptop' ? n.y + 66 : n.k === 'person' ? n.y + 56 : n.k === 'db' ? n.y + 38 : n.k === 'crowd' ? n.y + 92 : n.y + 58;
+const labelY = n => n.k === 'laptop' ? n.y + 66 : n.k === 'person' ? n.y + 56 : n.k === 'db' ? n.y + 38 : n.k === 'crowd' ? n.y + 92 : n.y + 50;  // 레슨 템플릿과 같게
 let si = 0, sc = SC[0], links = {}, hl, noteL, pk, bub, t0 = 0, raf = 0, auto = !reduce, run = false, pausedAt = 0;
 
 // 질문 목록

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{var t=JSON.parse(localStorage.getItem("lt"));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>0과 1로 표현하기: 2진수와 데이터 · 알고 보면</title>
 <!--meta:start-->
@@ -119,7 +120,7 @@ const S=[
   flow:[['vInt','vLng','ok','int → long'],['vLng','db','ok','BIGINT 저장']],c:['8바이트','약 ±922경','넘치면 예외','–'],good:0},
  {note:['vDbl','0.1 + 0.2 ≠ 0.3'],t:'실수는 근사값이에요',tag:'실수',cap:'부동소수점',b:'0.1은 2진수로 나누어떨어지지 않아서(1/3이 0.333…인 것처럼) <code>double</code>은 <b>가장 가까운 값</b>을 저장해요. 그래서 작은 오차가 생겨요.<pre>0.1 + 0.2 == 0.3  // false</pre>',i:'돈 계산에 <code>double</code>을 쓰면 안 되는 이유예요. 원 단위 정수(<code>long</code>)로 계산하거나, 소수가 필요하면 <code>BigDecimal</code>, DB는 <code>DECIMAL</code>을 써요.',show:['web','vDbl'],
   flow:[['web','vDbl','bad','0.1 + 0.2']],c:['8바이트','근사값','돈에는 ✕','BigDecimal · DECIMAL'],w:2},
- {note:['vStr','"성준" = 6바이트'],t:'글자도 숫자로 저장돼요',tag:'문자',cap:'문자와 UTF-8',b:'글자는 약속된 번호표로 저장해요. 지금은 거의 모든 곳이 <b>UTF-8</b>을 써요. 영어·숫자는 1바이트, 한글은 <b>3바이트</b>, 이모지는 4바이트예요.<pre>"A"    → 41             (1바이트)\n"성준" → EC 84 B1 EC A4 80 (6)</pre>',i:'MySQL <code>VARCHAR(10)</code>은 글자 수, 바이트 제한은 따로 있어서 헷갈리기 쉬워요. 이모지를 저장하려면 MySQL에서 <code>utf8mb4</code>를 써야 해요. 글자가 <b>깨져 보이면</b> 저장할 때와 읽을 때 약속(인코딩)이 다른 거예요.',show:['web','vStr','db'],
+ {note:['vStr','"성준" = 6바이트'],t:'글자도 숫자로 저장돼요',tag:'문자',cap:'문자와 UTF-8',b:'글자는 약속된 번호표로 저장해요. 지금은 거의 모든 곳이 <b>UTF-8</b>을 써요. 영어·숫자는 1바이트, 한글은 <b>3바이트</b>, 이모지는 4바이트예요.<pre>"A"    → 41             (1바이트)\n"성준" → EC 84 B1 EC A4 80 (6)</pre>',i:'MySQL <code>VARCHAR(10)</code>은 글자 수, 바이트 제한은 따로 있어서 헷갈리기 쉬워요. 이모지를 저장하려면 MySQL에서 <code>utf8mb4</code>를 써야 해요(MySQL 8.0부터 기본값이에요). 글자가 <b>깨져 보이면</b> 저장할 때와 읽을 때 약속(인코딩)이 다른 거예요.',show:['web','vStr','db'],
   flow:[['web','vStr','q','"성준"'],['vStr','db','ok','6바이트 저장']],c:['1~4바이트','UTF-8','글자 깨짐 = 인코딩 불일치','utf8mb4'],good:1}
 ];
 const LEARN=[['비트와 바이트',0],['2진수 읽고 바꾸기',1],['16진수',2],['정수 범위와 오버플로',4],['long과 BIGINT',5],['부동소수점 오차',6],['UTF-8 문자 인코딩',7]];
@@ -137,7 +138,8 @@ for(const k of Object.keys(N).sort((a,b)=>N[a].y-N[b].y)){N[k].face=1;const g=E(
 // 장애 표시(down: ['노드', ...]): 블록은 흐리게, 오른쪽 위에 빨간 ✕, 이어진 선은 점선
 const downG={};S.forEach(s=>(s.down||[]).forEach(k=>{if(N[k]&&!downG[k])downG[k]=DR.downMark(E,N[k])}));
 // 꼬리표(note): ['노드','글'] 하나 또는 [['노드','글'], ...] 여러 개. 이름표 아래에 붙고, 같은 노드면 아래로 쌓여요
-const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+58;
+// 서버·저장소 블록은 이름이 윗면에 있어 꼬리표를 블록 바닥(y+54) 바로 아래(12px)에 붙인다. 아래 블록 말풍선과 덜 부딪히게
+const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+50;
 const noteL=E('g',{}),notes=[],noteList=nt=>!nt?[]:Array.isArray(nt[0])?nt:[nt];
 function noteEl(i){
   if(notes[i])return notes[i];
@@ -263,7 +265,9 @@ const HASC=typeof CODE!=='undefined',HASP=typeof PKT!=='undefined';
 function ltab(t){[...$('ltabs').children].forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t)});$('codeBox').hidden=t!=='code';$('learn').hidden=t!=='learn'}
 if(HASC){
   $('ltabs').hidden=false;$('lh').hidden=true;document.querySelector('.learn').classList.add('has-code');
-  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code>${esc(l)||' '}</code></li>`).join('');
+  // 줄이 칸보다 길면 들여쓰기 + 2칸(--hi) 아래로 이어 쓰고, // 주석(.cm)은 흐린 색으로 통째로 넘긴다
+  const cline=l=>{const m=l.match(/^(.*?)(\s*)(\/\/.*)$/);return m&&(!m[1]||m[2])?`${esc(m[1])}${m[2]}<i class="cm">${esc(m[3])}</i>`:esc(l)||' '};
+  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code style="--hi:${l.match(/^ */)[0].length+2}ch">${cline(l)}</code></li>`).join('');
   $('ltabs').onclick=e=>{const b=e.target.closest('button');if(b)ltab(b.dataset.t)};ltab('code');
 }
 function codeStep(i){

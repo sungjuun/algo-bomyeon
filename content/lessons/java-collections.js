@@ -4,7 +4,7 @@ const N={
   set:{x:265,y:360,label:'Set',sub:'중복 없음',k:'store',tone:'green',icon:'split'},
   map:{x:460,y:250,label:'Map',sub:'키 → 값',k:'store',tone:'amber',icon:'key'},
   alist:{x:460,y:30,label:'ArrayList',sub:'대부분 이것',k:'server',tone:'blue',icon:'server'},
-  conc:{x:655,y:140,label:'ConcurrentHashMap',sub:'여러 스레드',k:'server',tone:'orange',icon:'bolt'},
+  conc:{x:655,y:140,label:'Concurrent\nHashMap',sub:'여러 스레드',k:'server',tone:'orange',icon:'bolt'},
   imm:{x:655,y:360,label:'List.of',sub:'바꿀 수 없음',k:'store',tone:'lav',icon:'shield'},
   stream:{x:850,y:250,label:'Stream',sub:'거르고 바꾸고 모으기',k:'server',tone:'green',icon:'chart'}
 };
@@ -12,7 +12,7 @@ const LINKS=[['web','list'],['web','set'],['web','map'],['list','alist'],['map',
 const S=[
  {note:['web','어떤 그릇에 담을까'],t:'데이터 묶음을 담는 세 가지 그릇',tag:'개요',cap:'List·Set·Map',b:'쇼핑몰 코드에는 묶음이 가득해요. 장바구니의 상품들, 이미 쓴 쿠폰 코드들, 회원 번호로 찾는 회원 정보. 자바는 이런 묶음을 <b>컬렉션</b>으로 담아요. 가장 많이 쓰는 그릇은 세 가지예요.<pre>List  순서가 있고 같은 값도 여러 번\nSet   같은 값은 한 번만\nMap   키로 값을 찾기</pre>',i:'그릇을 잘못 고르면 코드가 길어지고 느려져요. "순서가 필요한가? 중복을 막아야 하나? 무엇으로 찾나?" 세 가지만 물어보면 대부분 정해져요.',show:['web','list','set','map'],
   flow:[['web','list','q','add(펜)'],['web','set','q','add(WELCOME)'],['web','map','q','put(7, 성준)']],c:['List','Set','Map','–']},
- {note:['list','[펜, 노트, 펜]'],t:'List: 순서대로, 같은 것도 여러 번',tag:'List',cap:'List',b:'장바구니는 담은 <b>순서</b>가 중요하고, 같은 펜을 두 번 담을 수도 있어요. 이럴 땐 <code>List</code>예요. 구현체는 거의 항상 <code>ArrayList</code>를 써요.<pre>List&lt;String&gt; cart = new ArrayList&lt;&gt;();\ncart.add("펜");\ncart.add("노트");\ncart.add("펜");          // 중복 OK\ncart.get(0);             // "펜", O(1)\ncart.remove("노트");\ncart.size();             // 2</pre>',i:'변수 타입은 <code>List</code>로, 생성은 <code>ArrayList</code>로 써요. 나중에 구현체를 바꿔도 쓰는 쪽 코드는 그대로예요. 중간 삽입이 아주 잦지 않다면 LinkedList보다 ArrayList가 대부분 빨라요.',show:['web','list','alist'],
+ {note:['list','[펜, 펜] · 노트는 지움'],t:'List: 순서대로, 같은 것도 여러 번',tag:'List',cap:'List',b:'장바구니는 담은 <b>순서</b>가 중요하고, 같은 펜을 두 번 담을 수도 있어요. 이럴 땐 <code>List</code>예요. 구현체는 거의 항상 <code>ArrayList</code>를 써요.<pre>List&lt;String&gt; cart = new ArrayList&lt;&gt;();\ncart.add("펜");\ncart.add("노트");\ncart.add("펜");          // 중복 OK\ncart.get(0);             // "펜", O(1)\ncart.remove("노트");\ncart.size();             // 2</pre>',i:'변수 타입은 <code>List</code>로, 생성은 <code>ArrayList</code>로 써요. 나중에 구현체를 바꿔도 쓰는 쪽 코드는 그대로예요. 중간 삽입이 아주 잦지 않다면 LinkedList보다 ArrayList가 대부분 빨라요.',show:['web','list','alist'],
   flow:[['web','list','q','add · get · remove'],['list','alist','code','new ArrayList']],c:['List','ArrayList','순서 · 중복 허용','get(i) O(1)'],good:3},
  {note:['set','이미 있음 → false'],t:'Set: 같은 값은 한 번만',tag:'Set',cap:'Set',b:'쿠폰은 한 사람이 같은 코드를 한 번만 써야 해요. <code>Set</code>은 같은 값을 두 번 넣으면 무시하고 <code>false</code>를 돌려줘요. 들어 있는지 확인(<code>contains</code>)도 빨라요.<pre>Set&lt;String&gt; used = new HashSet&lt;&gt;();\nused.add("WELCOME");     // true\nused.add("WELCOME");     // false, 이미 있음\nused.contains("SPRING"); // false, O(1)</pre>',i:'목록에서 중복을 지우고 싶을 때도 <code>new HashSet&lt;&gt;(list)</code> 한 줄이면 돼요. 정렬된 순서가 필요하면 <code>TreeSet</code>, 넣은 순서를 지키려면 <code>LinkedHashSet</code>이에요.',show:['web','set'],
   flow:[['web','set','q','add(WELCOME)'],['set','web','ok','true'],['web','set','q','add(WELCOME)'],['set','web','bad','false']],c:['Set','HashSet','중복 없음','contains O(1)'],good:2},

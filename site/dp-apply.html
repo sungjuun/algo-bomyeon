@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{var t=JSON.parse(localStorage.getItem("lt"));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>동적 계획법 응용: 동전과 배낭 · 알고 보면</title>
 <!--meta:start-->
@@ -105,11 +106,11 @@ const LINKS=[['web','a0'],['a0','a1'],['a1','a2'],['a2','a3'],['a3','a4'],['a4',
  ['k1','bag'],['k2','bag'],['k3','bag']];
 const A=['web','a0','a1','a2','a3','a4','a5','a6','a7','a8'], K=['bag','k1','k2','k3'];
 const S=[
- {note:['a8','큰 것부터면 4장, 정답은 2장'],t:'상품권을 가장 적게 쓰려면',tag:'문제',cap:'문제',b:'포인트 상품권이 <b>1천원, 4천원, 5천원</b>짜리가 있어요. 8천원을 가장 적은 장수로 맞추고 싶어요. 큰 것부터 고르면 5 + 1 + 1 + 1 = <b>4장</b>. 그런데 4 + 4 = <b>2장</b>이 더 좋아요.',i:'"지금 가장 좋아 보이는 것"을 고르는 방법(그리디)이 늘 맞지는 않아요. 모든 금액의 최선을 차례로 구해 두는 DP가 필요해요.',show:A,
+ {note:['web','큰 것부터면 4장, 정답은 2장'],t:'상품권을 가장 적게 쓰려면',tag:'문제',cap:'문제',b:'포인트 상품권이 <b>1천원, 4천원, 5천원</b>짜리가 있어요. 8천원을 가장 적은 장수로 맞추고 싶어요. 큰 것부터 고르면 5 + 1 + 1 + 1 = <b>4장</b>. 그런데 4 + 4 = <b>2장</b>이 더 좋아요.',i:'"지금 가장 좋아 보이는 것"을 고르는 방법(그리디)이 늘 맞지는 않아요. 모든 금액의 최선을 차례로 구해 두는 DP가 필요해요.',show:A,
   flow:[['web','a0','q','8천원?']],c:['8천원','그리디','4장','틀림'],w:3},
  {note:['a0','dp[0] = 0장'],t:'상태: x원을 만드는 최소 장수',tag:'상태',cap:'상태 정의',b:'<b>dp[x] = x천원을 만드는 최소 장수</b>라고 정해요. 0원은 0장. 마지막에 쓴 한 장이 1천, 4천, 5천 중 하나였을 테니<pre>dp[x] = min(dp[x-1],\n             dp[x-4],\n             dp[x-5]) + 1</pre>',i:'상태를 무엇으로 정하느냐가 DP의 절반이에요. "x원까지"처럼 <b>작은 값부터 쌓아 올릴 수 있는</b> 기준을 고르세요.',show:A,
   flow:[['web','a0','ok','dp[0] = 0']],c:['dp[x]','점화식','–','상태가 절반'],good:3},
- {note:['a3','1천원만 쓸 수 있음'],t:'작은 금액부터 채워요',tag:'채우기',cap:'1~3천원',b:'1~3천원은 1천원짜리만 쓸 수 있어요. dp[1] = 1, dp[2] = 2, dp[3] = 3.',i:'앞 칸이 채워져야 다음 칸을 계산할 수 있으니 <b>0부터 차례로</b> 채워요.',show:A,
+ {note:['a3','1천원권만 가능'],t:'작은 금액부터 채워요',tag:'채우기',cap:'1~3천원',b:'1~3천원은 1천원짜리만 쓸 수 있어요. dp[1] = 1, dp[2] = 2, dp[3] = 3.',i:'앞 칸이 채워져야 다음 칸을 계산할 수 있으니 <b>0부터 차례로</b> 채워요.',show:A,
   flow:[['a0','a1','ok','+1장'],['a1','a2','ok','+1장'],['a2','a3','ok','+1장']],c:['3천원','바텀업','3장','–']},
  {note:['a4','4천원 한 장'],t:'큰 상품권이 등장하면',tag:'채우기',cap:'4~5천원',b:'dp[4] = min(dp[3]+1, dp[0]+1) = min(4, <b>1</b>) = 1. 4천원 한 장이에요. dp[5]도 5천원 한 장으로 1.',i:'세 가지 선택지(마지막 한 장이 1천·4천·5천) 중 <b>가장 적은 것</b>을 매번 골라요.',show:A,
   flow:[['a3','a4','ok','min(4, 1) = 1'],['a4','a5','ok','min(2, 2, 1) = 1']],c:['5천원','바텀업','1장','–'],good:2},
@@ -123,7 +124,7 @@ const S=[
   flow:[['a4','a8','ok','']],c:['상태','점화식','작은 것부터','그리디 의심'],good:2}
 ];
 const LEARN=[['그리디가 틀리는 경우',0],['상태와 점화식 정하기',1],['작은 금액부터 채우기',3],['동전 문제 답과 복잡도',4],['0/1 배낭 문제',5],['배낭 DP',6]];
-const CODE={lines:["dp[0] = 0", "for x in 1 .. 8:", "  dp[x] = ∞", "  for c in [1, 4, 5]:", "    if c <= x: dp[x] = min(dp[x], dp[x-c] + 1)", "", "// 배낭: 물건마다 예산을 큰 쪽부터", "for (price, joy) in items:", "  for w in budget .. price:", "    best[w] = max(best[w], best[w-price] + joy)"],
+const CODE={lines:["dp[0] = 0", "for x in 1 .. 8:", "  dp[x] = ∞", "  for c in [1, 4, 5] if c <= x:", "    dp[x] = min(dp[x], dp[x-c] + 1)", "", "// 배낭: 물건마다 예산을 큰 쪽부터", "for (cost, val) in items:", "  for w in budget .. cost:", "    dp[w] = max(dp[w], dp[w-cost] + val)"],
  at:[[], [1, 5], [2, 3, 4, 5], [4, 5], [2, 5], [], [7, 8, 9, 10], []],
  cnt:{"dp[0..8] (장)": ["–", "0", "0 1 2 3", "0 1 2 3 1 1", "0 1 2 3 1 1 2 3 2", "–", "–", "–"]}};
 const svg=document.getElementById('d'),NS='http://www.w3.org/2000/svg';
@@ -140,7 +141,8 @@ for(const k of Object.keys(N).sort((a,b)=>N[a].y-N[b].y)){N[k].face=1;const g=E(
 // 장애 표시(down: ['노드', ...]): 블록은 흐리게, 오른쪽 위에 빨간 ✕, 이어진 선은 점선
 const downG={};S.forEach(s=>(s.down||[]).forEach(k=>{if(N[k]&&!downG[k])downG[k]=DR.downMark(E,N[k])}));
 // 꼬리표(note): ['노드','글'] 하나 또는 [['노드','글'], ...] 여러 개. 이름표 아래에 붙고, 같은 노드면 아래로 쌓여요
-const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+58;
+// 서버·저장소 블록은 이름이 윗면에 있어 꼬리표를 블록 바닥(y+54) 바로 아래(12px)에 붙인다. 아래 블록 말풍선과 덜 부딪히게
+const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+50;
 const noteL=E('g',{}),notes=[],noteList=nt=>!nt?[]:Array.isArray(nt[0])?nt:[nt];
 function noteEl(i){
   if(notes[i])return notes[i];
@@ -266,7 +268,9 @@ const HASC=typeof CODE!=='undefined',HASP=typeof PKT!=='undefined';
 function ltab(t){[...$('ltabs').children].forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t)});$('codeBox').hidden=t!=='code';$('learn').hidden=t!=='learn'}
 if(HASC){
   $('ltabs').hidden=false;$('lh').hidden=true;document.querySelector('.learn').classList.add('has-code');
-  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code>${esc(l)||' '}</code></li>`).join('');
+  // 줄이 칸보다 길면 들여쓰기 + 2칸(--hi) 아래로 이어 쓰고, // 주석(.cm)은 흐린 색으로 통째로 넘긴다
+  const cline=l=>{const m=l.match(/^(.*?)(\s*)(\/\/.*)$/);return m&&(!m[1]||m[2])?`${esc(m[1])}${m[2]}<i class="cm">${esc(m[3])}</i>`:esc(l)||' '};
+  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code style="--hi:${l.match(/^ */)[0].length+2}ch">${cline(l)}</code></li>`).join('');
   $('ltabs').onclick=e=>{const b=e.target.closest('button');if(b)ltab(b.dataset.t)};ltab('code');
 }
 function codeStep(i){

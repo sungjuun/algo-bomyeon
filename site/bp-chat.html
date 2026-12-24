@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{var t=JSON.parse(localStorage.getItem("lt"));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>실시간 채팅 · 설계도 · 알고 보면</title>
 <!--meta:start-->
@@ -24,8 +25,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#eef1ed;--card:#fafbf9;--ink:#2f3833;--mute:#6f7a74;--line:#d3dad4;--l:#e3e9e4;--p:#e6edf2;--pB:#4f7290;--acc:#6f9c91;--accD:#4f7a70;--accI:#fff;--grid:#cdd5ce;--red:#c4654f;--redS:#f5e4de;--soft:0 1px 2px rgba(40,50,45,.05),0 4px 14px rgba(40,50,45,.05)}
-:root[data-theme=dark]{color-scheme:dark;--bg:#181d1b;--card:#1f2523;--ink:#dce3de;--mute:#93a09a;--line:#323b37;--l:#252c29;--p:#232d35;--pB:#9db8cf;--acc:#7faea3;--accD:#9fc9be;--accI:#141917;--grid:#303935;--red:#d98a76;--redS:#3a2723;--soft:none}
+:root{color-scheme:light;--bg:#eef1ed;--card:#fafbf9;--ink:#2f3833;--mute:#5e6963;--line:#d3dad4;--l:#e3e9e4;--p:#e6edf2;--pB:#4f7290;--acc:#6f9c91;--accF:#557c72;--accD:#476f65;--accI:#fff;--grid:#cdd5ce;--red:#c4654f;--redS:#f5e4de;--soft:0 1px 2px rgba(40,50,45,.05),0 4px 14px rgba(40,50,45,.05)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#181d1b;--card:#1f2523;--ink:#dce3de;--mute:#93a09a;--line:#323b37;--l:#252c29;--p:#232d35;--pB:#9db8cf;--acc:#7faea3;--accF:#7faea3;--accD:#9fc9be;--accI:#141917;--grid:#303935;--red:#d98a76;--redS:#3a2723;--soft:none}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.7 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;overflow-x:clip}
 h1,h2,h3,p{margin:0}a{color:inherit}
@@ -42,7 +43,7 @@ button,input{font:inherit;color:inherit}
 <style>
 .bp{padding:16px 22px 24px;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(360px,1fr);gap:18px;max-width:1720px;margin:0 auto}
 .top{grid-column:1/-1;display:flex;align-items:flex-end;gap:16px 24px;flex-wrap:wrap}
-.back{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--mute);text-decoration:none}
+.back{display:inline-flex;align-items:center;gap:6px;padding:6px 0;margin:-6px 0;font-size:13px;font-weight:600;color:var(--mute);text-decoration:none}
 .back:hover{color:var(--ink)}
 .tt{display:flex;align-items:center;gap:12px;margin-top:6px}
 .tt i{width:42px;height:42px;border-radius:9px;border:1.5px solid var(--ink);background:#f7eab8;display:grid;place-items:center}
@@ -121,7 +122,7 @@ svg#d g.nd:focus-visible .sel,svg#d g.nd:hover .sel{opacity:.6}
 .ch{display:flex;align-items:center;gap:9px}
 .ch i{width:26px;height:26px;border-radius:6px;border:1.5px solid var(--ink);flex:none}
 .ch b{font-size:14.5px;flex:1}
-.new{font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--acc);color:var(--accI)}
+.new{font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--accF,var(--acc));color:var(--accI)}
 .comp p{font-size:13.5px;color:var(--mute);margin:6px 0 0;line-height:1.6}
 .sles{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 2px}.sles small{width:100%;font-size:12px;font-weight:700;color:var(--mute)}.sles .lk{margin-top:0}
 .lk{display:inline-flex;align-items:center;gap:4px;margin-top:7px;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;border:1.5px solid var(--ink);text-decoration:none;background:var(--card)}
@@ -130,7 +131,7 @@ a.lk:hover{background:var(--l)}
 .hint{font-size:12.5px;color:var(--mute);margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .nav{display:flex;gap:8px;margin-top:12px}
 .nav button{min-height:48px;border-radius:6px;border:1.5px solid var(--line);background:var(--card);padding:0 16px;font-weight:600;font-size:14px;cursor:pointer}
-.nav #n-next{flex:1;background:var(--acc);border-color:var(--acc);color:var(--accI);display:flex;justify-content:space-between;align-items:center}
+.nav #n-next{flex:1;background:var(--accF,var(--acc));border-color:var(--accF,var(--acc));color:var(--accI);display:flex;justify-content:space-between;align-items:center}
 .nav button:disabled{opacity:.4;cursor:default}
 @media(max-width:1000px){.bp{grid-template-columns:minmax(0,1fr)}.right{position:static;max-height:none}}
 @media(max-width:600px){.bp{padding:10px 8px 20px;gap:12px}.scale{flex-wrap:wrap;gap:6px 12px;padding:12px}.scale label{flex:1}.scale .rng{order:3;flex:1 1 100%}.ticks{font-size:11px}}
@@ -194,12 +195,12 @@ const STAGES=[
  {t:'꺼진 앱에도 알림을',les:['mq','dedupe'],chips:['100K','1만','2TB','10','약 300만 원'],
   p:['앱을 꺼 둔 사람은 웹소켓 연결이 없어요. 접속 상태에 없는 사람에게 온 메시지는 알림 큐에 넣고, 푸시 워커가 휴대폰 알림으로 보내요.','방 목록, 프로필, 지난 대화 같은 "물어보고 답하는" 요청은 API 서버로 분리해요. 채팅 서버는 연결 유지와 실시간 전달에만 집중해요.'],
   nodes:['users','lb','app','db','bucket','cdn','presence','broker','api','queue','worker'],count:{app:10},links:[['users','lb','req'],['lb','app','req'],['lb','api','req'],['users','cdn','req'],['cdn','bucket','req'],['app','broker','job'],['app','presence','req'],['app','db','write'],['api','db','req'],['app','queue','job'],['queue','worker','job']]},
- {t:'초당 10만 개의 메시지',les:['k6','monitoring'],chips:['1M','10만','30TB','60','약 3,000만 원'],
+ {t:'초당 10만 개의 메시지',les:['nosql','consistent-hash'],chips:['1M','10만','30TB','60','약 3,000만 원'],
   p:['메시지 쓰기가 초당 수만 건이 되면 관계형 DB 한 대로는 버티기 어려워요. 쓰기에 강한 분산 저장소(예: Cassandra)로 옮기고 방 ID 기준으로 나눠 담아요.','같은 방의 메시지 순서가 뒤섞이지 않도록 방마다 순번을 매겨요. 클라이언트는 순번으로 빠진 메시지를 알아채고 다시 받아요.'],
   nodes:['users','lb','app','db','bucket','cdn','presence','broker','api','queue','worker'],count:{app:60},
-  labels:{db:'메시지 DB\n(분산)'},desc:{db:{d:'방 ID 기준으로 여러 노드에 나눠 저장해요. 같은 방의 메시지는 한곳에 모여 있어 순서대로 읽기 쉬워요.',lesson:'isolation'}},
+  labels:{db:'메시지 DB\n(분산)'},desc:{db:{d:'방 ID 기준으로 여러 노드에 나눠 저장해요. 같은 방의 메시지는 한곳에 모여 있어 순서대로 읽기 쉬워요.',lesson:'nosql'}},
   links:[['users','lb','req'],['lb','app','req'],['lb','api','req'],['users','cdn','req'],['cdn','bucket','req'],['app','broker','job'],['app','presence','req'],['app','db','write'],['api','db','req'],['app','queue','job'],['queue','worker','job']]},
- {t:'끊겨도 다시 이어지게',les:['resilience','tracing'],chips:['10M','100만','300TB','400+','약 3억 원'],
+ {t:'끊겨도 다시 이어지게',les:['zero-downtime','resilience'],chips:['10M','100만','300TB','400+','약 3억 원'],
   p:['연결이 수백만 개면 서버를 배포할 때마다 연결이 한꺼번에 끊겨요. 서버를 조금씩 교체하고, 클라이언트는 잠깐 기다렸다(무작위 지연) 다시 연결해 한꺼번에 몰리지 않게 해요.','주기적인 하트비트로 죽은 연결을 정리하고, 브로커와 접속 상태 저장소도 여러 대로 나눠 운영해요.'],
   nodes:['users','lb','app','db','bucket','cdn','presence','broker','api','queue','worker'],count:{app:400},
   labels:{db:'메시지 DB\n(분산)',broker:'메시지\n브로커 (클러스터)'},

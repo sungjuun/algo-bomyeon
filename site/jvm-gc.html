@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{var t=JSON.parse(localStorage.getItem("lt"));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>JVM 메모리와 가비지 컬렉션 · 알고 보면</title>
 <!--meta:start-->
@@ -102,8 +103,8 @@ const S=[
  {note:['eden','아무도 안 가리킴'],t:'힙의 객체는 누가 치울까',tag:'힙',cap:'쓰레기',b:'변수 <code>o</code>는 사라졌지만, 힙의 <code>Order</code> 객체는 아직 남아 있어요. 이제 이 객체를 가리키는 곳이 하나도 없으니 <b>다시 쓸 방법이 없는 쓰레기</b>예요. 자바에서는 <code>free()</code> 같은 것을 직접 부르지 않아요.',i:'<b>가비지 컬렉터(GC)</b>가 주기적으로 "아직 누가 가리키는 객체"만 남기고 나머지를 치워요. 개발자는 메모리 해제를 잊어도 되지만, GC가 언제 얼마나 일하는지는 알아야 해요.',show:['stack','eden'],
   flow:[],c:['–','참조 0개','쓰레기','GC가 치움']},
  {note:['eden','99%는 금방 쓰레기'],t:'Minor GC: 젊은 객체부터 빠르게',tag:'Minor GC',cap:'Minor GC',b:'요청마다 만드는 DTO, 문자열 같은 객체는 대부분 <b>금방 쓰레기</b>가 돼요. 그래서 힙을 나눠 새 객체는 <b>Eden</b>에 두고, Eden이 차면 GC가 <b>살아 있는 것만</b> Survivor로 옮기고 Eden을 통째로 비워요.',i:'살아 있는 객체가 적을수록 옮길 것이 적어 빨라요. Minor GC는 보통 몇 밀리초 안에 끝나요.',show:['eden','surv','gc'],
-  flow:[['gc','eden','q','Eden 가득 참'],['eden','surv','ok','살아남은 것만 이동']],c:['Eden 비움','살아남은 2%','Minor GC','수 ms'],good:3},
- {note:['old','캐시 · 커넥션 풀'],t:'오래 살아남으면 Old 영역으로',tag:'승격',cap:'승격',b:'여러 번의 Minor GC에도 살아남은 객체(캐시에 담긴 상품, 커넥션 풀, 스프링 빈)는 <b>Old 영역</b>으로 옮겨져요(승격). Old 영역은 크고, 가득 차야 GC가 돌아요.',i:'"대부분의 객체는 금방 죽고, 오래 산 객체는 계속 산다". 이 관찰 덕분에 영역을 나눠 관리하는 방식이 효과가 있어요.',show:['eden','surv','old'],
+  flow:[['gc','eden','q','Eden 가득 참'],['eden','surv','ok','살아남은 것만 이동']],c:['Eden 비움','살아남은 1%','Minor GC','수 ms'],good:3},
+ {note:['old','캐시 · 커넥션 풀'],t:'오래 살아남으면 Old 영역으로',tag:'승격',cap:'승격',b:'여러 번의 Minor GC에도 살아남은 객체(캐시에 담긴 상품, 커넥션 풀, 스프링 빈)는 <b>Old 영역</b>으로 옮겨져요(승격). Old 영역은 크고, 어느 정도 차야 정리를 시작해요.',i:'"대부분의 객체는 금방 죽고, 오래 산 객체는 계속 산다". 이 관찰 덕분에 영역을 나눠 관리하는 방식이 효과가 있어요.',show:['eden','surv','old'],
   flow:[['surv','old','ok','여러 번 생존 → 승격']],c:['–','Survivor','Old 영역','오래 사는 객체']},
  {note:['old','Full GC 1.2초 멈춤'],t:'Stop-the-world: GC 동안 멈춰요',tag:'위험',cap:'멈춤',b:'GC는 객체를 옮기는 동안 <b>애플리케이션 스레드를 잠시 멈춰요</b>(Stop-the-world). Old 영역까지 정리하는 <b>Full GC</b>는 오래 걸려서, 그동안 들어온 요청이 모두 기다려요. 응답 시간 그래프에 갑자기 튀는 점이 보이면 GC를 의심해요.',i:'요즘 기본인 <b>G1 GC</b>는 힙을 작은 칸으로 나눠 조금씩 치워서 멈춤을 짧게 하려고 해요. 그래도 Old 영역이 계속 가득 차면 긴 멈춤이 생겨요.',show:['web','old','gc'],
   flow:[['gc','old','bad','Full GC'],['web','web','wait','요청 대기']],c:['요청 스레드 정지','Old 가득','Full GC','p99 급등'],w:3},
@@ -127,7 +128,8 @@ for(const k of Object.keys(N).sort((a,b)=>N[a].y-N[b].y)){N[k].face=1;const g=E(
 // 장애 표시(down: ['노드', ...]): 블록은 흐리게, 오른쪽 위에 빨간 ✕, 이어진 선은 점선
 const downG={};S.forEach(s=>(s.down||[]).forEach(k=>{if(N[k]&&!downG[k])downG[k]=DR.downMark(E,N[k])}));
 // 꼬리표(note): ['노드','글'] 하나 또는 [['노드','글'], ...] 여러 개. 이름표 아래에 붙고, 같은 노드면 아래로 쌓여요
-const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+58;
+// 서버·저장소 블록은 이름이 윗면에 있어 꼬리표를 블록 바닥(y+54) 바로 아래(12px)에 붙인다. 아래 블록 말풍선과 덜 부딪히게
+const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+50;
 const noteL=E('g',{}),notes=[],noteList=nt=>!nt?[]:Array.isArray(nt[0])?nt:[nt];
 function noteEl(i){
   if(notes[i])return notes[i];
@@ -253,7 +255,9 @@ const HASC=typeof CODE!=='undefined',HASP=typeof PKT!=='undefined';
 function ltab(t){[...$('ltabs').children].forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t)});$('codeBox').hidden=t!=='code';$('learn').hidden=t!=='learn'}
 if(HASC){
   $('ltabs').hidden=false;$('lh').hidden=true;document.querySelector('.learn').classList.add('has-code');
-  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code>${esc(l)||' '}</code></li>`).join('');
+  // 줄이 칸보다 길면 들여쓰기 + 2칸(--hi) 아래로 이어 쓰고, // 주석(.cm)은 흐린 색으로 통째로 넘긴다
+  const cline=l=>{const m=l.match(/^(.*?)(\s*)(\/\/.*)$/);return m&&(!m[1]||m[2])?`${esc(m[1])}${m[2]}<i class="cm">${esc(m[3])}</i>`:esc(l)||' '};
+  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code style="--hi:${l.match(/^ */)[0].length+2}ch">${cline(l)}</code></li>`).join('');
   $('ltabs').onclick=e=>{const b=e.target.closest('button');if(b)ltab(b.dataset.t)};ltab('code');
 }
 function codeStep(i){

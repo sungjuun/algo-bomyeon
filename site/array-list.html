@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{var t=JSON.parse(localStorage.getItem("lt"));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>배열과 연결 리스트 · 알고 보면</title>
 <!--meta:start-->
@@ -100,7 +101,7 @@ const LINKS=[['web','c0'],['web','c2'],['web','n0'],['n0','n1'],['n1','n2'],['n2
 const S=[
  {note:['c0','시작 주소 1000'],t:'배열: 칸이 나란히 붙어 있어요',tag:'배열',cap:'배열',b:'장바구니 상품을 배열에 담았어요. 배열은 메모리에 <b>같은 크기의 칸을 빈틈없이 이어서</b> 잡아요. 첫 칸이 1000번지라면 다음 칸은 1004, 1008… 이렇게 붙어 있어요.',i:'배열을 만들 때 크기가 정해져요. 칸이 붙어 있다는 사실 하나가 배열의 장점과 단점을 모두 만들어요.',show:['web','c0','c1','c2','c3'],
   flow:[['web','c0','q','배열 시작']],c:['배열','–','–','붙어 있음']},
- {note:['c2','1000 + 2 × 4 = 1008'],t:'몇 번째든 한 번에 찾아요',tag:'배열',cap:'인덱스 접근',b:'<code>items[2]</code>를 읽으면 컴퓨터는 처음부터 세지 않고 <b>시작 주소 + 2 × 칸 크기</b>로 바로 계산해 그 칸으로 가요. 100만 번째 칸도 계산 한 번이에요.',i:'데이터 개수와 상관없이 걸리는 시간이 같으면 <b>O(1)</b>이라고 해요. 배열의 가장 큰 장점이에요.',show:['web','c0','c1','c2','c3'],
+ {note:['c2','1000 + 2×4'],t:'몇 번째든 한 번에 찾아요',tag:'배열',cap:'인덱스 접근',b:'<code>items[2]</code>를 읽으면 컴퓨터는 처음부터 세지 않고 <b>시작 주소 + 2 × 칸 크기</b>로 바로 계산해 그 칸으로 가요. 100만 번째 칸도 계산 한 번이에요.',i:'데이터 개수와 상관없이 걸리는 시간이 같으면 <b>O(1)</b>이라고 해요. 배열의 가장 큰 장점이에요.',show:['web','c0','c1','c2','c3'],
   flow:[['web','c2','ok','items[2] → 바로']],c:['배열','O(1)','–','붙어 있음'],good:1},
  {note:['c1','새 값 넣으려고 뒤를 밀기'],t:'중간에 끼워 넣으면 밀어야 해요',tag:'배열',cap:'중간 삽입',b:'펜과 노트 사이에 "연필"을 넣으려면, 노트부터 뒤의 칸을 <b>한 칸씩 뒤로 옮긴</b> 다음 빈 자리에 넣어야 해요. 지울 때도 뒤의 칸을 앞으로 당겨요.',i:'뒤에 있는 칸 수만큼 옮기니까, 데이터가 n개면 최악의 경우 n번 옮겨요. 이걸 <b>O(n)</b>이라고 해요.',show:['web','c0','c1','c2','c3'],
   flow:[['c2','c3','wait','컵 → 뒤로'],['c1','c2','wait','노트 → 뒤로'],['web','c1','q','연필 넣기']],c:['배열','O(1)','O(n) 밀기','붙어 있음'],w:2},
@@ -130,7 +131,8 @@ for(const k of Object.keys(N).sort((a,b)=>N[a].y-N[b].y)){N[k].face=1;const g=E(
 // 장애 표시(down: ['노드', ...]): 블록은 흐리게, 오른쪽 위에 빨간 ✕, 이어진 선은 점선
 const downG={};S.forEach(s=>(s.down||[]).forEach(k=>{if(N[k]&&!downG[k])downG[k]=DR.downMark(E,N[k])}));
 // 꼬리표(note): ['노드','글'] 하나 또는 [['노드','글'], ...] 여러 개. 이름표 아래에 붙고, 같은 노드면 아래로 쌓여요
-const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+58;
+// 서버·저장소 블록은 이름이 윗면에 있어 꼬리표를 블록 바닥(y+54) 바로 아래(12px)에 붙인다. 아래 블록 말풍선과 덜 부딪히게
+const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+50;
 const noteL=E('g',{}),notes=[],noteList=nt=>!nt?[]:Array.isArray(nt[0])?nt:[nt];
 function noteEl(i){
   if(notes[i])return notes[i];
@@ -256,7 +258,9 @@ const HASC=typeof CODE!=='undefined',HASP=typeof PKT!=='undefined';
 function ltab(t){[...$('ltabs').children].forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t)});$('codeBox').hidden=t!=='code';$('learn').hidden=t!=='learn'}
 if(HASC){
   $('ltabs').hidden=false;$('lh').hidden=true;document.querySelector('.learn').classList.add('has-code');
-  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code>${esc(l)||' '}</code></li>`).join('');
+  // 줄이 칸보다 길면 들여쓰기 + 2칸(--hi) 아래로 이어 쓰고, // 주석(.cm)은 흐린 색으로 통째로 넘긴다
+  const cline=l=>{const m=l.match(/^(.*?)(\s*)(\/\/.*)$/);return m&&(!m[1]||m[2])?`${esc(m[1])}${m[2]}<i class="cm">${esc(m[3])}</i>`:esc(l)||' '};
+  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code style="--hi:${l.match(/^ */)[0].length+2}ch">${cline(l)}</code></li>`).join('');
   $('ltabs').onclick=e=>{const b=e.target.closest('button');if(b)ltab(b.dataset.t)};ltab('code');
 }
 function codeStep(i){

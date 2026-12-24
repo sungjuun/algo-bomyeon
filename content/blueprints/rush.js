@@ -24,7 +24,7 @@ const C={
   queue:{d:'당첨 확정 뒤의 일(주문 저장, 알림)을 줄 세워 두는 곳이에요. 사용자는 기록이 끝날 때까지 기다리지 않아요.',lesson:'mq'},
   worker:{d:'큐에서 당첨 건을 꺼내 DB에 차분히 기록해요. DB가 감당할 속도로만 써요.',lesson:'mq'},
   wait:{d:'서버가 감당할 만큼만 들여보내고 나머지는 순번표를 받고 기다리게 해요. 화면에 "앞에 3,214명"처럼 보여줘요.'},
-  gate:{d:'한 사람(또는 IP)이 초당 보낼 수 있는 요청 수를 제한해요. 매크로와 새로고침 폭주를 입구에서 걸러요.'}
+  gate:{d:'한 사람(또는 IP)이 초당 보낼 수 있는 요청 수를 제한해요. 매크로와 새로고침 폭주를 입구에서 걸러요.',lesson:'rate-limit'}
 };
 const STAGES=[
  {t:'DB 하나로 재고 관리',les:['locks','transactional'],chips:['1K','200','100개','1','보통'],
@@ -40,7 +40,7 @@ const STAGES=[
  {t:'두 번 누른 사람, 늦게 쓰는 DB',les:['dedupe','mq'],chips:['100K','3만','1,000개','10','안정'],
   p:['같은 사람이 버튼을 여러 번 누르거나 응답이 늦어 재시도하면 한 사람이 두 개를 가져가요. 요청마다 멱등 키를 붙여 이미 처리한 요청은 같은 결과만 돌려줘요.','당첨 기록은 큐에 넣고 워커가 DB에 천천히 써요. 사용자는 "당첨!" 응답을 바로 받고, DB는 자기 속도로 일해요.'],
   nodes:['users','lb','app','db','cdn','stock','dedupe','queue','worker'],count:{app:10},links:[['users','lb','req'],['lb','app','req'],['users','cdn','req'],['app','dedupe','req'],['app','stock','req'],['app','queue','job'],['queue','worker','job'],['worker','db','write']]},
- {t:'문 앞에 줄 세우기',les:['seonchaksun','k6'],chips:['500K','15만','1,000개','20','안정'],
+ {t:'문 앞에 줄 세우기',les:['rate-limit','seonchaksun','k6'],chips:['500K','15만','1,000개','20','안정'],
   p:['50만 명이 동시에 들어오면 서버를 아무리 늘려도 감당이 어려워요. 대기열이 순번표를 나눠 주고, 서버가 처리할 수 있는 만큼만 차례로 들여보내요.','입구에서는 요청 제한이 같은 사람의 과도한 요청과 매크로를 걸러요. 서버에 도착하는 요청은 "줄을 서서 차례가 된 사람"뿐이에요.'],
   nodes:['users','lb','app','db','cdn','stock','dedupe','queue','worker','wait','gate'],count:{app:20},links:[['users','cdn','req'],['users','gate','req'],['gate','wait','req'],['wait','lb','req'],['lb','app','req'],['app','dedupe','req'],['app','stock','req'],['app','queue','job'],['queue','worker','job'],['worker','db','write']]},
  {t:'정각 전에 미리 대비',les:['monitoring','incident-response'],chips:['1M','30만','1만 개','40','안정'],

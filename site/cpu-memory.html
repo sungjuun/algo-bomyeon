@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{var t=JSON.parse(localStorage.getItem("lt"));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>코드가 실행되기까지: CPU와 메모리 · 알고 보면</title>
 <!--meta:start-->
@@ -97,7 +98,7 @@ const LINKS=[['minji','web'],['web','comp'],['comp','ssd'],['web','ssd'],['ssd',
 const S=[
  {note:['web','Order.java (글자)'],t:'코드는 그냥 글자예요',tag:'시작',cap:'소스 코드',b:'성준이 IDE에서 주문 금액을 계산하는 코드를 썼어요.<pre>int total = price * count;</pre>사람에게는 뜻이 보이지만, 컴퓨터에게 이 파일은 그냥 <b>글자가 적힌 문서</b>예요. CPU는 <code>int</code>도 <code>*</code>도 알아듣지 못해요.',i:'이 레슨에서는 이 한 줄이 <b>저장 → 적재 → 실행</b>되기까지 컴퓨터 안을 따라가 봐요. 등장하는 부품은 SSD, RAM, CPU 세 가지예요.',show:['minji','web'],
   flow:[['minji','web','q','코드 작성']],c:['글자 (소스 코드)','–','–','–']},
- {note:['ssd','order.jar 저장'],t:'컴파일: 글자를 실행할 수 있는 형태로',tag:'컴파일',cap:'컴파일',b:'빌드 버튼을 누르면 <b>컴파일러</b>(<code>javac</code>)가 코드를 읽어 문법을 검사하고 <b>바이트코드</b>로 바꿔요. 결과물(<code>.class</code>를 묶은 <code>order.jar</code>)은 <b>SSD</b>에 파일로 저장돼요.',i:'문법 오류는 이 단계에서 잡혀요. "컴파일 에러"는 <b>실행하기 전</b>에 나는 오류, "런타임 에러"는 <b>실행 중</b>에 나는 오류예요.',show:['minji','web','comp','ssd'],
+ {note:['ssd','order.jar 저장'],t:'컴파일: 글자를 실행할 수 있는 형태로',tag:'컴파일',cap:'컴파일',b:'빌드 버튼을 누르면 <b>컴파일러</b>(<code>javac</code>)가 코드를 읽어 문법을 검사하고 <b>바이트코드</b>로 바꿔요. 결과물(<code>.class</code> 파일, 빌드 도구가 이를 묶은 <code>order.jar</code>)은 <b>SSD</b>에 파일로 저장돼요.',i:'문법 오류는 이 단계에서 잡혀요. "컴파일 에러"는 <b>실행하기 전</b>에 나는 오류, "런타임 에러"는 <b>실행 중</b>에 나는 오류예요.',show:['minji','web','comp','ssd'],
   flow:[['web','comp','q','Order.java'],['comp','ssd','ok','order.jar']],c:['바이트코드','SSD에 보관','–','–']},
  {note:['ram','order.jar 적재'],t:'실행하면 RAM으로 올라와요',tag:'적재',cap:'RAM에 적재',b:'<code>java -jar order.jar</code>를 실행하면 운영체제가 SSD의 파일을 <b>RAM</b>으로 읽어 올려요. CPU는 SSD에서 바로 일하지 않고, 항상 RAM에 올라온 것만 가지고 일해요.<pre>SSD  크다 · 느리다 · 꺼져도 남음\nRAM  작다 · 빠르다 · 꺼지면 사라짐</pre>',i:'SSD는 <b>창고</b>, RAM은 <b>작업대</b>라고 생각하면 쉬워요. 일하려면 창고에서 작업대로 꺼내 와야 해요. 실행 중인 프로그램이 곧 프로세스예요.',show:['web','ssd','ram'],
   flow:[['web','ssd','q','java -jar'],['ssd','ram','ok','파일 읽어 올림']],c:['바이트코드','RAM에 적재','–','–']},
@@ -127,7 +128,8 @@ for(const k of Object.keys(N).sort((a,b)=>N[a].y-N[b].y)){N[k].face=1;const g=E(
 // 장애 표시(down: ['노드', ...]): 블록은 흐리게, 오른쪽 위에 빨간 ✕, 이어진 선은 점선
 const downG={};S.forEach(s=>(s.down||[]).forEach(k=>{if(N[k]&&!downG[k])downG[k]=DR.downMark(E,N[k])}));
 // 꼬리표(note): ['노드','글'] 하나 또는 [['노드','글'], ...] 여러 개. 이름표 아래에 붙고, 같은 노드면 아래로 쌓여요
-const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+58;
+// 서버·저장소 블록은 이름이 윗면에 있어 꼬리표를 블록 바닥(y+54) 바로 아래(12px)에 붙인다. 아래 블록 말풍선과 덜 부딪히게
+const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+50;
 const noteL=E('g',{}),notes=[],noteList=nt=>!nt?[]:Array.isArray(nt[0])?nt:[nt];
 function noteEl(i){
   if(notes[i])return notes[i];
@@ -253,7 +255,9 @@ const HASC=typeof CODE!=='undefined',HASP=typeof PKT!=='undefined';
 function ltab(t){[...$('ltabs').children].forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t)});$('codeBox').hidden=t!=='code';$('learn').hidden=t!=='learn'}
 if(HASC){
   $('ltabs').hidden=false;$('lh').hidden=true;document.querySelector('.learn').classList.add('has-code');
-  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code>${esc(l)||' '}</code></li>`).join('');
+  // 줄이 칸보다 길면 들여쓰기 + 2칸(--hi) 아래로 이어 쓰고, // 주석(.cm)은 흐린 색으로 통째로 넘긴다
+  const cline=l=>{const m=l.match(/^(.*?)(\s*)(\/\/.*)$/);return m&&(!m[1]||m[2])?`${esc(m[1])}${m[2]}<i class="cm">${esc(m[3])}</i>`:esc(l)||' '};
+  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code style="--hi:${l.match(/^ */)[0].length+2}ch">${cline(l)}</code></li>`).join('');
   $('ltabs').onclick=e=>{const b=e.target.closest('button');if(b)ltab(b.dataset.t)};ltab('code');
 }
 function codeStep(i){

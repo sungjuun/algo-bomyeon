@@ -5,7 +5,7 @@ const N={
   gw:{x:255,y:190,label:'API 게이트웨이',sub:'하나의 입구',k:'server',tone:'orange',icon:'door'},
   user:{x:450,y:80,label:'회원 서비스',sub:'회원 DB · 회원팀',k:'server',tone:'green',icon:'user'},
   order:{x:450,y:300,label:'주문 서비스',sub:'주문 DB · 주문팀',k:'server',tone:'blue',icon:'store'},
-  prod:{x:255,y:410,label:'상품 서비스',sub:'상품 DB · 상품팀',k:'server',tone:'amber',icon:'image'},
+  prod:{x:255,y:433,label:'상품 서비스',sub:'상품 DB · 상품팀',k:'server',tone:'amber',icon:'image'},
   reg:{x:645,y:190,label:'서비스 목록',sub:'어디에 몇 대?',k:'store',tone:'lav',icon:'split'}
 };
 const LINKS=[['web','mono'],['mono','mdb'],['web','gw'],['gw','user'],['gw','order'],['gw','prod'],['order','user'],['order','reg'],['user','reg']];

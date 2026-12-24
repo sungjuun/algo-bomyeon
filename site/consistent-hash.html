@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{var t=JSON.parse(localStorage.getItem("lt"));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>일관된 해싱: 서버를 늘려도 덜 옮기기 · 알고 보면</title>
 <!--meta:start-->
@@ -114,7 +115,7 @@ const S=[
   flow:[['D','A','bad','D 구간 → A'],['Cx','D','bad','응답 없음']],c:['3대 (링)','25%','75%','A에 몰림'],w:3},
  {note:['A','점 150개씩 흩어 찍기'],t:'가상 노드로 고르게 나눠요',tag:'가상 노드',cap:'가상 노드',b:'서버마다 링에 점을 하나만 찍으면 구간 길이가 들쭉날쭉해요. 그래서 서버 하나를 <b>이름을 바꿔 가며 100~200번</b> 해시해 링 곳곳에 점을 찍어요(<b>가상 노드</b>). 그러면 구간이 잘게 섞여서 고르게 나뉘고, 한 대가 빠져도 그 몫이 <b>여러 서버에 나눠</b> 가요.<pre>A#0, A#1, … A#149\nB#0, B#1, … B#149\n큰 서버는 점을 더 많이 → 가중치</pre>',i:'가상 노드 수가 많을수록 고르지만 링 정보가 커져요. 보통 서버당 100~300개 정도를 써요.',show:RING4,
   flow:[['A','B','ok',''],['B','Cx','ok',''],['Cx','D','ok',''],['D','A','ok','']],c:['4대 × 150점','1/N','고르게','몰림 없음'],good:2},
- {note:['B','Redis Cluster: 슬롯 16384개'],t:'실제로는 어디에 쓰나요',tag:'실무',cap:'실무',b:'<b>Redis Cluster</b>는 키를 <b>16384개의 해시 슬롯</b>으로 나누고 슬롯을 서버에 나눠 줘요. 서버를 늘리면 일부 슬롯만 옮겨요. 링 대신 고정된 칸을 쓰지만 "조금만 옮긴다"는 목표는 같아요. Cassandra와 DynamoDB도 파티션을 링으로 나누고, 로드 밸런서는 같은 사용자를 같은 서버로 보낼 때 써요.<pre>slot = CRC16(key) % 16384\nCLUSTER KEYSLOT user:7  → 7365\n{user:7}:cart, {user:7}:likes\n  → 중괄호 안이 같으면 같은 슬롯</pre>',i:'여러 키를 한 번에 다루는 명령(MGET, Lua)은 키들이 <b>같은 슬롯</b>에 있어야 해요. 중괄호 해시 태그로 묶어요.',show:RING4,
+ {note:['B','Redis Cluster: 슬롯 16384개'],t:'실제로는 어디에 쓰나요',tag:'실무',cap:'실무',b:'<b>Redis Cluster</b>는 키를 <b>16384개의 해시 슬롯</b>으로 나누고 슬롯을 서버에 나눠 줘요. 서버를 늘리면 일부 슬롯만 옮겨요. 링 대신 고정된 칸을 쓰지만 "조금만 옮긴다"는 목표는 같아요. Cassandra와 DynamoDB도 파티션을 링으로 나누고, 로드 밸런서는 같은 사용자를 같은 서버로 보낼 때 써요.<pre>slot = CRC16(key) % 16384\nCLUSTER KEYSLOT user:7  → 2780\n{user:7}:cart, {user:7}:likes\n  → 중괄호 안이 같으면 같은 슬롯</pre>',i:'여러 키를 한 번에 다루는 명령(MGET, Lua)은 키들이 <b>같은 슬롯</b>에 있어야 해요. 중괄호 해시 태그로 묶어요.',show:RING4,
   flow:[['A','B','q','슬롯 0~5460'],['B','Cx','q','슬롯 5461~10922'],['Cx','D','q','슬롯 10923~16383']],c:['Redis Cluster','슬롯 일부','고르게','해시 태그']},
  {note:['A','이웃만 영향'],t:'정리',tag:'정리',cap:'정리',b:'<pre>hash % N     간단, N이 바뀌면 대부분 이동\n해시 링      시계 방향 첫 서버가 담당\n추가·제거    이웃 구간만, 약 1/N 이동\n가상 노드    서버마다 점 여러 개 → 고르게\n해시 슬롯    Redis Cluster의 16384칸</pre>',i:'나누는 방법을 고를 때는 "<b>서버 수가 바뀔 때 얼마나 옮겨야 하나</b>"를 꼭 물어보세요. 캐시뿐 아니라 샤딩된 DB에서도 같은 질문이에요.',show:RING4,
   flow:[['A','B','ok',''],['Cx','D','ok','']],c:['링','1/N','고르게','이웃만'],good:1}
@@ -134,7 +135,8 @@ for(const k of Object.keys(N).sort((a,b)=>N[a].y-N[b].y)){N[k].face=1;const g=E(
 // 장애 표시(down: ['노드', ...]): 블록은 흐리게, 오른쪽 위에 빨간 ✕, 이어진 선은 점선
 const downG={};S.forEach(s=>(s.down||[]).forEach(k=>{if(N[k]&&!downG[k])downG[k]=DR.downMark(E,N[k])}));
 // 꼬리표(note): ['노드','글'] 하나 또는 [['노드','글'], ...] 여러 개. 이름표 아래에 붙고, 같은 노드면 아래로 쌓여요
-const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+58;
+// 서버·저장소 블록은 이름이 윗면에 있어 꼬리표를 블록 바닥(y+54) 바로 아래(12px)에 붙인다. 아래 블록 말풍선과 덜 부딪히게
+const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+50;
 const noteL=E('g',{}),notes=[],noteList=nt=>!nt?[]:Array.isArray(nt[0])?nt:[nt];
 function noteEl(i){
   if(notes[i])return notes[i];
@@ -260,7 +262,9 @@ const HASC=typeof CODE!=='undefined',HASP=typeof PKT!=='undefined';
 function ltab(t){[...$('ltabs').children].forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t)});$('codeBox').hidden=t!=='code';$('learn').hidden=t!=='learn'}
 if(HASC){
   $('ltabs').hidden=false;$('lh').hidden=true;document.querySelector('.learn').classList.add('has-code');
-  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code>${esc(l)||' '}</code></li>`).join('');
+  // 줄이 칸보다 길면 들여쓰기 + 2칸(--hi) 아래로 이어 쓰고, // 주석(.cm)은 흐린 색으로 통째로 넘긴다
+  const cline=l=>{const m=l.match(/^(.*?)(\s*)(\/\/.*)$/);return m&&(!m[1]||m[2])?`${esc(m[1])}${m[2]}<i class="cm">${esc(m[3])}</i>`:esc(l)||' '};
+  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code style="--hi:${l.match(/^ */)[0].length+2}ch">${cline(l)}</code></li>`).join('');
   $('ltabs').onclick=e=>{const b=e.target.closest('button');if(b)ltab(b.dataset.t)};ltab('code');
 }
 function codeStep(i){

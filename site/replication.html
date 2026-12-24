@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{var t=JSON.parse(localStorage.getItem("lt"));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>DB 복제와 샤딩 · 알고 보면</title>
 <!--meta:start-->
@@ -103,10 +104,10 @@ const S=[
   flow:[['pri','r1','ok','변경 로그'],['pri','r2','ok','변경 로그']],c:['주 1 + 복제 2','주 DB','–','–']},
  {note:['app','readOnly면 복제본으로'],t:'읽기는 복제본, 쓰기는 주 DB',tag:'분산',cap:'읽기 분산',b:'쓰기는 주 DB에만, 읽기는 복제본들에 나눠 보내요. Spring에서는 <code>@Transactional(readOnly = true)</code>인 요청을 복제본 쪽 DataSource로 보내도록 라우팅하는 방식을 많이 써요.<pre>class RoutingDataSource\n    extends AbstractRoutingDataSource {\n  protected Object\n      determineCurrentLookupKey() {\n    return TransactionSynchronizationManager\n        .isCurrentTransactionReadOnly()\n        ? "replica" : "primary";\n  }\n}\n// LazyConnectionDataSourceProxy로 감싸야\n// readOnly 표시가 정해진 뒤 연결을 골라요</pre>',i:'주 DB의 부담이 쓰기 위주로 줄어요. 읽기가 더 늘면 <b>복제본을 더 붙이면</b> 돼요.',show:['web','app','pri','r1','r2'],
   flow:[['app','pri','q','INSERT'],['pri','r1','ok','변경 로그'],['app','r1','q','SELECT'],['r1','app','ok','결과'],['app','r2','q','SELECT'],['r2','app','ok','결과']],c:['주 1 + 복제 2','주 DB','복제본','CPU 30%'],good:2},
- {note:[['pri','리뷰 #501 저장됨'],['r1','0.5초 늦음 · #501 없음']],t:'방금 쓴 글이 안 보여요: 복제 지연',tag:'주의',cap:'복제 지연',b:'성준이 리뷰를 쓰고 바로 목록을 열었는데 내 리뷰가 없어요. 쓰기는 주 DB에, 읽기는 아직 변경을 못 받은 복제본으로 갔기 때문이에요. 이 차이를 <b>복제 지연</b>이라고 해요.<pre>-- 복제본에서 지연 확인 (MySQL 8)\nSHOW REPLICA STATUS\\G\nSeconds_Behind_Source: 3</pre>',i:'"방금 내가 쓴 것"을 바로 보여 줘야 하는 화면은 <b>주 DB에서 읽게</b> 하거나 잠시 주 DB로 고정해요. 복제 지연 시간은 꼭 모니터링해요.',show:['web','app','pri','r1'],
-  flow:[['app','pri','q','리뷰 INSERT'],['app','r1','q','목록 SELECT'],['r1','app','bad','아직 없음'],['pri','r1','wait','0.5초 뒤 도착']],c:['주 1 + 복제 2','주 DB','복제본','읽기 불일치'],w:3},
+ {note:[['pri','리뷰 #501 저장됨'],['r1','1초 늦음 · #501 없음']],t:'방금 쓴 글이 안 보여요: 복제 지연',tag:'주의',cap:'복제 지연',b:'성준이 리뷰를 쓰고 바로 목록을 열었는데 내 리뷰가 없어요. 쓰기는 주 DB에, 읽기는 아직 변경을 못 받은 복제본으로 갔기 때문이에요. 이 차이를 <b>복제 지연</b>이라고 해요.<pre>-- 복제본에서 지연 확인 (MySQL 8)\nSHOW REPLICA STATUS\\G\nSeconds_Behind_Source: 1</pre>',i:'"방금 내가 쓴 것"을 바로 보여 줘야 하는 화면은 <b>주 DB에서 읽게</b> 하거나 잠시 주 DB로 고정해요. 복제 지연 시간은 꼭 모니터링해요.',show:['web','app','pri','r1'],
+  flow:[['app','pri','q','리뷰 INSERT'],['app','r1','q','목록 SELECT'],['r1','app','bad','아직 없음'],['pri','r1','wait','1초 뒤 도착']],c:['주 1 + 복제 2','주 DB','복제본','읽기 불일치'],w:3},
  {note:['r2','주 DB로 승격'],down:['pri'],t:'주 DB가 죽으면 복제본이 이어받아요',tag:'장애',cap:'장애 조치',b:'주 DB 서버가 멈추면 복제본 하나를 <b>새 주 DB로 승격</b>하고, 앱이 그쪽으로 쓰게 바꿔요(failover). 관리형 DB 서비스는 이걸 자동으로 해 주기도 해요.',i:'비동기 복제라면 마지막 몇 건이 복제본에 아직 안 갔을 수 있어요. 잃으면 안 되는 데이터는 <b>반동기</b> 복제 같은 설정을 검토해요.',show:['web','app','pri','r1','r2'],
-  flow:[['app','pri','bad','응답 없음'],['app','r2','ok','이제 여기로 쓰기'],['r2','r1','ok','']],c:['주 교체','복제본 2','복제본 1','몇 초 중단'],good:1},
+  flow:[['app','pri','bad','응답 없음'],['app','r2','ok','이제 여기로 쓰기'],['r2','r1','ok','새 주 DB를 따라 복제']],c:['주 교체','복제본 2','복제본 1','몇 초 중단'],good:1},
  {note:['app','user_id로 어느 DB인지'],t:'데이터 자체를 나누기: 샤딩',tag:'샤딩',cap:'샤딩',b:'쓰기도 많고 데이터가 한 대에 담기 어려울 만큼 커지면, 데이터를 <b>나눠서</b> 여러 DB에 담아요. 예를 들어 <code>user_id % 3</code>으로 0번, 1번, 2번 DB를 정해요. 이게 <b>샤딩</b>이에요.',i:'복제는 "같은 데이터를 여러 벌", 샤딩은 "다른 데이터를 나눠서"예요. 샤딩은 쓰기와 저장 공간까지 나눠져요.',show:['web','app','s0','s1','s2'],
   flow:[['app','s1','q','user 7 → 7 % 3 = 1'],['app','s0','q','user 9 → 0'],['app','s2','q','user 5 → 2']],c:['샤드 3개','나눠서','나눠서','–'],good:1},
  {note:['s1','샤드를 넘는 JOIN ✕'],t:'샤딩의 대가',tag:'주의',cap:'샤딩의 대가',b:'샤드를 넘나드는 <b>JOIN과 트랜잭션</b>이 어려워져요. "전체 주문 통계"는 모든 샤드에 물어 합쳐야 해요. 키를 잘못 고르면 한 샤드에만 몰리고(<b>핫스팟</b>), 샤드를 늘릴 때 데이터를 옮기는 일도 커요.',i:'샤딩은 <b>마지막 수단</b>이에요. 그 전에 쿼리·인덱스 개선, 캐시, 읽기 복제본, 오래된 데이터 분리(파티셔닝·보관)를 먼저 해 보세요.',show:['web','app','s0','s1','s2'],
@@ -129,7 +130,8 @@ for(const k of Object.keys(N).sort((a,b)=>N[a].y-N[b].y)){N[k].face=1;const g=E(
 // 장애 표시(down: ['노드', ...]): 블록은 흐리게, 오른쪽 위에 빨간 ✕, 이어진 선은 점선
 const downG={};S.forEach(s=>(s.down||[]).forEach(k=>{if(N[k]&&!downG[k])downG[k]=DR.downMark(E,N[k])}));
 // 꼬리표(note): ['노드','글'] 하나 또는 [['노드','글'], ...] 여러 개. 이름표 아래에 붙고, 같은 노드면 아래로 쌓여요
-const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+58;
+// 서버·저장소 블록은 이름이 윗면에 있어 꼬리표를 블록 바닥(y+54) 바로 아래(12px)에 붙인다. 아래 블록 말풍선과 덜 부딪히게
+const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+50;
 const noteL=E('g',{}),notes=[],noteList=nt=>!nt?[]:Array.isArray(nt[0])?nt:[nt];
 function noteEl(i){
   if(notes[i])return notes[i];
@@ -255,7 +257,9 @@ const HASC=typeof CODE!=='undefined',HASP=typeof PKT!=='undefined';
 function ltab(t){[...$('ltabs').children].forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t)});$('codeBox').hidden=t!=='code';$('learn').hidden=t!=='learn'}
 if(HASC){
   $('ltabs').hidden=false;$('lh').hidden=true;document.querySelector('.learn').classList.add('has-code');
-  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code>${esc(l)||' '}</code></li>`).join('');
+  // 줄이 칸보다 길면 들여쓰기 + 2칸(--hi) 아래로 이어 쓰고, // 주석(.cm)은 흐린 색으로 통째로 넘긴다
+  const cline=l=>{const m=l.match(/^(.*?)(\s*)(\/\/.*)$/);return m&&(!m[1]||m[2])?`${esc(m[1])}${m[2]}<i class="cm">${esc(m[3])}</i>`:esc(l)||' '};
+  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code style="--hi:${l.match(/^ */)[0].length+2}ch">${cline(l)}</code></li>`).join('');
   $('ltabs').onclick=e=>{const b=e.target.closest('button');if(b)ltab(b.dataset.t)};ltab('code');
 }
 function codeStep(i){

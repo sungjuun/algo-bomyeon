@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{var t=JSON.parse(localStorage.getItem("lt"));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>실시간 통신: 폴링, SSE, 웹소켓 · 알고 보면</title>
 <!--meta:start-->
@@ -108,7 +109,7 @@ const S=[
   flow:[['web','wss','q','Upgrade: websocket'],['wss','web','ok','101'],['web','wss','q','안녕'],['wss','web','ok','반가워']],c:['웹소켓','HTTP로 시작','101 이후 양방향','가벼운 프레임'],good:2},
  {note:['wss','세션마다 메시지'],t:'Spring으로 웹소켓 서버 만들기',tag:'코드',cap:'코드',b:'간단한 핸들러로 받은 메시지를 연결된 모두에게 보낼 수 있어요.<pre>@Component\nclass ChatHandler\n    extends TextWebSocketHandler {\n  final Set&lt;WebSocketSession&gt; all =\n      ConcurrentHashMap.newKeySet();\n\n  public void afterConnectionEstablished(\n      WebSocketSession s) { all.add(s); }\n\n  protected void handleTextMessage(\n      WebSocketSession s, TextMessage m)\n      throws IOException {\n    for (var x : all) x.sendMessage(m);\n  }\n}</pre><pre>// 브라우저\nconst ws = new WebSocket(\n    "wss://shop.example/ws/chat");\nws.onmessage = e =&gt; show(e.data);\nws.send("안녕");</pre>',i:'방(room), 구독, 인증까지 필요하면 STOMP(<code>@MessageMapping</code>)를 얹어 쓰는 경우가 많아요. 연결 시 토큰을 검증하고, 끊긴 세션은 꼭 목록에서 빼요. 한 세션에 여러 스레드가 동시에 보내면 오류가 나니 <code>ConcurrentWebSocketSessionDecorator</code>로 감싸 둬요.',show:['web','wss'],
   flow:[['web','wss','q','send(안녕)'],['wss','wss','ok','모두에게']],c:['TextWebSocketHandler','연결 목록','받으면 전체에','STOMP로 확장'],good:3},
- {note:['redis','다른 서버로 전달'],t:'서버가 여러 대면: 연결은 한 서버에 붙어 있어요',tag:'확장',cap:'여러 서버',b:'웹소켓 연결은 <b>처음 연결한 서버 하나</b>에 계속 붙어 있어요. 성준은 서버 1, 지우는 서버 2에 연결됐다면, 서버 1이 받은 메시지를 지우에게 바로 보낼 수 없어요. 그래서 <b>Redis Pub/Sub</b>이나 메시지 브로커로 다른 서버에 전달해요.<pre>// 서버 1: 받은 메시지를 채널에 발행\nredis.convertAndSend("chat:room1", msg);\n\n// 모든 서버: 채널을 구독하다가\n// 자기에게 연결된 사람에게 전달</pre>',i:'연결을 오래 유지하니 로드 밸런서의 유휴 시간 제한에 끊기지 않도록 <b>하트비트(ping)</b>를 주기적으로 보내요. 배포 때는 연결이 끊기므로 클라이언트가 자동으로 다시 연결하게 만들어요.',show:['web','wss','redis','wss2','friend'],
+ {note:['redis','다른 서버로 전달'],t:'서버가 여러 대면: 연결은 한 서버에 붙어 있어요',tag:'확장',cap:'여러 서버',b:'웹소켓 연결은 <b>처음 연결한 서버 하나</b>에 계속 붙어 있어요. 성준은 서버 1, 지우는 서버 2에 연결됐다면, 서버 1이 받은 메시지를 지우에게 바로 보낼 수 없어요. 그래서 <b>Redis Pub/Sub</b>이나 메시지 브로커로 다른 서버에 전달해요.<pre>// 서버 1: 받은 메시지를 채널에 발행\nredis.convertAndSend("chat:room7", msg);\n\n// 모든 서버: 채널을 구독하다가\n// 자기에게 연결된 사람에게 전달</pre>',i:'연결을 오래 유지하니 로드 밸런서의 유휴 시간 제한에 끊기지 않도록 <b>하트비트(ping)</b>를 주기적으로 보내요. 배포 때는 연결이 끊기므로 클라이언트가 자동으로 다시 연결하게 만들어요.',show:['web','wss','redis','wss2','friend'],
   flow:[['web','wss','q','지우야 안녕'],['wss','redis','q','PUBLISH'],['redis','wss2','ok','전달'],['wss2','friend','ok','지우야 안녕']],c:['연결은 서버별','Redis Pub/Sub','다른 서버로 전달','하트비트 · 재연결'],good:1},
  {note:['web','필요한 방향으로 고르기'],t:'정리: 무엇을 고를까',tag:'정리',cap:'정리',b:'<pre>           방향         지연     부담\n폴링       묻기만       간격만큼  빈 요청 多\n롱 폴링    묻고 대기    작음      연결 점유\nSSE        서버→브라우저 작음     가벼움\n웹소켓     양방향       작음      연결 관리</pre><pre>알림·주문 상태·진행률   SSE\n채팅·게임·협업 편집     웹소켓\n가끔 바뀌는 대시보드    폴링도 충분</pre>',i:'면접에서는 "웹소켓과 HTTP의 차이", "SSE와 웹소켓의 차이", "서버를 여러 대로 늘리면 웹소켓은 어떻게 하나"를 자주 물어요.',show:['web','api','sse','wss','redis','wss2','friend'],
   flow:[['web','api','q',''],['sse','web','ok',''],['web','wss','q',''],['wss','redis','q',''],['redis','wss2','ok','']],c:['폴링 · 롱 폴링','SSE','웹소켓','여러 서버 전달'],good:2}
@@ -126,7 +127,7 @@ const PKT={"hosts": {"pc": ["성준 브라우저", "192.168.0.7"], "api": ["API 
  {"t": 9100, "a": "pc", "b": "api", "p": "HTTP", "i": "GET /api/messages?after=82&wait=30", "n": 400, "d": [["wait=30", "새 메시지가 없으면 최대 30초까지 응답을 미뤄 달라는 뜻"], ["그동안", "요청 하나가 서버에 붙잡혀 있어요"]]}, 
  {"t": 21400, "a": "api", "b": "pc", "p": "HTTP", "i": "200 OK [메시지 83] (12.3초 대기)", "n": 410, "d": [["기다린 시간", "12.3초"], ["메시지가 생긴 때", "21,398ms: 거의 바로 받았어요"]]}, 
  {"t": 21410, "a": "pc", "b": "api", "p": "HTTP", "i": "GET /api/messages?after=83&wait=30 (바로 다시)", "n": 400}, 
- {"t": 30000, "a": "pc", "b": "sse", "p": "HTTP", "i": "GET /events · Accept: text/event-stream", "n": 380, "d": [["요청 줄", "GET /events HTTP/1.1"], ["Accept", "text/event-stream"], ["Last-Event-ID", "(다시 연결할 때만: 마지막으로 받은 번호)"]]}, 
+ {"t": 30000, "a": "pc", "b": "sse", "p": "HTTP", "i": "GET /api/orders/7/events · Accept: text/event-stream", "n": 380, "d": [["요청 줄", "GET /api/orders/7/events HTTP/1.1"], ["Accept", "text/event-stream"], ["Last-Event-ID", "(다시 연결할 때만: 마지막으로 받은 번호)"]]}, 
  {"t": 30010, "a": "sse", "b": "pc", "p": "HTTP", "i": "200 OK text/event-stream (연결 유지)", "n": 210, "d": [["Content-Type", "text/event-stream"], ["Cache-Control", "no-cache"], ["본문", "끝나지 않고 이벤트가 생길 때마다 이어 붙어요"]]}, 
  {"t": 41000, "a": "sse", "b": "pc", "p": "SSE", "i": "event: order · data: 결제 완료", "n": 70, "d": [["원문", "id: 501\\nevent: order\\ndata: {\"status\":\"결제 완료\"}\\n\\n"], ["구분", "빈 줄 하나로 이벤트가 끝나요"]]}, 
  {"t": 102000, "a": "sse", "b": "pc", "p": "SSE", "i": "event: order · data: 배송 시작", "n": 70}, 
@@ -135,12 +136,12 @@ const PKT={"hosts": {"pc": ["성준 브라우저", "192.168.0.7"], "api": ["API 
  {"t": 500012, "a": "ws1", "b": "pc", "p": "HTTP", "i": "101 Switching Protocols", "n": 160, "d": [["상태 줄", "HTTP/1.1 101 Switching Protocols"], ["Upgrade", "websocket"], ["Sec-WebSocket-Accept", "s3pPLMBiTxaQ9kYGzzhZRbK+xOo= (키로 계산한 값)"], ["이후", "같은 TCP 연결 위로 HTTP 대신 웹소켓 프레임"]]}, 
  {"t": 502000, "a": "pc", "b": "ws1", "p": "WS", "i": "Text: 안녕", "n": 12, "d": [["FIN", "1 (메시지 끝)"], ["opcode", "0x1 (텍스트)"], ["MASK", "1 (브라우저 → 서버는 항상 가려서 보내요)"], ["길이", "6바이트 (UTF-8 '안녕')"], ["헤더", "2바이트 + 마스킹 키 4바이트: HTTP 헤더보다 훨씬 가벼워요"]]}, 
  {"t": 502030, "a": "ws1", "b": "pc", "p": "WS", "i": "Text: 반가워", "n": 11, "d": [["MASK", "0 (서버 → 브라우저는 안 가려요)"], ["누가 먼저", "서버도 요청 없이 언제든 보낼 수 있어요"]]}, 
- {"t": 560000, "a": "pc", "b": "ws1", "p": "WS", "i": "Text: 모두 안녕", "n": 22}, 
- {"t": 560004, "a": "ws1", "b": "pc", "p": "WS", "i": "Text: 모두 안녕 (전체에게)", "n": 48, "d": [["보낸 곳", "handleTextMessage가 연결 목록 전체에 보낸 것"], ["받는 사람", "서버 1에 연결된 모두 (보낸 성준 포함)"]]}, 
- {"t": 600000, "a": "pc", "b": "ws1", "p": "WS", "i": "Text: 지우야 안녕", "n": 25}, 
- {"t": 600002, "a": "ws1", "b": "redis", "p": "Redis", "i": "PUBLISH chat:room7", "n": 80, "d": [["채널", "chat:room7"], ["구독자", "같은 방 연결을 가진 서버 모두"], ["서버 1은", "지우가 어느 서버에 있는지 몰라도 돼요"]]}, 
- {"t": 600003, "a": "redis", "b": "ws2", "p": "Redis", "i": "message chat:room7", "n": 90}, 
- {"t": 600005, "a": "ws2", "b": "jiu", "p": "WS", "i": "Text: 지우야 안녕", "n": 52}, 
+ {"t": 560000, "a": "pc", "b": "ws1", "p": "WS", "i": "Text: 모두 안녕", "n": 19}, 
+ {"t": 560004, "a": "ws1", "b": "pc", "p": "WS", "i": "Text: 모두 안녕 (전체에게)", "n": 15, "d": [["보낸 곳", "handleTextMessage가 연결 목록 전체에 보낸 것"], ["받는 사람", "서버 1에 연결된 모두 (보낸 성준 포함)"]]}, 
+ {"t": 600000, "a": "pc", "b": "ws1", "p": "WS", "i": "Text: 지우야 안녕", "n": 22}, 
+ {"t": 600002, "a": "ws1", "b": "redis", "p": "Redis", "i": "PUBLISH chat:room7", "n": 57, "d": [["채널", "chat:room7"], ["구독자", "같은 방 연결을 가진 서버 모두"], ["서버 1은", "지우가 어느 서버에 있는지 몰라도 돼요"]]}, 
+ {"t": 600003, "a": "redis", "b": "ws2", "p": "Redis", "i": "message chat:room7", "n": 57}, 
+ {"t": 600005, "a": "ws2", "b": "jiu", "p": "WS", "i": "Text: 지우야 안녕", "n": 18}, 
  {"t": 630000, "a": "ws1", "b": "pc", "p": "WS", "i": "Ping (하트비트)", "n": 2, "d": [["opcode", "0x9 (Ping)"], ["왜", "조용한 연결이 끊겼는지 확인하고, 중간 장비가 연결을 닫지 않게"]]}, 
  {"t": 630010, "a": "pc", "b": "ws1", "p": "WS", "i": "Pong", "n": 6, "d": [["opcode", "0xA (Pong)"], ["보내는 쪽", "브라우저가 자동으로 답해요"]]}], "at": [2, 8, 11, 16, 20, 22, 28, 28], "foot": "시간·주소·크기는 학습용 예시예요. 웹소켓(WS) 줄의 크기는 프레임 크기예요. 실제로 보려면 개발자 도구 Network 탭에서 연결을 누르고 Messages(또는 EventStream) 탭"};
 const svg=document.getElementById('d'),NS='http://www.w3.org/2000/svg';
@@ -157,7 +158,8 @@ for(const k of Object.keys(N).sort((a,b)=>N[a].y-N[b].y)){N[k].face=1;const g=E(
 // 장애 표시(down: ['노드', ...]): 블록은 흐리게, 오른쪽 위에 빨간 ✕, 이어진 선은 점선
 const downG={};S.forEach(s=>(s.down||[]).forEach(k=>{if(N[k]&&!downG[k])downG[k]=DR.downMark(E,N[k])}));
 // 꼬리표(note): ['노드','글'] 하나 또는 [['노드','글'], ...] 여러 개. 이름표 아래에 붙고, 같은 노드면 아래로 쌓여요
-const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+58;
+// 서버·저장소 블록은 이름이 윗면에 있어 꼬리표를 블록 바닥(y+54) 바로 아래(12px)에 붙인다. 아래 블록 말풍선과 덜 부딪히게
+const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+50;
 const noteL=E('g',{}),notes=[],noteList=nt=>!nt?[]:Array.isArray(nt[0])?nt:[nt];
 function noteEl(i){
   if(notes[i])return notes[i];
@@ -283,7 +285,9 @@ const HASC=typeof CODE!=='undefined',HASP=typeof PKT!=='undefined';
 function ltab(t){[...$('ltabs').children].forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t)});$('codeBox').hidden=t!=='code';$('learn').hidden=t!=='learn'}
 if(HASC){
   $('ltabs').hidden=false;$('lh').hidden=true;document.querySelector('.learn').classList.add('has-code');
-  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code>${esc(l)||' '}</code></li>`).join('');
+  // 줄이 칸보다 길면 들여쓰기 + 2칸(--hi) 아래로 이어 쓰고, // 주석(.cm)은 흐린 색으로 통째로 넘긴다
+  const cline=l=>{const m=l.match(/^(.*?)(\s*)(\/\/.*)$/);return m&&(!m[1]||m[2])?`${esc(m[1])}${m[2]}<i class="cm">${esc(m[3])}</i>`:esc(l)||' '};
+  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code style="--hi:${l.match(/^ */)[0].length+2}ch">${cline(l)}</code></li>`).join('');
   $('ltabs').onclick=e=>{const b=e.target.closest('button');if(b)ltab(b.dataset.t)};ltab('code');
 }
 function codeStep(i){

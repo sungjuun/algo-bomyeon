@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{var t=JSON.parse(localStorage.getItem("lt"));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>Git과 GitHub: 커밋, 브랜치, PR · 알고 보면</title>
 <!--meta:start-->
@@ -109,7 +110,7 @@ const S=[
   flow:[['local','gh','ok','git push'],['gh','local','q','git pull']],c:['로컬 기록','GitHub에 올림','백업 · 공유','pull로 받아오기'],good:2},
  {note:['mate','리뷰: 좋아요!'],t:'Pull Request: 합치기 전에 함께 보기',tag:'PR',cap:'Pull Request',b:'브랜치를 main에 합치고 싶으면 GitHub에서 <b>Pull Request(PR)</b>를 열어요. 팀원이 바뀐 코드를 보고 의견을 남기고(코드 리뷰), 자동 검사(CI)가 테스트를 돌려요. 승인되면 main에 합쳐요(merge).',i:'같은 줄을 두 사람이 다르게 고쳤으면 <b>충돌(conflict)</b>이 나요. Git이 두 내용을 나란히 보여 주면, 둘 중 무엇을 남길지 사람이 정해요.',show:['local','gh','mate'],
   flow:[['local','gh','q','PR 열기'],['gh','mate','q','리뷰 요청'],['mate','gh','ok','승인'],['gh','gh','ok','main에 merge']],c:['PR','코드 리뷰','CI 검사','merge'],good:3},
- {note:['minji','매일 하는 흐름'],t:'정리: 하루의 Git 흐름',tag:'정리',cap:'정리',b:'<pre>git pull                 최신 받기\ngit switch -c feature/x  브랜치 만들기\n# 코드 고치기\ngit status               확인\ngit add .                담기\ngit commit -m "…"        기록\ngit push                 올리기\n# GitHub에서 PR → 리뷰 → merge</pre>',i:'이 사이트도 이 흐름으로 만들어요. main에 합쳐지면 GitHub Actions가 검사하고 자동으로 배포돼요. 그 과정은 2단계 "CI/CD" 레슨에서 볼 수 있어요.',show:['minji','web','stage','local','gh','mate'],
+ {note:['minji','매일 하는 흐름'],t:'정리: 하루의 Git 흐름',tag:'정리',cap:'정리',b:'<pre>git pull                 최신 받기\ngit switch -c feature/x  브랜치 만들기\n# 코드 고치기\ngit status               확인\ngit add .                담기\ngit commit -m "…"        기록\ngit push                 올리기\n# GitHub에서 PR → 리뷰 → merge</pre>',i:'이 사이트도 이 흐름으로 만들어요. main에 합쳐지면 GitHub Actions가 검사하고 자동으로 배포돼요. 그 과정은 3단계 "CI/CD" 레슨에서 볼 수 있어요.',show:['minji','web','stage','local','gh','mate'],
   flow:[['minji','web','q','고치기'],['web','stage','q','add'],['stage','local','ok','commit'],['local','gh','ok','push'],['gh','mate','q','PR']],c:['pull','add · commit','push','PR · merge'],good:3}
 ];
 const LEARN=[['버전 관리가 필요한 이유',0],['status로 확인하기',1],['add와 스테이징',2],['commit과 좋은 메시지',3],['브랜치',4],['push, pull, Pull Request',6]];
@@ -127,7 +128,8 @@ for(const k of Object.keys(N).sort((a,b)=>N[a].y-N[b].y)){N[k].face=1;const g=E(
 // 장애 표시(down: ['노드', ...]): 블록은 흐리게, 오른쪽 위에 빨간 ✕, 이어진 선은 점선
 const downG={};S.forEach(s=>(s.down||[]).forEach(k=>{if(N[k]&&!downG[k])downG[k]=DR.downMark(E,N[k])}));
 // 꼬리표(note): ['노드','글'] 하나 또는 [['노드','글'], ...] 여러 개. 이름표 아래에 붙고, 같은 노드면 아래로 쌓여요
-const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+58;
+// 서버·저장소 블록은 이름이 윗면에 있어 꼬리표를 블록 바닥(y+54) 바로 아래(12px)에 붙인다. 아래 블록 말풍선과 덜 부딪히게
+const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+50;
 const noteL=E('g',{}),notes=[],noteList=nt=>!nt?[]:Array.isArray(nt[0])?nt:[nt];
 function noteEl(i){
   if(notes[i])return notes[i];
@@ -253,7 +255,9 @@ const HASC=typeof CODE!=='undefined',HASP=typeof PKT!=='undefined';
 function ltab(t){[...$('ltabs').children].forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t)});$('codeBox').hidden=t!=='code';$('learn').hidden=t!=='learn'}
 if(HASC){
   $('ltabs').hidden=false;$('lh').hidden=true;document.querySelector('.learn').classList.add('has-code');
-  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code>${esc(l)||' '}</code></li>`).join('');
+  // 줄이 칸보다 길면 들여쓰기 + 2칸(--hi) 아래로 이어 쓰고, // 주석(.cm)은 흐린 색으로 통째로 넘긴다
+  const cline=l=>{const m=l.match(/^(.*?)(\s*)(\/\/.*)$/);return m&&(!m[1]||m[2])?`${esc(m[1])}${m[2]}<i class="cm">${esc(m[3])}</i>`:esc(l)||' '};
+  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code style="--hi:${l.match(/^ */)[0].length+2}ch">${cline(l)}</code></li>`).join('');
   $('ltabs').onclick=e=>{const b=e.target.closest('button');if(b)ltab(b.dataset.t)};ltab('code');
 }
 function codeStep(i){

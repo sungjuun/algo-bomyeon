@@ -1,7 +1,7 @@
 const N={
   minji:{x:60,y:360,label:'성준',k:'person'},
   web:{x:205,y:280,label:'가입 화면',k:'laptop'},
-  ctl:{x:400,y:170,label:'MemberController',sub:'형식 검사',k:'server',tone:'blue',icon:'api'},
+  ctl:{x:400,y:170,label:'Member\nController',sub:'형식 검사',k:'server',tone:'blue',icon:'api'},
   val:{x:595,y:60,label:'Bean Validation',sub:'@NotBlank · @Email',k:'server',tone:'orange',icon:'shield'},
   svc:{x:595,y:280,label:'MemberService',sub:'규칙 검사',k:'server',tone:'lav',icon:'server'},
   db:{x:790,y:170,label:'회원 DB',sub:'UNIQUE(email)',k:'db'}
@@ -18,7 +18,7 @@ const S=[
   flow:[['web','ctl','q','email=abc'],['ctl','val','q','검사'],['val','ctl','bad','email · age 실패'],['ctl','web','bad','400 + 이유']],c:['Bean Validation','실패','400','형식 오류'],good:3},
  {note:['svc','이미 있는 이메일'],t:'데이터를 봐야 아는 규칙은 서비스에서',tag:'규칙',cap:'중복 검사',b:'형식은 맞지만 이미 가입한 이메일일 수 있어요. 이건 DB를 봐야 알 수 있어서 <b>서비스</b>에서 검사하고, 겹치면 <b>409 Conflict</b>로 알려요.<pre>if (repo.existsByEmail(req.email()))\n  throw new DuplicateEmailException();</pre>',i:'"쿠폰이 만료됐나", "재고가 남았나"도 모두 서비스 규칙이에요. 어노테이션에 억지로 넣지 말고 코드로 분명하게 적어요.',show:['minji','web','ctl','val','svc','db'],
   flow:[['ctl','val','ok','형식 통과'],['ctl','svc','q','가입'],['svc','db','q','있나?'],['db','svc','ok','있음'],['svc','ctl','bad','DuplicateEmail'],['ctl','web','bad','409']],c:['서비스 규칙','실패','409','중복 가입'],good:3},
- {note:['db','UNIQUE 위반 → 409'],t:'동시에 같은 이메일이 오면',tag:'최후 방어',cap:'DB 제약',b:'두 요청이 동시에 "없음"을 확인하고 둘 다 저장하려 하면 서비스 검사만으로는 못 막아요. 이때 <code>email</code>의 <b>UNIQUE 제약</b>이 두 번째 저장을 거부해요.',i:'<code>DataIntegrityViolationException</code>을 잡아서 409로 바꿔 주세요. 검사와 저장 사이 틈은 <b>DB 제약</b>만이 확실히 막아요(동시성 섹션과 같은 이야기예요).',show:['minji','web','ctl','svc','db'],
+ {note:['db','UNIQUE 위반 → 409'],t:'동시에 같은 이메일이 오면',tag:'최후 방어',cap:'DB 제약',b:'두 요청이 동시에 "없음"을 확인하고 둘 다 저장하려 하면 서비스 검사만으로는 못 막아요. 이때 <code>email</code>의 <b>UNIQUE 제약</b>이 두 번째 저장을 거부해요.',i:'<code>DataIntegrityViolationException</code>을 잡아서 409로 바꿔 주세요. 검사와 저장 사이 틈은 <b>DB 제약</b>만이 확실히 막아요(3단계 동시성 섹션에서 자세히 다뤄요).',show:['minji','web','ctl','svc','db'],
   flow:[['ctl','svc','q','가입 A'],['ctl','svc','q','가입 B'],['svc','db','ok','A 저장'],['svc','db','bad','B 저장 → UNIQUE 위반'],['ctl','web','bad','409']],c:['DB 제약','B 실패','409','동시 중복'],good:3},
  {note:['ctl','가격·권한은 서버가 정함'],t:'믿으면 안 되는 값들',tag:'주의',cap:'신뢰 경계',b:'요청에 <code>price</code>, <code>role</code>, <code>userId</code>가 들어 있어도 그대로 믿으면 안 돼요. 가격은 <b>서버가 DB에서 다시 계산</b>하고, 사용자 ID는 <b>로그인 정보</b>에서 꺼내요. 개수 상한도 필요해요.<pre>@Max(100) int size   // 페이지 크기\n@Size(max = 2000) String content</pre>',i:'DTO에 받을 필드만 두면 <code>role=ADMIN</code> 같은 값이 몰래 섞여 들어와도 무시돼요. 엔티티를 요청 본문으로 바로 받지 마세요.',show:['minji','web','ctl','svc','db'],
   flow:[['web','ctl','bad','price=1, size=1000000'],['ctl','svc','ok','서버가 다시 계산'],['svc','db','q','실제 가격']],c:['신뢰 경계','무시·제한','400','가격 조작'],good:3},

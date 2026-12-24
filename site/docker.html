@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{var t=JSON.parse(localStorage.getItem("lt"));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>Docker · 알고 보면</title>
 <!--meta:start-->
@@ -94,14 +95,14 @@ const N={
 };
 const LINKS=[['minji','web'],['web','img'],['img','reg'],['reg','srv']];
 const S=[
- {note:["srv","Java 11 · 실행 실패"],down:['srv'],t:'"제 컴퓨터에선 되는데요"',tag:'문제',cap:'환경 차이',b:'성준의 노트북에선 잘 돌던 서버가 운영 서버에서 실행하자마자 죽어요. Java 버전이 다르고, 필요한 라이브러리가 없고, 설정 경로도 달랐어요.',i:'코드는 같아도 "실행 환경"이 다르면 다르게 동작해요.',show:['minji','web','srv'],flow:[['minji','web','ok','로컬: 잘 됨'],['web','srv','q','jar 복사'],['srv','srv','bad','Java 17? 실행 실패']],c:['로컬 실행','–','–','환경 다름'],w:3},
+ {note:["srv","Java 11 · 실행 실패"],down:['srv'],t:'"제 컴퓨터에선 되는데요"',tag:'문제',cap:'환경 차이',b:'성준의 노트북에선 잘 돌던 서버가 운영 서버에서 실행하자마자 죽어요. Java 버전이 다르고, 필요한 라이브러리가 없고, 설정 경로도 달랐어요.',i:'코드는 같아도 "실행 환경"이 다르면 다르게 동작해요.',show:['minji','web','srv'],flow:[['minji','web','ok','로컬: 잘 됨'],['web','srv','q','jar 복사'],['srv','srv','bad','Java 21용 jar · 실행 실패']],c:['로컬 실행','–','–','환경 다름'],w:3},
  {note:["web","FROM temurin:21-jre"],t:'환경까지 통째로 묶기: Dockerfile',tag:'해결',cap:'Dockerfile',b:'Dockerfile에 실행 환경을 코드로 적어요.<pre><code>FROM eclipse-temurin:21-jre\nCOPY build/libs/app.jar /app.jar\nEXPOSE 8080\nCMD ["java","-jar","/app.jar"]</code></pre>"이 OS 위에, 이 Java로, 이 파일을 이렇게 실행"이라는 레시피예요.',i:'환경이 문서가 아니라 코드가 되면, 누구나 똑같이 재현할 수 있어요.',show:['minji','web','img'],flow:[['web','web','q','Dockerfile 작성']],c:['–','Dockerfile','–','레시피']},
  {t:'이미지 만들기',tag:'빌드',cap:'이미지',b:'<code>docker build -t app:1.4.0 .</code>을 실행하면 Dockerfile대로 <b>이미지</b>가 만들어져요. 이미지는 OS 파일, Java, 앱 jar가 층층이 쌓인 읽기 전용 꾸러미예요.',i:'이미지는 "설치가 끝난 상태의 스냅샷", 컨테이너는 그 이미지로 실행 중인 프로세스예요.',show:['minji','web','img'],flow:[['web','img','ok','docker build'],['img','img','ok','레이어 쌓기']],c:['빌드','app:1.4.0','4개 레이어','–'],good:1},
- {t:'레이어와 빌드 캐시',tag:'원리',cap:'레이어',b:'이미지의 각 줄은 레이어가 돼요. 다음 빌드 때 바뀌지 않은 레이어는 캐시를 재사용해요. 그래서 자주 바뀌는 앱 jar는 아래쪽(마지막)에, 잘 안 바뀌는 의존성은 위쪽에 두면 빌드가 빨라요.빌드 도구와 실행 환경을 나누는 <b>멀티 스테이지 빌드</b>를 쓰면 이미지가 작아져요.<pre>FROM gradle:8-jdk21 AS build\nCOPY . /src\nWORKDIR /src\nRUN gradle bootJar --no-daemon\n\nFROM eclipse-temurin:21-jre\nCOPY --from=build /src/build/libs/*.jar \\\n     /app.jar\nCMD ["java", "-jar", "/app.jar"]</pre>',i:'Dockerfile의 줄 순서가 빌드 속도를 바꿔요.',show:['minji','web','img'],flow:[['web','img','ok','base: 캐시 사용'],['web','img','q','app.jar만 새로']],c:['빌드','app:1.4.1','캐시 3 + 새 1','빨라짐'],good:2,note:['img','base · jre · deps · app.jar']},
+ {t:'레이어와 빌드 캐시',tag:'원리',cap:'레이어',b:'Dockerfile에서 파일을 바꾸는 줄(<code>COPY</code>, <code>RUN</code>)마다 레이어가 하나씩 쌓여요. 다음 빌드 때 바뀌지 않은 레이어는 캐시를 다시 써요. 한 레이어가 바뀌면 그 뒤 레이어는 모두 새로 만들어서, 잘 안 바뀌는 의존성은 앞쪽 줄에, 자주 바뀌는 소스는 뒤쪽 줄에 둬요. 빌드 도구와 실행 환경을 나누는 <b>멀티 스테이지 빌드</b>를 쓰면 이미지가 작아져요.<pre>FROM gradle:8-jdk21 AS build\nWORKDIR /src\nCOPY build.gradle settings.gradle ./\nRUN gradle dependencies --no-daemon\nCOPY src ./src\nRUN gradle bootJar --no-daemon\n\nFROM eclipse-temurin:21-jre\nCOPY --from=build /src/build/libs/*.jar \\\n     /app.jar\nCMD ["java", "-jar", "/app.jar"]</pre>',i:'Dockerfile의 줄 순서가 빌드 속도를 바꿔요.',show:['minji','web','img'],flow:[['web','img','ok','base: 캐시 사용'],['web','img','q','app.jar만 새로']],c:['빌드','app:1.4.1','캐시 3 + 새 1','빨라짐'],good:2,note:['img','base · jre · deps · app.jar']},
  {note:["reg","app:1.4.0"],t:'레지스트리에 올리기',tag:'배포',cap:'push',b:'<code>docker push</code>로 이미지를 레지스트리(Docker Hub, ECR 등)에 올려요. 운영 서버는 코드가 아니라 <b>이미 만들어진 이미지</b>를 받아 가요.',i:'태그는 <code>latest</code> 말고 버전이나 커밋 해시로. 무엇이 배포됐는지 정확히 알 수 있어요.',show:['minji','web','img','reg'],flow:[['img','reg','ok','docker push app:1.4.0']],c:['업로드','app:1.4.0','레지스트리','–']},
  {note:["srv","docker run app:1.4.0"],t:'어디서든 똑같이 실행',tag:'실행',cap:'run',b:'운영 서버는 <code>docker pull</code> 후 <code>docker run -p 8080:8080 app:1.4.0</code>. 성준 노트북에서 돌던 것과 <b>똑같은 이미지</b>가 실행돼요. 설정값은 환경 변수로 바꿔 끼워요.<pre>docker run -d -p 8080:8080 \\\n  -e SPRING_PROFILES_ACTIVE=prod \\\n  -e SPRING_DATASOURCE_URL=$DB_URL \\\n  app:1.4.0</pre>',i:'"같은 이미지 + 다른 설정"이 컨테이너 배포의 기본 원칙이에요.',show:['minji','web','img','reg','srv'],flow:[['reg','srv','ok','docker pull'],['srv','srv','ok','docker run → 실행 ✓']],c:['운영 실행','app:1.4.0','같은 이미지','환경 일치'],good:3},
  {t:'가상 머신과 무엇이 다를까',tag:'개념',cap:'VM 비교',b:'가상 머신은 OS 전체를 통째로 띄워 무겁고 느리게 시작해요. 컨테이너는 호스트 OS의 커널을 함께 쓰고 프로세스만 격리해서 <b>가볍고 몇 초 만에</b> 떠요. 한 서버에 여러 개를 띄우기도 쉬워요.',i:'격리 수준은 VM이 더 강하고, 가볍고 빠른 건 컨테이너예요.',show:['minji','web','img','reg','srv'],flow:[['srv','srv','ok','컨테이너 ×3 (수 초)']],c:['운영 실행','app:1.4.0','프로세스 격리','가벼움'],good:3},
- {t:'컨테이너 사용 습관',tag:'정리',cap:'정리',b:'① 비밀번호·키를 이미지에 넣지 않기(환경 변수나 시크릿으로). ② 작은 베이스 이미지(jre, slim)로 크기 줄이기. ③ 버전 태그 고정. ④ 컨테이너 안에 데이터를 남기지 않기(지우면 사라져요).앱과 DB를 함께 띄울 땐 <code>docker compose</code>로 한 파일에 적어요.<pre>services:\n  app:\n    image: app:1.4.0\n    ports: ["8080:8080"]\n    depends_on: [db]\n  db:\n    image: mysql:8\n    environment:\n      MYSQL_DATABASE: shop\n      MYSQL_ROOT_PASSWORD: ${DB_PW}\n    volumes: [dbdata:/var/lib/mysql]\nvolumes:\n  dbdata:</pre>',i:'이미지는 누구에게나 전달될 수 있다고 생각하고 만들어요.',show:['minji','web','img','reg','srv'],flow:[['web','img','ok','작고 안전한 이미지'],['img','reg','ok','버전 태그'],['reg','srv','ok','같은 실행']],c:['정리','app:1.4.0','시크릿 분리','–'],good:3}
+ {t:'컨테이너 사용 습관',tag:'정리',cap:'정리',b:'① 비밀번호·키를 이미지에 넣지 않기(환경 변수나 시크릿으로). ② 작은 베이스 이미지(jre, slim)로 크기 줄이기. ③ 버전 태그 고정. ④ 컨테이너 안에 데이터를 남기지 않기(지우면 사라져요). 앱과 DB를 함께 띄울 땐 <code>docker compose</code>로 한 파일에 적어요.<pre>services:\n  app:\n    image: app:1.4.0\n    ports: ["8080:8080"]\n    depends_on: [db]\n  db:\n    image: mysql:8\n    environment:\n      MYSQL_DATABASE: shop\n      MYSQL_ROOT_PASSWORD: ${DB_PW}\n    volumes: [dbdata:/var/lib/mysql]\nvolumes:\n  dbdata:</pre>',i:'이미지는 누구에게나 전달될 수 있다고 생각하고 만들어요.',show:['minji','web','img','reg','srv'],flow:[['web','img','ok','작고 안전한 이미지'],['img','reg','ok','버전 태그'],['reg','srv','ok','같은 실행']],c:['정리','app:1.4.0','시크릿 분리','어디서나 같음'],good:3}
 ];
 const LEARN=[['환경 차이 문제',0],['Dockerfile',1],['이미지와 컨테이너',2],['레이어와 빌드 캐시',3],['레지스트리와 태그',4],['컨테이너 vs 가상 머신',6]];
 const svg=document.getElementById('d'),NS='http://www.w3.org/2000/svg';
@@ -118,7 +119,8 @@ for(const k of Object.keys(N).sort((a,b)=>N[a].y-N[b].y)){N[k].face=1;const g=E(
 // 장애 표시(down: ['노드', ...]): 블록은 흐리게, 오른쪽 위에 빨간 ✕, 이어진 선은 점선
 const downG={};S.forEach(s=>(s.down||[]).forEach(k=>{if(N[k]&&!downG[k])downG[k]=DR.downMark(E,N[k])}));
 // 꼬리표(note): ['노드','글'] 하나 또는 [['노드','글'], ...] 여러 개. 이름표 아래에 붙고, 같은 노드면 아래로 쌓여요
-const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+58;
+// 서버·저장소 블록은 이름이 윗면에 있어 꼬리표를 블록 바닥(y+54) 바로 아래(12px)에 붙인다. 아래 블록 말풍선과 덜 부딪히게
+const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+50;
 const noteL=E('g',{}),notes=[],noteList=nt=>!nt?[]:Array.isArray(nt[0])?nt:[nt];
 function noteEl(i){
   if(notes[i])return notes[i];
@@ -244,7 +246,9 @@ const HASC=typeof CODE!=='undefined',HASP=typeof PKT!=='undefined';
 function ltab(t){[...$('ltabs').children].forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t)});$('codeBox').hidden=t!=='code';$('learn').hidden=t!=='learn'}
 if(HASC){
   $('ltabs').hidden=false;$('lh').hidden=true;document.querySelector('.learn').classList.add('has-code');
-  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code>${esc(l)||' '}</code></li>`).join('');
+  // 줄이 칸보다 길면 들여쓰기 + 2칸(--hi) 아래로 이어 쓰고, // 주석(.cm)은 흐린 색으로 통째로 넘긴다
+  const cline=l=>{const m=l.match(/^(.*?)(\s*)(\/\/.*)$/);return m&&(!m[1]||m[2])?`${esc(m[1])}${m[2]}<i class="cm">${esc(m[3])}</i>`:esc(l)||' '};
+  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code style="--hi:${l.match(/^ */)[0].length+2}ch">${cline(l)}</code></li>`).join('');
   $('ltabs').onclick=e=>{const b=e.target.closest('button');if(b)ltab(b.dataset.t)};ltab('code');
 }
 function codeStep(i){

@@ -40,14 +40,14 @@ const STAGES=[
  {t:'인기 글은 기억해 두기',les:['cache-aside','redis'],chips:['100K','500','1TB','4','약 200만 원'],
   p:['인기 글 하나에 수만 명이 몰려요. 첫 페이지 목록과 인기 글 본문은 캐시에 잠깐 기억해 두고, 나머지 읽기는 읽기 복제본으로 보내요.','글쓰기는 여전히 주 DB에서만 해요. 방금 쓴 글이 복제본에 아직 없을 수 있으니, 글쓴이 본인의 화면은 주 DB에서 읽어요.'],
   nodes:['users','lb','app','db','redis','bucket','cdn','cache','replica'],count:{app:4},links:[['users','lb','req'],['lb','app','req'],['users','cdn','req'],['cdn','bucket','req'],['app','cache','req'],['app','redis','req'],['app','db','req'],['db','replica','write'],['app','replica','req']]},
- {t:'검색이 DB를 괴롭힐 때',les:['index','replication'],chips:['1M','3,000','10TB','10','약 1,500만 원'],
+ {t:'검색이 DB를 괴롭힐 때',les:['index','mq'],chips:['1M','3,000','10TB','10','약 1,500만 원'],
   p:['<code>LIKE \'%단어%\'</code> 검색은 인덱스를 못 써서 글이 많아질수록 DB 전체를 훑어요. 검색은 전용 검색 엔진으로 옮겨요.','새 글과 댓글이 생기면 이벤트 큐에 넣고, 검색 색인과 알림은 뒤에서 처리해요. 글쓰기 응답은 그만큼 빨라져요.'],
   nodes:['users','lb','app','db','redis','bucket','cdn','cache','replica','queue','search'],count:{app:10},links:[['users','lb','req'],['lb','app','req'],['users','cdn','req'],['cdn','bucket','req'],['app','cache','req'],['app','redis','req'],['app','db','req'],['db','replica','write'],['app','replica','req'],['app','queue','job'],['queue','search','job'],['app','search','req']]},
- {t:'조회수, 스팸, 그리고 샤딩',les:['mq','logging'],chips:['10M','3만','100TB','50+','약 1억 원'],
+ {t:'조회수, 스팸, 그리고 샤딩',les:['redis','rate-limit','consistent-hash'],chips:['10M','3만','100TB','50+','약 1억 원'],
   p:['조회수를 볼 때마다 DB에 +1 하면 인기 글 한 행에 쓰기가 몰려요. 조회수는 Redis에 모았다가 몇 초마다 한 번에 반영해요. 스팸과 도배는 요청 제한으로 막아요.','데이터가 DB 한 대에 담기지 않으니 게시판 ID 기준으로 여러 DB에 나눠 담아요(샤딩).'],
   nodes:['users','lb','app','db','redis','bucket','cdn','cache','replica','queue','search'],count:{app:50},
   labels:{redis:'세션·조회수\n저장소',db:'DB (샤딩)'},
-  desc:{redis:{d:'세션에 더해 조회수를 메모리에서 더해 두었다가 주기적으로 DB에 한 번에 반영해요.',lesson:'redis'},db:{d:'게시판 ID 같은 기준으로 여러 DB에 나눠 담아요. 한 대가 감당할 수 없는 양을 나눠 처리해요.',lesson:'isolation'}},
+  desc:{redis:{d:'세션에 더해 조회수를 메모리에서 더해 두었다가 주기적으로 DB에 한 번에 반영해요.',lesson:'redis'},db:{d:'게시판 ID 같은 기준으로 여러 DB에 나눠 담아요. 한 대가 감당할 수 없는 양을 나눠 처리해요.',lesson:'consistent-hash'}},
   links:[['users','lb','req'],['lb','app','req'],['users','cdn','req'],['cdn','bucket','req'],['app','cache','req'],['app','redis','req'],['app','db','req'],['db','replica','write'],['app','replica','req'],['app','queue','job'],['queue','search','job'],['app','search','req']]}
 ];
 const CHIPS=[['사용자','users'],['초당 요청','rps'],['데이터','data'],['앱 서버','srv'],['월 비용','cost']];

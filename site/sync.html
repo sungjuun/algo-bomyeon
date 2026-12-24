@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{var t=JSON.parse(localStorage.getItem("lt"));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>동기화: 뮤텍스와 세마포어 · 알고 보면</title>
 <!--meta:start-->
@@ -109,7 +110,7 @@ const S=[
   flow:[['t1','lock','ok','lock()'],['lock','cnt','ok','stock--'],['t1','lock','ok','unlock()']],c:['synchronized · Lock','한 번에 하나','나머지','서버 1대 한정'],w:3},
  {note:['sem','허가 3개 중 3개 사용 중'],t:'세마포어: 자리가 N개',tag:'세마포어',cap:'세마포어',b:'결제 API가 <b>동시에 3건까지만</b> 받을 수 있대요. 이럴 땐 열쇠가 여러 개인 <b>세마포어</b>를 써요. 허가 3개를 나눠 주고, 다 나가면 다음 스레드는 하나가 반납될 때까지 기다려요.<pre>Semaphore sem = new Semaphore(3);\nsem.acquire();\ntry { pay(); } finally { sem.release(); }</pre>',i:'뮤텍스는 "한 명만", 세마포어는 "N명까지"예요. 커넥션 풀도 비슷한 원리로 동시에 쓰는 개수를 제한해요.',show:['web','t1','t2','sem','ext'],
   flow:[['t1','sem','ok','허가 받음'],['sem','ext','ok','결제 요청'],['t2','sem','wait','자리 없음 · 대기']],c:['세마포어 (3)','3건','스레드 2','외부 API 보호'],good:3},
- {note:['lock','A↔B 서로 기다림'],t:'락끼리 꼬이면: 교착 상태',tag:'위험',cap:'교착 상태',b:'스레드 1은 재고 락을 잡고 포인트 락을 기다리고, 스레드 2는 포인트 락을 잡고 재고 락을 기다려요. 둘 다 <b>상대가 놓기만 기다리며 영원히 멈춰요</b>. 이게 <b>교착 상태</b>(데드락)예요.',i:'막는 법: 여러 락을 잡을 땐 <b>항상 같은 순서</b>로 잡기, <code>tryLock(타임아웃)</code>으로 오래 못 잡으면 포기하기, 락 잡은 채로 느린 작업(외부 호출) 하지 않기.',show:['web','t1','t2','lock'],
+ {note:['lock','서로 상대 락을 기다림'],t:'락끼리 꼬이면: 교착 상태',tag:'위험',cap:'교착 상태',b:'스레드 1은 재고 락을 잡고 포인트 락을 기다리고, 스레드 2는 포인트 락을 잡고 재고 락을 기다려요. 둘 다 <b>상대가 놓기만 기다리며 영원히 멈춰요</b>. 이게 <b>교착 상태</b>(데드락)예요.',i:'막는 법: 여러 락을 잡을 땐 <b>항상 같은 순서</b>로 잡기, <code>tryLock(타임아웃)</code>으로 오래 못 잡으면 포기하기, 락 잡은 채로 느린 작업(외부 호출) 하지 않기.',show:['web','t1','t2','lock'],
   flow:[['t1','lock','ok','재고 락 잡음'],['t2','lock','ok','포인트 락 잡음'],['t1','lock','wait','포인트 락 대기'],['t2','lock','bad','재고 락 대기']],c:['락 2개','둘 다','둘 다','멈춤'],w:3},
  {note:['lock','필요한 곳만, 짧게'],t:'정리',tag:'정리',cap:'정리',b:'<pre>          뮤텍스        세마포어\n동시 입장  1명           N명\n쓰임      공유 값 보호   개수 제한\n예        재고 차감      외부 API·풀</pre>락은 <b>정확함</b>을 주는 대신 <b>기다림</b>을 만들어요. 임계 구역은 꼭 필요한 줄만 감싸고, 그 안에서 느린 일을 하지 마세요.',i:'더 가벼운 방법도 있어요. 숫자 하나만 바꾸는 거라면 <code>AtomicInteger</code>처럼 CPU의 원자적 명령을 쓰면 락 없이도 안전해요.',show:['web','t1','t2','lock','cnt'],
   flow:[['t1','lock','ok','잠금'],['lock','cnt','ok','변경'],['t1','lock','ok','해제']],c:['뮤텍스 · 세마포어','짧게','순서 고정','정확함 + 기다림'],good:0}
@@ -129,7 +130,8 @@ for(const k of Object.keys(N).sort((a,b)=>N[a].y-N[b].y)){N[k].face=1;const g=E(
 // 장애 표시(down: ['노드', ...]): 블록은 흐리게, 오른쪽 위에 빨간 ✕, 이어진 선은 점선
 const downG={};S.forEach(s=>(s.down||[]).forEach(k=>{if(N[k]&&!downG[k])downG[k]=DR.downMark(E,N[k])}));
 // 꼬리표(note): ['노드','글'] 하나 또는 [['노드','글'], ...] 여러 개. 이름표 아래에 붙고, 같은 노드면 아래로 쌓여요
-const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+58;
+// 서버·저장소 블록은 이름이 윗면에 있어 꼬리표를 블록 바닥(y+54) 바로 아래(12px)에 붙인다. 아래 블록 말풍선과 덜 부딪히게
+const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+50;
 const noteL=E('g',{}),notes=[],noteList=nt=>!nt?[]:Array.isArray(nt[0])?nt:[nt];
 function noteEl(i){
   if(notes[i])return notes[i];
@@ -255,7 +257,9 @@ const HASC=typeof CODE!=='undefined',HASP=typeof PKT!=='undefined';
 function ltab(t){[...$('ltabs').children].forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t)});$('codeBox').hidden=t!=='code';$('learn').hidden=t!=='learn'}
 if(HASC){
   $('ltabs').hidden=false;$('lh').hidden=true;document.querySelector('.learn').classList.add('has-code');
-  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code>${esc(l)||' '}</code></li>`).join('');
+  // 줄이 칸보다 길면 들여쓰기 + 2칸(--hi) 아래로 이어 쓰고, // 주석(.cm)은 흐린 색으로 통째로 넘긴다
+  const cline=l=>{const m=l.match(/^(.*?)(\s*)(\/\/.*)$/);return m&&(!m[1]||m[2])?`${esc(m[1])}${m[2]}<i class="cm">${esc(m[3])}</i>`:esc(l)||' '};
+  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code style="--hi:${l.match(/^ */)[0].length+2}ch">${cline(l)}</code></li>`).join('');
   $('ltabs').onclick=e=>{const b=e.target.closest('button');if(b)ltab(b.dataset.t)};ltab('code');
 }
 function codeStep(i){

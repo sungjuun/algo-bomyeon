@@ -377,7 +377,7 @@
 .ab-tabs span{opacity:.65;cursor:default}
 .ab-tools{display:flex;gap:10px;align-items:center}
 .ab-search{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);width:270px;color:var(--mute)}
-.ab-search input{border:0;background:none;outline:none;flex:1;font:inherit;font-size:14px;color:var(--ink)}
+.ab-search:focus-within{border-color:var(--pB);box-shadow:0 0 0 3px color-mix(in srgb,var(--pB) 22%,transparent)}.ab-search input{border:0;background:none;outline:none;flex:1;font:inherit;font-size:14px;color:var(--ink)}
 .ab-search kbd{flex:none;font-size:11px;border:1px solid var(--line);border-radius:4px;padding:0 5px;font-family:inherit}
 .ab-ib{width:40px;height:40px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);display:grid;place-items:center;cursor:pointer;color:var(--ink)}
 .ab-layout{display:grid;grid-template-columns:272px minmax(0,1fr);min-height:calc(100vh - 60px)}
@@ -385,7 +385,7 @@
 .ab-st{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 10px;font-weight:800;font-size:16px}
 .ab-st span{display:flex;align-items:center;gap:10px}.ab-st small{font-size:12px;color:var(--mute);font-weight:500}
 .ab-tree{flex:1;overflow-y:auto;padding:0 10px 14px}
-.nav .ab-next{flex:1;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;padding:6px 14px;border-radius:6px;background:var(--acc);color:var(--accI);font-weight:600;font-size:14px;text-decoration:none;line-height:1.35}
+.nav .ab-next{flex:1;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;padding:6px 14px;border-radius:6px;background:var(--accF,var(--acc));color:var(--accI);font-weight:600;font-size:14px;text-decoration:none;line-height:1.35}
 .nav .ab-next[hidden]{display:none}.nav .ab-next small{display:block;font-size:11px;font-weight:500;opacity:.85}.nav .ab-next:hover{filter:brightness(1.05)}
 .ab-course{display:flex;align-items:baseline;gap:7px;margin:14px 8px 4px;font-size:12.5px;font-weight:800;color:var(--ink)}.ab-course:first-child{margin-top:2px}
 .ab-course small{font:600 11px "JetBrains Mono",monospace;color:var(--mute)}

@@ -26,6 +26,6 @@ const S=[
   flow:[['web','o1','ok',''],['o1','olog','ok',''],['olog','on','ok',''],['on','onlog','q',''],['onlog','on2','bad','']],c:['한눈에','1 ~ 1조','자료구조가 결정','10배면?'],good:2}
 ];
 const LEARN=[['Big-O로 재는 이유',0],['O(1)',1],['O(n)',2],['O(n²)의 위험',3],['O(log n)',4],['O(n log n)',5],['계산 규칙과 시간 감',6]];
-const CODE={lines:["first(a):                  // O(1)", "  return a[0]", "sum(a):                    // O(n)", "  for x in a: s += x", "has_dup(a):                // O(n²)", "  for i in a: for j in a: if i == j ...", "search(a, x):              // O(log n)", "  while lo <= hi: 가운데 보고 절반 버리기", "a.sort()                   // O(n log n)"],
+const CODE={lines:["first(a):      // O(1)", "  return a[0]", "sum(a):        // O(n)", "  for x in a: s += x", "has_dup(a):    // O(n²)", "  for i < j: if a[i] == a[j] → 중복", "search(a, x):  // O(log n)", "  while lo <= hi: 가운데 보고 절반 버리기", "a.sort()       // O(n log n)"],
  at:[[], [1, 2], [3, 4], [5, 6], [7, 8], [9], [], []],
  cnt:{"n = 1,000일 때 연산": ["–", "1번", "1,000번", "100만 번", "10번", "1만 번", "–", "–"]}};

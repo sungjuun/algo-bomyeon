@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{var t=JSON.parse(localStorage.getItem("lt"));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>정규화와 테이블 설계 · 알고 보면</title>
 <!--meta:start-->
@@ -103,7 +104,7 @@ const S=[
  {note:['flat','칸 하나에 값 하나'],t:'1정규형: 칸 하나에 값 하나',tag:'1NF',cap:'1NF',b:'먼저 한 칸에 여러 값을 넣지 않아요. <code>상품: "펜, 노트"</code>처럼 넣으면 "펜을 산 주문"을 찾기도, 개수를 세기도 어려워요. 값마다 <b>줄을 나눠</b> 한 칸에는 값이 하나만 오게 해요.',i:'쉼표로 이어 붙인 문자열 칸이 보이면 테이블을 나눠야 한다는 신호예요.',show:['web','app','flat'],
   flow:[['app','flat','q','펜 산 주문?'],['flat','app','bad','LIKE "%펜%"']],c:['1개','많음','1NF 위반 정리','LIKE 검색 사라짐']},
  {note:['ord','customer_id만 남김'],t:'다른 것은 다른 테이블로',tag:'2NF · 3NF',cap:'분리',b:'고객 이름과 전화번호는 <b>주문이 아니라 고객</b>에 딸린 정보예요. 그래서 <code>customers</code>로 떼어 내고, 주문에는 <code>customer_id</code>만 남겨요. 상품 이름과 가격도 같은 이유로 <code>products</code>로 떼어 내요.',i:'원칙은 하나: 각 칸은 <b>그 테이블의 키에 대한 사실만</b> 담아요. 주문 테이블의 칸은 "주문"에 대한 것이어야 해요. 이게 2·3정규형이 말하는 핵심이에요.',show:['web','app','ord','cust'],
-  flow:[['app','ord','q','주문 저장'],['ord','cust','q','customer_id = 7'],['app','ord','ok','번호 변경은 customers 한 줄만']],c:['3개','줄어듦','수정 이상 해결','JOIN 필요'],good:2},
+  flow:[['app','ord','q','주문 저장'],['ord','cust','q','customer_id = 7'],['cust','cust','ok','번호 변경은 이 한 줄만']],c:['3개','줄어듦','수정 이상 해결','JOIN 필요'],good:2},
  {note:['item','주문 ↔ 상품 다리'],t:'주문 하나에 상품 여러 개',tag:'관계',cap:'다대다',b:'주문 하나에 상품이 여러 개, 상품 하나도 여러 주문에 들어가요(<b>다대다</b>). 이럴 땐 가운데에 <code>order_items</code>를 두고 한 줄에 "어느 주문의 어느 상품을 몇 개"를 적어요.<pre>order_items\norder_id product_id qty price\n101      1          2   1500</pre>',i:'<code>price</code>를 여기 두는 이유: 상품 가격은 나중에 바뀌어도 <b>주문 당시 가격</b>은 그대로 남아야 하니까요. 중복처럼 보여도 의미가 다른 값이에요.',show:['web','app','ord','cust','item','prod'],
   flow:[['ord','item','q','101번 주문의 줄들'],['item','prod','q','product_id']],c:['4개','거의 없음','이상 현상 해결','JOIN 필요'],good:2},
  {note:['ord','FK로 연결'],t:'나눈 테이블은 키로 이어요',tag:'JOIN',cap:'외래 키',b:'나눈 테이블은 <b>외래 키</b>(FK)로 이어요. <code>orders.customer_id</code>는 반드시 존재하는 고객을 가리켜야 해서 DB가 잘못된 값을 막아 줘요. 화면에 보여 줄 땐 <b>JOIN</b>으로 다시 합쳐요.<pre>SELECT o.id, c.name\nFROM orders o\nJOIN customers c\n  ON c.id = o.customer_id;</pre>',i:'JOIN이 느릴까 걱정되면 이어 주는 칸(<code>customer_id</code>)에 <b>인덱스</b>를 둬요. 대부분 이걸로 충분히 빨라요.',show:['web','app','ord','cust','item','prod'],
@@ -128,7 +129,8 @@ for(const k of Object.keys(N).sort((a,b)=>N[a].y-N[b].y)){N[k].face=1;const g=E(
 // 장애 표시(down: ['노드', ...]): 블록은 흐리게, 오른쪽 위에 빨간 ✕, 이어진 선은 점선
 const downG={};S.forEach(s=>(s.down||[]).forEach(k=>{if(N[k]&&!downG[k])downG[k]=DR.downMark(E,N[k])}));
 // 꼬리표(note): ['노드','글'] 하나 또는 [['노드','글'], ...] 여러 개. 이름표 아래에 붙고, 같은 노드면 아래로 쌓여요
-const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+58;
+// 서버·저장소 블록은 이름이 윗면에 있어 꼬리표를 블록 바닥(y+54) 바로 아래(12px)에 붙인다. 아래 블록 말풍선과 덜 부딪히게
+const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+50;
 const noteL=E('g',{}),notes=[],noteList=nt=>!nt?[]:Array.isArray(nt[0])?nt:[nt];
 function noteEl(i){
   if(notes[i])return notes[i];
@@ -254,7 +256,9 @@ const HASC=typeof CODE!=='undefined',HASP=typeof PKT!=='undefined';
 function ltab(t){[...$('ltabs').children].forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t)});$('codeBox').hidden=t!=='code';$('learn').hidden=t!=='learn'}
 if(HASC){
   $('ltabs').hidden=false;$('lh').hidden=true;document.querySelector('.learn').classList.add('has-code');
-  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code>${esc(l)||' '}</code></li>`).join('');
+  // 줄이 칸보다 길면 들여쓰기 + 2칸(--hi) 아래로 이어 쓰고, // 주석(.cm)은 흐린 색으로 통째로 넘긴다
+  const cline=l=>{const m=l.match(/^(.*?)(\s*)(\/\/.*)$/);return m&&(!m[1]||m[2])?`${esc(m[1])}${m[2]}<i class="cm">${esc(m[3])}</i>`:esc(l)||' '};
+  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code style="--hi:${l.match(/^ */)[0].length+2}ch">${cline(l)}</code></li>`).join('');
   $('ltabs').onclick=e=>{const b=e.target.closest('button');if(b)ltab(b.dataset.t)};ltab('code');
 }
 function codeStep(i){

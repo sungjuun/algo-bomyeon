@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{var t=JSON.parse(localStorage.getItem("lt"));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>메시지 큐와 비동기 처리 · 알고 보면</title>
 <!--meta:start-->
@@ -109,7 +110,7 @@ const S=[
   flow:[['api','mq','q','계속 발행'],['mq','w1','q','메일 보내기'],['w1','mail','bad','연결 실패'],['mq','w2','ok','포인트는 정상']],c:['큐에 맡김','0.1초','메일만 늦어짐','–'],good:2},
  {note:['dlq','3번 실패 → 보관'],t:'계속 실패하는 메시지는 따로',tag:'실패',cap:'재시도 · DLQ',b:'일시적 실패는 잠시 뒤 <b>다시 시도</b>해요. 그런데 이메일 주소가 잘못된 메시지는 백 번 해도 실패해요. 정해진 횟수를 넘으면 <b>DLQ</b>(Dead Letter Queue)로 옮기고 다음 메시지로 넘어가요.',i:'DLQ가 없으면 실패 메시지 하나가 큐를 <b>막아</b> 뒤의 정상 메시지까지 멈출 수 있어요. DLQ에 쌓이면 알림을 받고 사람이 확인해요.',show:['api','mq','w1','w2','dlq'],
   flow:[['mq','w1','q','시도 1'],['mq','w1','q','시도 2'],['w1','dlq','bad','3번 실패 → DLQ'],['mq','w1','ok','다음 메시지']],c:['큐에 맡김','0.1초','격리됨','DLQ 확인'],good:2},
- {note:['w2','같은 메시지 두 번 ?!'],t:'같은 메시지가 두 번 올 수 있어요',tag:'주의',cap:'중복 전달',b:'워커가 포인트를 쌓고 "처리했어"(ack)를 보내기 직전에 죽으면, 큐는 처리 안 된 줄 알고 <b>다시 보내요</b>. 대부분의 큐는 "최소 한 번"(at-least-once) 전달이라 <b>중복</b>이 생길 수 있어요.<pre>@Transactional\nvoid onOrder(OrderCompleted e) {\n  if (!processed.insertIfAbsent(e.id()))\n    return;              // 이미 처리함\n  points.add(e.userId(), e.amount());\n}</pre>',i:'소비자는 <b>멱등</b>하게 만들어요. 메시지 ID를 처리 기록 테이블에 UNIQUE로 남기고, 이미 있으면 건너뛰어요(중복 방지 레슨과 같은 방법).',show:['api','mq','w1','w2'],
+ {note:['w2','같은 메시지 두 번 ?!'],t:'같은 메시지가 두 번 올 수 있어요',tag:'주의',cap:'중복 전달',b:'워커가 포인트를 쌓고 "처리했어"(ack)를 보내기 직전에 죽으면, 큐는 처리 안 된 줄 알고 <b>다시 보내요</b>. 대부분의 큐는 "최소 한 번"(at-least-once) 전달이라 <b>중복</b>이 생길 수 있어요.<pre>@Transactional\nvoid onOrder(OrderCompleted e) {\n  long id = e.orderId();\n  if (!processed.insertIfAbsent(id))\n    return;              // 이미 처리함\n  points.earnFor(id);\n}</pre>',i:'소비자는 <b>멱등</b>하게 만들어요. 메시지 ID(여기서는 주문 번호)를 처리 기록 테이블에 UNIQUE로 남기고, 이미 있으면 건너뛰어요("중복 요청 막기와 전략 비교" 레슨과 같은 방법).',show:['api','mq','w1','w2'],
   flow:[['mq','w2','ok','주문 101'],['w2','mq','bad','ack 전에 죽음'],['mq','w2','wait','주문 101 다시']],c:['큐에 맡김','0.1초','격리됨','멱등 처리'],w:3},
  {note:['db','같은 트랜잭션에 outbox 저장'],t:'DB 저장과 메시지 발행이 어긋나면',tag:'심화',cap:'아웃박스',b:'주문은 커밋됐는데 메시지 발행이 실패하면 알림이 영영 안 가요. 반대로 메시지는 갔는데 커밋이 롤백되면 없는 주문의 알림이 가요. 그래서 메시지를 주문과 <b>같은 트랜잭션</b>으로 <code>outbox</code> 테이블에 저장하고, 별도 발행기가 읽어서 큐로 보내요.<pre>@Transactional\npublic void order(OrderReq r) {\n  Order o = orders.save(Order.of(r));\n  outbox.save(new Outbox(\n      "order-completed", o.toEventJson()));\n}\n// 발행기가 outbox 행을 Kafka로 보내고\n// 보낸 행에 표시해요</pre>',i:'이게 <b>트랜잭셔널 아웃박스</b> 패턴이에요. DB 트랜잭션 하나로 "주문 저장"과 "보낼 메시지"를 함께 확정해요.',show:['web','api','db','mq'],
   flow:[['api','db','ok','orders + outbox (한 트랜잭션)'],['db','mq','q','발행기가 전달']],c:['아웃박스','0.1초','격리됨','어긋남 방지'],good:3},
@@ -131,7 +132,8 @@ for(const k of Object.keys(N).sort((a,b)=>N[a].y-N[b].y)){N[k].face=1;const g=E(
 // 장애 표시(down: ['노드', ...]): 블록은 흐리게, 오른쪽 위에 빨간 ✕, 이어진 선은 점선
 const downG={};S.forEach(s=>(s.down||[]).forEach(k=>{if(N[k]&&!downG[k])downG[k]=DR.downMark(E,N[k])}));
 // 꼬리표(note): ['노드','글'] 하나 또는 [['노드','글'], ...] 여러 개. 이름표 아래에 붙고, 같은 노드면 아래로 쌓여요
-const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+58;
+// 서버·저장소 블록은 이름이 윗면에 있어 꼬리표를 블록 바닥(y+54) 바로 아래(12px)에 붙인다. 아래 블록 말풍선과 덜 부딪히게
+const labelY=n=>n.k==='laptop'?n.y+66:n.k==='person'||n.k==='eve'?n.y+56:n.k==='db'?n.y+38:n.k==='crowd'?n.y+92:n.y+50;
 const noteL=E('g',{}),notes=[],noteList=nt=>!nt?[]:Array.isArray(nt[0])?nt:[nt];
 function noteEl(i){
   if(notes[i])return notes[i];
@@ -257,7 +259,9 @@ const HASC=typeof CODE!=='undefined',HASP=typeof PKT!=='undefined';
 function ltab(t){[...$('ltabs').children].forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t)});$('codeBox').hidden=t!=='code';$('learn').hidden=t!=='learn'}
 if(HASC){
   $('ltabs').hidden=false;$('lh').hidden=true;document.querySelector('.learn').classList.add('has-code');
-  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code>${esc(l)||' '}</code></li>`).join('');
+  // 줄이 칸보다 길면 들여쓰기 + 2칸(--hi) 아래로 이어 쓰고, // 주석(.cm)은 흐린 색으로 통째로 넘긴다
+  const cline=l=>{const m=l.match(/^(.*?)(\s*)(\/\/.*)$/);return m&&(!m[1]||m[2])?`${esc(m[1])}${m[2]}<i class="cm">${esc(m[3])}</i>`:esc(l)||' '};
+  $('code').innerHTML=CODE.lines.map((l,j)=>`<li><span>${j+1}</span><code style="--hi:${l.match(/^ */)[0].length+2}ch">${cline(l)}</code></li>`).join('');
   $('ltabs').onclick=e=>{const b=e.target.closest('button');if(b)ltab(b.dataset.t)};ltab('code');
 }
 function codeStep(i){
