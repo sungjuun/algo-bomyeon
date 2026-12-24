@@ -124,7 +124,9 @@ def main():
             time.sleep(0.2)
     try:
         with sync_playwright() as p:
-            b = p.chromium.launch()
+            # 리눅스 headless Chrome은 기본으로 글자 폭을 픽셀 단위로 반올림해(font-render-hinting=full) 확대 배율마다 글자 폭이 달라진다.
+            # 그러면 CI에서만 글자 넘침·말풍선 겹침이 나와서, 윈도·맥과 같게 반올림을 끈다
+            b = p.chromium.launch(args=['--font-render-hinting=none'])
             pg = b.new_page(viewport={'width': 1440, 'height': 900})
             errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)))

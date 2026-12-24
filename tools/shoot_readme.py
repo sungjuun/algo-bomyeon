@@ -1,4 +1,5 @@
-"""README에 넣을 화면 캡처를 docs/images/에 다시 만든다.
+"""README에 넣을 화면 캡처를 docs/images/에 다시 만든다. (움직이는 그림은 shoot_readme_gif.py,
+   여기 PNG는 README에서 움직임 줄이기를 켠 사람에게 대신 보여 준다)
    python3 tools/shoot_readme.py   (pip install playwright && playwright install chromium)"""
 import os
 import subprocess
@@ -38,10 +39,10 @@ def main():
             pg.wait_for_timeout(3800)   # 첫 질문 그림이 서너 번째 이동까지 재생된 뒤
             shot('main')
 
-            # 레슨: 요청 흐름 4단계, 움직임이 지나간 뒤
+            # 레슨: 요청 흐름 7단계(응답), 이동 두 개가 끝난 뒤(한 바퀴 3.1초 안). 움직이는 그림 lesson.gif의 마지막 장면과 같게
             pg.goto(f'{BASE}/http-flow.html')
-            pg.click('.dots button >> nth=3')
-            pg.wait_for_timeout(2600)
+            pg.click('.dots button >> nth=6')
+            pg.wait_for_timeout(2300)
             shot('lesson')
 
             # 설계도: 쇼핑몰 4단계

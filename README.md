@@ -14,7 +14,10 @@
 
 </div>
 
-![레슨 화면: 요청의 흐름(HTTP) 4단계, TLS 핸드셰이크](docs/images/lesson.png)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/lesson.png">
+  <img src="docs/images/lesson.gif" alt="레슨 화면: 요청의 흐름(HTTP) 6~7단계. 서버가 DB에서 상품을 찾아 HTML을 만들고, 브라우저가 응답을 받는 과정이 순서대로 움직여요">
+</picture>
 
 <br>
 
@@ -90,8 +93,8 @@
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="docs/images/main.png" alt="메인: 질문을 고르면 움직이는 그림과 이어서 보기"><br><b>🧭 메인</b><br>궁금한 질문을 고르면 그 레슨의 그림이 바로 움직여요. 보던 레슨은 이어서 보고, 코스 로드맵에서 단계마다 얼마나 봤는지 한눈에 봐요.</td>
-<td width="50%" valign="top"><img src="docs/images/blueprint.png" alt="설계도: 쇼핑몰 4단계"><br><b>🏗️ 설계도</b><br>쇼핑몰, 선착순, 채팅, 티켓팅, 결제, 랭킹, 뉴스피드, 알림, 교통 정보 같은 서비스가 사용자 100명에서 수백만 명으로 커질 때 구조가 어떻게 자라는지 슬라이더로 봐요.</td>
+<td width="50%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/images/main.png"><img src="docs/images/main.gif" alt="메인: 질문을 고르면 그 레슨의 그림이 움직여요(로그인 세션, 선착순)"></picture><br><b>🧭 메인</b><br>궁금한 질문을 고르면 그 레슨의 그림이 바로 움직여요. 보던 레슨은 이어서 보고, 코스 로드맵에서 단계마다 얼마나 봤는지 한눈에 봐요.</td>
+<td width="50%" valign="top"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/images/blueprint.png"><img src="docs/images/blueprint.gif" alt="설계도: 쇼핑몰이 사용자 100명에서 1,000만 명으로 자라는 6단계"></picture><br><b>🏗️ 설계도</b><br>쇼핑몰, 선착순, 채팅, 티켓팅, 결제, 랭킹, 뉴스피드, 알림, 교통 정보 같은 서비스가 사용자 100명에서 수백만 명으로 커질 때 구조가 어떻게 자라는지 슬라이더로 봐요.</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><img src="docs/images/lab.png" alt="실험실: 장애 해결 시나리오"><br><b>🧪 실험실</b><br>장애 알림을 받고 로그·지표·코드에서 단서를 찾아 원인과 해결책을 골라요. 약점·병목 찾기, 트래픽과 DB 용량 계산, 선착순 동시성 시뮬레이션도 있어요.</td>
@@ -202,7 +205,7 @@ site/                 배포되는 정적 사이트 (Vercel Root Directory)
 examples/             Java 예제, SQL 예제(MySQL docker compose), Spring Boot 쇼핑몰
 content/              레슨·설계도 데이터
 tools/                생성기, 템플릿, 검사
-docs/images/          README 화면 캡처
+docs/images/          README 화면 캡처와 움직이는 그림(GIF)
 ```
 
 </details>
@@ -227,6 +230,7 @@ python tools/tests/check_lab.py
 
 # README 화면 캡처 다시 만들기 → docs/images/
 python tools/shoot_readme.py
+python tools/shoot_readme_gif.py                # 움직이는 그림(GIF): 레슨, 메인, 설계도
 ```
 
 Windows에서는 `PYTHONUTF8=1`을 켜고 실행해요. 프로젝트 규칙과 작업 방식은 [CLAUDE.md](CLAUDE.md)에 정리되어 있어요.

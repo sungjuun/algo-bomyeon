@@ -51,7 +51,9 @@ tools/build_blueprints.py  bp-shop.html을 틀로 삼아 → site/bp-*.html
 tools/build_meta.py      모든 페이지 <title> 뒤에 검색·링크 미리보기 태그(<!--meta:start-->…<!--meta:end-->)와 sitemap.xml·robots.txt.
                          설명은 레슨=<p class="sub">, 설계도=머리말 <p>, 일반 페이지=build_meta.py의 DESC. 새 일반 페이지는 DESC에 추가
 tools/shoot_og.py        og.png 다시 찍기 (쇼핑몰 설계도 4단계 그림 + 사이트 이름)
-tools/shoot_readme.py    README 화면 캡처 → docs/images/
+tools/shoot_readme.py    README 화면 캡처 → docs/images/ (README에서 움직임 줄이기를 켠 사람에게 보이는 PNG)
+tools/shoot_readme_gif.py  README 움직이는 그림 → docs/images/*.gif (페이지 시계를 멈추고 50ms씩 넘겨 찍은 뒤 브라우저 안에서 GIF로.
+                         바뀐 사각형만 담고 다시 풀어 검증. 레슨·메인 그림 시간이 바뀌면 장면 길이도 같이 맞춘다)
 tools/tests/             Playwright 검사 (shots/ 폴더에 이미지, check_*.py는 실패 시 exit 1)
 ```
 
