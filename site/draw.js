@@ -547,6 +547,7 @@
   // 단계가 있는 화면은 그림을 좌우로 밀거나 크게 보기 위쪽 ◀ ▶로 넘겨요.
   // DR.expand(svg, {prev, next, label, tools, unit}): 첫 DR.fit 전에 부르면 처음부터 새 비율로 맞춰요.
   // unit은 ◀ ▶와 안내 문구에 쓰는 이름(기본 '단계', 메인 질문 그림은 '질문')
+  // btn을 주면 "⤢ 크게 보기" 버튼을 그림 위가 아니라 그 요소 안에 둬요(그림 오른쪽 위 말풍선을 가리지 않게)
   let cssDone = 0;
   function mobileCss() {
     if (cssDone++) return;
@@ -559,6 +560,7 @@
 .dr-big{position:fixed!important;inset:0!important;z-index:2000!important;margin:0!important;border:0!important;border-radius:0!important;max-width:none!important;width:auto!important;height:auto!important;max-height:none!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;background:var(--bg,#fff)!important;padding:6px 8px 8px!important}
 .dr-big svg.dr-m{display:block;flex:1 1 0!important;height:auto!important;min-height:0!important;aspect-ratio:auto!important;width:100%!important}
 .dr-big .dr-x{display:none!important}
+.dr-x.dr-xi{position:static;flex:none;box-shadow:none}
 .dr-big .dr-bar{display:flex;flex:none;order:-2;align-items:center;gap:8px;font:700 14px/1.3 Pretendard,sans-serif;color:var(--ink)}
 .dr-big .dr-hint{display:block;flex:none;order:-1;font-size:12px;color:var(--mute);text-align:center;padding-top:4px}
 @media(orientation:landscape){.dr-big .dr-hint{display:none}}
@@ -580,10 +582,12 @@ body.dr-lock{overflow:hidden}`;
       (o.next ? `<button type="button" data-a="prev" aria-label="이전 ${U}">◀</button><span></span><button type="button" data-a="next" aria-label="다음 ${U}">▶</button>` : '<span></span>');
     const hint = document.createElement('div'); hint.className = 'dr-hint';
     hint.textContent = '휴대폰을 가로로 돌리면 더 크게 보여요' + (o.next ? ` · 그림을 좌우로 밀면 ${U}${ga} 넘어가요` : '');
-    box.appendChild(bar); box.appendChild(hint); box.appendChild(x);
+    box.appendChild(bar); box.appendChild(hint);
+    if (o.btn) { x.classList.add('dr-xi'); o.btn.appendChild(x); } else box.appendChild(x);
     let big = false;
     // svg에는 offsetTop이 없어서 화면 좌표의 차이로 자리를 잡아요 (칸의 테두리 두께는 clientTop/Left로 빼요)
     const place = () => {
+      if (o.btn) return;
       const a = box.getBoundingClientRect(), b = svg.getBoundingClientRect();
       x.style.top = Math.max(8, b.top - a.top - box.clientTop + 8) + 'px';
       x.style.right = Math.max(8, a.right - b.right - box.clientLeft + 8) + 'px';

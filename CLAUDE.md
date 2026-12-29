@@ -16,7 +16,8 @@
 site/                    배포되는 정적 사이트 (이 폴더만 올리면 됨)
   index.html             메인: 시작 버튼(다시 오면 이어서 보기 카드), 질문 4개를 고르면 그 레슨 그림이 움직이는 미리보기,
                          단계마다 한 칸인 코스 로드맵(진행 고리), 설계도·실험실·치트시트 소개. 그림은 draw.js로 레슨과 같게.
-                         휴대폰에서는 DR.expand로 크게 보기(◀ ▶·좌우로 밀어 질문 넘기기). show()가 svg._hero에 장면 데이터·연결선·draw를 남긴다(검사용)
+                         휴대폰 세로 화면은 장면마다 `M`(블록 자리)으로 촘촘히 다시 배치하고, 크게 보기 버튼은 그림 아래 칸에.
+                         DR.expand로 크게 보기(◀ ▶·좌우로 밀어 질문 넘기기). show()가 svg._hero에 장면 데이터·지금 배치(N)·연결선·draw를 남긴다(검사용)
   curriculum.js          window.AB: 코스(COURSES)·섹션(CURR)·레슨 데이터, 진행률, 헤더·사이드바 마운트, 레슨 경로 표시(crumb) 자동 갱신
   draw.js                window.DR: 아이소메트릭 블록·연결선·자동 확대 그리기
   <lesson>.html          레슨 108개 (모두 생성됨 — 직접 고치지 말 것, 아래 참고)
@@ -87,7 +88,7 @@ python3 tools/tests/shoot_lessons.py http-flow.html   # pip install playwright &
 python3 tools/tests/shoot_blueprints.py rush board
 python3 tools/tests/check_examples.py      # Java 예제 전부 (--sql: MySQL 예제까지, MYSQL_HOST/PORT/PWD)
 python3 tools/tests/check_main.py          # 메인: 스크립트 오류·질문 그림 4개(레슨 데이터와 같은지, 선 각도, 블록 겹침, 재생 중 말풍선 겹침)
-                                           # ·없는 링크·다시 온 사람 카드·휴대폰 크게 보기(◀ ▶, 밀기, 가로 화면)
+                                           # ·없는 링크·다시 온 사람 카드·휴대폰 세로 배치(M, 같은 그림 검사와 글자 6.5px 이상)·크게 보기(◀ ▶, 밀기, 가로 화면)
 python3 tools/tests/check_lab.py           # 실험실 전체 (특정만: ... deadlock rush practice)
 python3 tools/tests/check_blueprints.py    # 설계도 전부: 스크립트 오류·데이터 실수·없는 레슨·선 각도·다른 블록을 지나는 선·블록 겹침·칩 넘침·휴대폰 가로 스크롤
                                            # (특정만: ... rank feed). 블록 자리를 옮겨 선이 블록을 피하게 고친다
@@ -140,7 +141,7 @@ const LEARN=[['배울 내용', 체크되는 단계 idx]];
 - `DR.fit`은 보이는 노드를 가운데 두고, svg 실제 가로세로 비율로 viewBox를 맞춘다(위아래 빈 띠 없음).
   확대는 전체 보기의 최대 1.15배(`zoom` 옵션)까지만: 노드 두세 개만 보여도 과하게 커지지 않게 (사용자가 "너무 확대돼 부담스럽다"고 해서 정함).
   창 크기가 바뀌면 `DR.refit(svg)`로 다시 맞춘다.
-- 휴대폰(그림 칸 너비 640px 미만): `DR.expand(svg, {prev, next, label, tools, unit})`를 첫 `DR.fit` 전에 부른다(레슨 템플릿 2개, bp-shop, lab, lab-rush, practice, 메인 질문 그림). `unit`은 ◀ ▶·안내 문구의 단위 이름(기본 '단계', 메인은 '질문').
+- 휴대폰(그림 칸 너비 640px 미만): `DR.expand(svg, {prev, next, label, tools, unit})`를 첫 `DR.fit` 전에 부른다(레슨 템플릿 2개, bp-shop, lab, lab-rush, practice, 메인 질문 그림). `unit`은 ◀ ▶·안내 문구의 단위 이름(기본 '단계', 메인은 '질문'), `btn`을 주면 크게 보기 버튼을 그림 위 대신 그 요소 안에 둔다(메인).
   그림 칸은 가로 4:3, 확대 한도는 2배. 오른쪽 위 "⤢ 크게 보기"는 화면 가득(가능하면 가로 회전)으로 열고 한도 2.5배,
   `next`가 있으면 그림을 좌우로 밀거나 위쪽 ◀ ▶로 단계를 넘긴다. 가로 화면에서는 `tools`(레슨의 `.ctl`)를 위쪽 막대로 옮긴다.
   새 그림 페이지를 만들면 이것도 같이 부른다. 데스크톱 배치에는 영향 없음.
@@ -201,3 +202,5 @@ const LEARN=[['배울 내용', 체크되는 단계 idx]];
    (1440px에서 페이지 길이 2,932px → 약 1,960px), 설계도·실험실 미리보기 그림 추가)
 18. ~~메인 휴대폰 크게 보기와 메인 자동 검사~~ (완료: 메인 질문 그림에도 `DR.expand`(크게 보기, ◀ ▶·밀기로 질문 넘기기, 가로 화면에서는 요약 칸 숨김),
    `tools/tests/check_main.py`를 CI의 메인 검사로. 휴대폰 그림 글자는 세로 화면 5.8px, 가로 크게 보기 9.2px)
+19. ~~메인 휴대폰 세로 배치~~ (완료: `SC`의 장면마다 `M: {노드: [x, y]}`. 휴대폰 세로 화면(639px 이하)에서만 이 자리로 그리고 이동에 안 쓰이는 사람 블록은 뺀다.
+   크게 보기 버튼은 그림 위 말풍선을 가려서 그림 아래 요약 칸으로. 세로 화면 그림 글자 5.8px → 7.0~8.3px. 장면의 블록을 바꾸면 `M`도 같이 맞춘다)

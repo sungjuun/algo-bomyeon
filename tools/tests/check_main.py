@@ -35,6 +35,7 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SITE = os.path.join(ROOT, 'site')
 PORT = 8771
+MIN_FONT = 6.5  # 휴대폰 세로 화면 그림 글자의 가운데 값 하한(px). 장면을 넓게 그대로 두면 5.8px 안팎
 BASE = f'http://localhost:{PORT}'
 fails = []
 
@@ -101,6 +102,13 @@ DATA_CHECK = r"""(srcs) => {
       if (!has(k)) out.push(`${tag}: 꼬리표 '${t}'의 블록 '${k}'가 없음`);
       if (!(from >= -1 && from < s.legs.length)) out.push(`${tag}: 꼬리표 '${t}'의 순서 ${from}이 범위 밖`);
     });
+    // 휴대폰 세로 배치 M: 있는 블록만, 이동·꼬리표에 쓰이는 블록은 빠짐없이, 빠진 블록 때문에 끊긴 이동이 없게
+    if (!s.M) out.push(`${tag}: 휴대폰 세로 배치(M)가 없음`);
+    else {
+      for (const k in s.M) if (!has(k)) out.push(`${tag}: 휴대폰 배치(M)의 블록 '${k}'가 N에 없음`);
+      const used = new Set(); s.legs.forEach(mv => mv.forEach(([a, b]) => { used.add(a); used.add(b); })); (s.notes || []).forEach(([k]) => used.add(k));
+      used.forEach(k => { if (!s.M[k]) out.push(`${tag}: 이동이나 꼬리표에 쓰이는 블록 '${k}'가 휴대폰 배치(M)에 없음`); });
+    }
   });
   return out;
 }"""
@@ -108,7 +116,7 @@ DATA_CHECK = r"""(srcs) => {
 # 지금 질문의 그림: 깨진 경로, 선의 축·다른 블록 지나가기, 블록 겹침, 윗면 글자 넘침, 그림 밖으로 잘림
 SCENE_CHECK = r"""async () => {
   if (document.fonts) await document.fonts.ready;
-  const svg = document.getElementById('hero'), H = svg._hero, s = H.SC[H.i], N = s.N, keys = Object.keys(N), out = [];
+  const svg = document.getElementById('hero'), H = svg._hero, N = H.N, keys = Object.keys(N), out = [];  // H.N: 지금 화면의 배치(휴대폰 세로면 M)
   const bad = [...svg.querySelectorAll('path')].filter(p => /NaN|undefined/.test(p.getAttribute('d') || '')).length;
   if (bad) out.push(`그림 경로 ${bad}개에 NaN`);
   const inside = (p, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -116,7 +124,7 @@ SCENE_CHECK = r"""async () => {
     if ((yi > p[1]) !== (yj > p[1]) && p[0] < (xj - xi) * (p[1] - yi) / (yj - yi) + xi) c = !c; } return c; };
   const shrink = (n, f) => DR.outline(n).map(([x, y]) => [n.x + (x - n.x) * f, n.y + (y - n.y) * f]);
   // 연결선 (route 형식은 M L 또는 M L Q L: 곧은 토막은 앞뒤 두 개)
-  s.LINKS.forEach(([a, b]) => {
+  H.LINKS.forEach(([a, b]) => {
     const g = H.links[a + b];
     if (!g) { out.push(`연결선 ${a}→${b}이 그려지지 않음`); return; }
     const m = (g.path.getAttribute('d').match(/-?[\d.]+/g) || []).map(Number);
@@ -156,12 +164,12 @@ SCENE_CHECK = r"""async () => {
 
 # 블록이 그림 밖으로 잘리는지: DR.fit이 정한 viewBox(svg._vb)를 실제 svg 비율로 넓혀 보이는 영역과 비교
 CUT_CHECK = r"""() => {
-  const svg = document.getElementById('hero'), H = svg._hero, s = H.SC[H.i];
+  const svg = document.getElementById('hero'), H = svg._hero;
   let [x, y, w, h] = svg._vb;
   const r = svg.getBoundingClientRect(), sc = Math.min(r.width / w, r.height / h), vw = r.width / sc, vh = r.height / sc;
   x -= (vw - w) / 2; y -= (vh - h) / 2; w = vw; h = vh;
   const tol = 60;  // DR.box는 이름표·말풍선 여백까지 넉넉히 잡혀 있어 조금 걸치는 건 실제로 잘리지 않아요
-  return Object.keys(s.N).filter(k => { const [a, b, c, d] = DR.box(s.N[k]); return a < x - tol || b < y - tol || c > x + w + tol || d > y + h + tol; });
+  return Object.keys(H.N).filter(k => { const [a, b, c, d] = DR.box(H.N[k]); return a < x - tol || b < y - tol || c > x + w + tol || d > y + h + tol; });
 }"""
 
 # 재생 중 말풍선·꼬리표: 이동마다 한가운데 순간과 마지막 장면을 그려서 블록을 가리거나 서로 겹치는지
@@ -226,7 +234,9 @@ MOB = r"""() => {
   return {sw: document.documentElement.scrollWidth, iw: innerWidth, ih: innerHeight, ratio: r.width / r.height, svgH: r.height,
           btn: !!x && x.getBoundingClientRect().width > 0, big: st.classList.contains('dr-big'), lock: document.body.classList.contains('dr-lock'),
           label: bar ? bar.textContent : '', i: s._hero.i, on: [...document.querySelectorAll('#ql .qi')].findIndex(b => b.classList.contains('on')),
-          cap: getComputedStyle(st.querySelector('.cap')).display, font: eff.length ? eff[Math.floor(eff.length / 2)] : 0};
+          btnOut: !!x && x.getBoundingClientRect().width > 0 && x.getBoundingClientRect().right > innerWidth + 1,
+          cover: !!x && (b => b.width > 0 && b.bottom > r.top && b.top < r.bottom && b.right > r.left && b.left < r.right)(x.getBoundingClientRect()),
+          mob: s._hero.mob, cap: getComputedStyle(st.querySelector('.cap')).display, font: eff.length ? eff[Math.floor(eff.length / 2)] : 0};
 }"""
 
 # 그림을 좌우로 밀기 (dx < 0: 왼쪽으로 밀면 다음 질문)
@@ -393,12 +403,24 @@ def main():
             check(m['sw'] <= m['iw'] + 1, f'휴대폰에서 가로 스크롤 (폭 {m["sw"]}px)')
             check(abs(m['ratio'] - 4 / 3) < 0.06, f'휴대폰 그림 칸이 4:3이 아님 ({m["ratio"]:.2f})')
             check(m['btn'], '휴대폰에서 크게 보기 버튼이 없음')
-            font[0] = f'{m["font"]:.1f}'
+            check(not m['cover'], '휴대폰에서 크게 보기 버튼이 그림을 가림 (그림 아래 칸에 둬요)')
+            # 휴대폰 세로 화면은 장면마다 M 배치로 그린다: 같은 그림 검사에 글자 크기까지
+            fonts = []
             for i, (sid, _) in enumerate(scenes):
-                if ev(mob, PICK, i, f'휴대폰 {i + 1}번 질문({sid})') is None:
+                tag = f'휴대폰 {i + 1}번 질문({sid})'
+                if ev(mob, PICK, i, tag) is None:
                     continue
-                cut = ev(mob, CUT_CHECK, None, f'휴대폰 {i + 1}번 질문({sid})', [])
-                check(not cut, f'휴대폰 {i + 1}번 질문({sid}): 블록이 그림 밖으로 잘림 {cut}')
+                mm = mob.evaluate(MOB)
+                check(mm['mob'], f'{tag}: 휴대폰 세로 배치(M)로 그려지지 않음')
+                check(not mm['btnOut'], f'{tag}: 크게 보기 버튼이 화면 오른쪽 밖으로 나감')
+                fonts.append(mm['font'])
+                check(mm['font'] >= MIN_FONT, f'{tag}: 그림 글자가 너무 작음 ({mm["font"]:.1f}px, {MIN_FONT}px 이상으로. M에서 블록을 더 촘촘히)')
+                for x in ev(mob, SCENE_CHECK, None, tag, []) + ev(mob, BUBBLE_CHECK, None, tag, []):
+                    check(False, f'{tag}: {x}')
+                cut = ev(mob, CUT_CHECK, None, tag, [])
+                check(not cut, f'{tag}: 블록이 그림 밖으로 잘림 {cut}')
+            if fonts:
+                font[0] = f'{min(fonts):.1f}~{max(fonts):.1f}'
             ev(mob, PICK, 0, '휴대폰 1번 질문')
             if m['btn']:
                 big_view(mob, n, font)
