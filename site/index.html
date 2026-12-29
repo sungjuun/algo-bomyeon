@@ -79,6 +79,8 @@ main{padding:30px 32px 40px;display:flex;flex-direction:column;gap:30px;max-widt
 svg#hero{display:block;width:100%;flex:1 1 auto;min-height:380px}
 svg#hero .scene{animation:sc .45s ease both}
 @keyframes sc{from{opacity:0;transform:translateY(8px)}}
+/* 휴대폰 크게 보기(DR.expand)를 가로로 보면 요약 칸을 숨겨서 그림이 화면 높이를 다 써요 */
+@media(orientation:landscape){.st.dr-big .cap{display:none}}
 .cap{display:flex;align-items:center;gap:18px;padding:13px 20px 15px;border-top:1.5px solid var(--line);background:var(--card)}
 .cap p{flex:1;font-size:14px;line-height:1.6}
 .cap a{flex:none;font-weight:700;font-size:14px;color:var(--accD);text-decoration:none;white-space:nowrap;padding:5px 0;margin:-5px 0}
@@ -136,7 +138,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-si
   main{padding:18px 14px 30px;gap:24px}
   .top h1{font-size:29px}.lead{font-size:15.5px}
   .go{max-width:none}
-  svg#hero{flex:none;min-height:0;height:auto;aspect-ratio:4/3}
+  svg#hero{flex:none;min-height:0;height:auto;aspect-ratio:4/3}  /* DR.expand와 같은 4:3을 스크립트가 돌기 전 첫 화면부터 */
 }
 </style>
 </head>
@@ -369,8 +371,9 @@ function show(i, byUser) {
   const g = E('g', { class: 'scene' });
   const E2 = (t, a, p) => E(t, a, p || g);
   links = DR.links(E2, sc.N, sc.LINKS); for (const k in links) links[k].setAttribute('opacity', 1);
+  svg._hero = { SC, i, links, draw, LEG, HOLD, RIP };  // 검사용(tools/tests/check_main.py): 장면 데이터, 지금 질문, 연결선, 그리기
   hl = E('g', {}, g);
-  Object.keys(sc.N).sort((a, b) => sc.N[a].y - sc.N[b].y).forEach(k => DR.node(E, T, sc.N[k], E('g', {}, g)));
+  Object.keys(sc.N).sort((a, b) => sc.N[a].y - sc.N[b].y).forEach(k => DR.node(E, T, sc.N[k], E('g', { class: 'dr-n' }, g)));
   noteL = E('g', {}, g); pk = E('g', {}, g); bub = E('g', {}, g);
   const boxes = Object.values(sc.N).map(n => DR.box(n)).concat(sc.notes.map(([k, txt]) => { const b = noteBox(k, txt); return [b.x, b.y, b.x + b.w, b.y + 30]; }));
   DR.fit(svg, boxes, {});
@@ -383,6 +386,9 @@ function setRun(on) {
   if (reduce || on === run) return; run = on;
   if (on) { t0 += performance.now() - pausedAt; raf = requestAnimationFrame(frame); } else { pausedAt = performance.now(); cancelAnimationFrame(raf); }
 }
+// 휴대폰: "⤢ 크게 보기"로 화면 가득 보고, 위쪽 ◀ ▶나 그림을 좌우로 밀어 질문을 넘겨요 (첫 DR.fit 전에 불러야 해요)
+if (DR.expand) DR.expand(svg, { prev: () => show((si + SC.length - 1) % SC.length, true), next: () => show((si + 1) % SC.length, true),
+  label: () => `${si + 1}/${SC.length} · ${sc.q}`, unit: '질문' });
 show(0, false);
 if (!reduce) {
   pausedAt = performance.now();

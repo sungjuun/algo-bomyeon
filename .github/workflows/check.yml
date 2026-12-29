@@ -1,5 +1,5 @@
 # push·PR마다 사이트를 자동으로 검사해요.
-# 1) 생성된 레슨·설계도·검색 정보(sitemap 포함)가 원본(content/, 템플릿)과 같은지  2) 메인이 멀쩡한지
+# 1) 생성된 레슨·설계도·검색 정보(sitemap 포함)가 원본(content/, 템플릿)과 같은지  2) 메인 전부(check_main.py)
 # 3) 레슨 전부(check_lessons.py)  4) 설계도 전부(check_blueprints.py)  5) 실험실 전부(check_lab.py)
 # 6) 실행 예제(check_examples.py, 별도 job)
 name: 사이트 검사
@@ -45,7 +45,7 @@ jobs:
 
       - name: 메인 페이지
         if: success() || failure()   # 앞 단계가 실패해도 돌려서 문제를 한 번에 다 보기
-        run: test "$(grep -c '궁금했던' site/index.html)" = 1
+        run: python tools/tests/check_main.py
 
       - name: 레슨 검사
         if: success() || failure()   # 앞 단계가 실패해도 돌려서 문제를 한 번에 다 보기

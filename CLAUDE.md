@@ -15,7 +15,8 @@
 ```
 site/                    배포되는 정적 사이트 (이 폴더만 올리면 됨)
   index.html             메인: 시작 버튼(다시 오면 이어서 보기 카드), 질문 4개를 고르면 그 레슨 그림이 움직이는 미리보기,
-                         단계마다 한 칸인 코스 로드맵(진행 고리), 설계도·실험실·치트시트 소개. 그림은 draw.js로 레슨과 같게
+                         단계마다 한 칸인 코스 로드맵(진행 고리), 설계도·실험실·치트시트 소개. 그림은 draw.js로 레슨과 같게.
+                         휴대폰에서는 DR.expand로 크게 보기(◀ ▶·좌우로 밀어 질문 넘기기). show()가 svg._hero에 장면 데이터·연결선·draw를 남긴다(검사용)
   curriculum.js          window.AB: 코스(COURSES)·섹션(CURR)·레슨 데이터, 진행률, 헤더·사이드바 마운트, 레슨 경로 표시(crumb) 자동 갱신
   draw.js                window.DR: 아이소메트릭 블록·연결선·자동 확대 그리기
   <lesson>.html          레슨 108개 (모두 생성됨 — 직접 고치지 말 것, 아래 참고)
@@ -75,7 +76,7 @@ tools/tests/             Playwright 검사 (shots/ 폴더에 이미지, check_*.
 - 레슨 상단 경로(crumb)는 `AB.mount`가 커리큘럼 기준으로 덮어쓴다. meta.json의 `crumb`은 스크립트 실행 전 기본값일 뿐.
 - push·PR마다 GitHub Actions(`.github/workflows/check.yml`)가 생성 파일 일치·메인·레슨·실험실 검사를 돌린다.
 - 레슨·설계도를 빌드한 뒤에는 꼭 `build_meta.py`도 돌린다(빌드가 페이지를 새로 쓰면 검색·미리보기 태그가 빠짐). CI가 셋 다 돌려 차이를 잡는다.
-- 빌드 후 메인이 멀쩡한지: `grep -c "궁금했던" site/index.html` → 1
+- 빌드 후 메인이 멀쩡한지: `grep -c "궁금했던" site/index.html` → 1 (CI에서는 `check_main.py`가 이것까지 확인)
 
 ```bash
 python3 tools/build_lessons.py              # 전체 레슨 (특정 레슨만: ... http-flow docker)
@@ -85,6 +86,8 @@ python3 -m http.server 8765 -d site         # 로컬 확인 → http://localhost
 python3 tools/tests/shoot_lessons.py http-flow.html   # pip install playwright && playwright install chromium
 python3 tools/tests/shoot_blueprints.py rush board
 python3 tools/tests/check_examples.py      # Java 예제 전부 (--sql: MySQL 예제까지, MYSQL_HOST/PORT/PWD)
+python3 tools/tests/check_main.py          # 메인: 스크립트 오류·질문 그림 4개(레슨 데이터와 같은지, 선 각도, 블록 겹침, 재생 중 말풍선 겹침)
+                                           # ·없는 링크·다시 온 사람 카드·휴대폰 크게 보기(◀ ▶, 밀기, 가로 화면)
 python3 tools/tests/check_lab.py           # 실험실 전체 (특정만: ... deadlock rush practice)
 python3 tools/tests/check_blueprints.py    # 설계도 전부: 스크립트 오류·데이터 실수·없는 레슨·선 각도·다른 블록을 지나는 선·블록 겹침·칩 넘침·휴대폰 가로 스크롤
                                            # (특정만: ... rank feed). 블록 자리를 옮겨 선이 블록을 피하게 고친다
@@ -137,7 +140,7 @@ const LEARN=[['배울 내용', 체크되는 단계 idx]];
 - `DR.fit`은 보이는 노드를 가운데 두고, svg 실제 가로세로 비율로 viewBox를 맞춘다(위아래 빈 띠 없음).
   확대는 전체 보기의 최대 1.15배(`zoom` 옵션)까지만: 노드 두세 개만 보여도 과하게 커지지 않게 (사용자가 "너무 확대돼 부담스럽다"고 해서 정함).
   창 크기가 바뀌면 `DR.refit(svg)`로 다시 맞춘다.
-- 휴대폰(그림 칸 너비 640px 미만): `DR.expand(svg, {prev, next, label, tools})`를 첫 `DR.fit` 전에 부른다(레슨 템플릿 2개, bp-shop, lab, lab-rush, practice).
+- 휴대폰(그림 칸 너비 640px 미만): `DR.expand(svg, {prev, next, label, tools, unit})`를 첫 `DR.fit` 전에 부른다(레슨 템플릿 2개, bp-shop, lab, lab-rush, practice, 메인 질문 그림). `unit`은 ◀ ▶·안내 문구의 단위 이름(기본 '단계', 메인은 '질문').
   그림 칸은 가로 4:3, 확대 한도는 2배. 오른쪽 위 "⤢ 크게 보기"는 화면 가득(가능하면 가로 회전)으로 열고 한도 2.5배,
   `next`가 있으면 그림을 좌우로 밀거나 위쪽 ◀ ▶로 단계를 넘긴다. 가로 화면에서는 `tools`(레슨의 `.ctl`)를 위쪽 막대로 옮긴다.
   새 그림 페이지를 만들면 이것도 같이 부른다. 데스크톱 배치에는 영향 없음.
@@ -194,5 +197,7 @@ const LEARN=[['배울 내용', 체크되는 단계 idx]];
    레슨 13개에 장애·꼬리표 반영(복제·캐시·격리 수준·메시지 큐 4단계에 메일 서버 등))
 17. ~~메인 페이지 개편~~ (완료: 카드만 늘어놓던 메인을 그림 중심으로. 질문 4개를 고르면 레슨과 같은 블록·연결선·말풍선으로 재생
    (`index.html`의 `SC`: `N`·`LINKS`, 같은 순간의 이동 묶음 `legs`, 꼬리표 `notes`, 한 줄 요약 `take`. 화면 밖이면 멈춤).
-   장면 데이터는 레슨 파일과 따로라서 그 레슨 그림을 크게 바꾸면 같이 맞춘다. 섹션 카드 20개는 단계마다 한 칸인 로드맵으로
+   장면 데이터는 레슨 파일과 따로라서 그 레슨 그림을 크게 바꾸면 같이 맞춘다(`check_main.py`가 블록 이름·종류·연결선이 레슨과 같은지 검사). 섹션 카드 20개는 단계마다 한 칸인 로드맵으로
    (1440px에서 페이지 길이 2,932px → 약 1,960px), 설계도·실험실 미리보기 그림 추가)
+18. ~~메인 휴대폰 크게 보기와 메인 자동 검사~~ (완료: 메인 질문 그림에도 `DR.expand`(크게 보기, ◀ ▶·밀기로 질문 넘기기, 가로 화면에서는 요약 칸 숨김),
+   `tools/tests/check_main.py`를 CI의 메인 검사로. 휴대폰 그림 글자는 세로 화면 5.8px, 가로 크게 보기 9.2px)

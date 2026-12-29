@@ -179,6 +179,7 @@ push·PR마다 [GitHub Actions](.github/workflows/check.yml)에서 자동으로 
 | 검사 | 잡는 것 |
 |---|---|
 | 생성 파일 일치 | 원본을 고치고 다시 빌드하지 않은 채 커밋한 경우 |
+| `check_main.py` | 메인: 스크립트 오류, 질문 그림 4개가 레슨 데이터와 같은지, 격자 축을 벗어난 선, 겹친 블록, 재생 중 겹친 말풍선, 없는 링크, 다시 온 사람 카드, 휴대폰 크게 보기 |
 | `check_lessons.py` | 스크립트 오류, 단계 수 불일치, 깨진 선, 넘친 코드, 화면 밖으로 잘린 블록, 격자 축을 벗어난 선, 데이터 실수, 의사코드 줄 번호와 패킷 표 |
 | `check_blueprints.py` | 설계도 11개의 여섯 단계마다: 스크립트 오류, 데이터 실수, 없는 레슨 링크, 격자 축을 벗어난 선, 다른 블록 위를 지나는 선, 겹친 블록, 넘친 칩 글자, 휴대폰 가로 스크롤 |
 | `check_lab.py` | 장애 시나리오를 끝까지 풀어 보고, 선착순 시뮬레이션에서 락 없는 전략만 재고가 깨지는지, 연습 문제 채점이 맞는지 확인 |
@@ -224,6 +225,7 @@ python tools/build_blueprints.py
 python tools/build_meta.py                      # 검색·링크 미리보기 태그와 sitemap (빌드 뒤에 항상)
 
 # 검사 (처음 한 번: pip install playwright && playwright install chromium)
+python tools/tests/check_main.py                # 메인 페이지 (질문 그림, 링크, 휴대폰 크게 보기)
 python tools/tests/check_lessons.py             # 특정 레슨만: ... dns big-o
 python tools/tests/check_blueprints.py          # 특정 설계도만: ... rank feed
 python tools/tests/check_lab.py

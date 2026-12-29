@@ -545,7 +545,8 @@
   };
   // 좁은 화면(휴대폰)용: 그림 칸을 가로 4:3으로 맞추고, "크게 보기"로 화면 가득(가능하면 가로로 돌려서),
   // 단계가 있는 화면은 그림을 좌우로 밀거나 크게 보기 위쪽 ◀ ▶로 넘겨요.
-  // DR.expand(svg, {prev, next, label}): 첫 DR.fit 전에 부르면 처음부터 새 비율로 맞춰요.
+  // DR.expand(svg, {prev, next, label, tools, unit}): 첫 DR.fit 전에 부르면 처음부터 새 비율로 맞춰요.
+  // unit은 ◀ ▶와 안내 문구에 쓰는 이름(기본 '단계', 메인 질문 그림은 '질문')
   let cssDone = 0;
   function mobileCss() {
     if (cssDone++) return;
@@ -574,10 +575,11 @@ body.dr-lock{overflow:hidden}`;
     const x = document.createElement('button');
     x.type = 'button'; x.className = 'dr-x'; x.textContent = '⤢ 크게 보기'; x.setAttribute('aria-label', '그림을 화면 가득 크게 보기');
     const bar = document.createElement('div'); bar.className = 'dr-bar';
+    const U = o.unit || '단계', ga = (U.charCodeAt(U.length - 1) - 0xAC00) % 28 ? '이' : '가';  // 받침이 있으면 '이'
     bar.innerHTML = '<button type="button" data-a="close" aria-label="크게 보기 닫기">✕ 닫기</button>' +
-      (o.next ? '<button type="button" data-a="prev" aria-label="이전 단계">◀</button><span></span><button type="button" data-a="next" aria-label="다음 단계">▶</button>' : '<span></span>');
+      (o.next ? `<button type="button" data-a="prev" aria-label="이전 ${U}">◀</button><span></span><button type="button" data-a="next" aria-label="다음 ${U}">▶</button>` : '<span></span>');
     const hint = document.createElement('div'); hint.className = 'dr-hint';
-    hint.textContent = '휴대폰을 가로로 돌리면 더 크게 보여요' + (o.next ? ' · 그림을 좌우로 밀면 단계가 넘어가요' : '');
+    hint.textContent = '휴대폰을 가로로 돌리면 더 크게 보여요' + (o.next ? ` · 그림을 좌우로 밀면 ${U}${ga} 넘어가요` : '');
     box.appendChild(bar); box.appendChild(hint); box.appendChild(x);
     let big = false;
     // svg에는 offsetTop이 없어서 화면 좌표의 차이로 자리를 잡아요 (칸의 테두리 두께는 clientTop/Left로 빼요)
