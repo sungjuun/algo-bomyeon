@@ -814,5 +814,146 @@ window.LAB = [
   wrap: '"예외가 나면 롤백된다"는 반만 맞아요. Spring은 기본으로 언체크 예외에서만 롤백해요. 체크 예외를 업무 예외로 감싸 던지면 롤백과 원인 추적을 함께 얻어요.',
   prevent: ['서비스 계층에서는 체크 예외를 업무 예외(언체크)로 바꿔 던지기', '결제 실패 테스트: 실패 뒤 주문과 재고가 그대로인지 확인', '외부 API 호출은 가능하면 트랜잭션 밖으로 (커넥션을 오래 잡지 않게)', '응답이 없는(타임아웃) 결제는 성공했을 수도 있으니, 되돌리기 전에 결제사에 결과를 조회'],
   lessons: ['java-exception', 'transactional', 'error-response']
+},
+{
+  id: 'lost-points', title: '주문은 됐는데 포인트가 안 쌓였어요', sec: 'arch', level: '중급~심화', min: 6,
+  card: '새벽 4분 동안 들어온 주문 312건에만 포인트가 없어요. 주문 서비스도 포인트 서비스도 오류를 내지 않았는데요.',
+  when: '목요일 09:20', alert: '[문의] "어제 새벽 주문했는데 포인트가 안 들어왔어요" · 같은 문의 27건',
+  metrics: [['포인트 누락 주문', '312건', '0건'], ['주문과 적립 불일치', '0.8%', '0%'], ['큐 장애 중 주문 실패', '0건', '0건']],
+  N: {
+    me: { x: 100, y: 365, label: '성준', k: 'person' },
+    app: { x: 300, y: 250, label: '주문 서비스', sub: '주문 저장', k: 'server', tone: 'blue', icon: 'api' },
+    mq: { x: 500, y: 135, label: '메시지 큐', sub: 'Kafka', k: 'store', tone: 'lav', icon: 'queue' },
+    db: { x: 500, y: 365, label: '주문 DB', sub: 'orders', k: 'db' },
+    pt: { x: 700, y: 250, label: '포인트\n서비스', sub: '적립', k: 'server', tone: 'amber', icon: 'gear' }
+  },
+  LINKS: [['me', 'app'], ['app', 'db'], ['app', 'mq'], ['mq', 'pt']],
+  bad: ['app', 'mq'], noteBad: { mq: '02:10~02:14 응답 없음', pt: '그 시간 수신 0건' }, noteOk: { db: 'outbox 미발행 0건', pt: '중복 1건 건너뜀' },
+  checks: [
+    { q: '주문 DB', key: true, a: '<pre>SELECT count(*) FROM orders o\nWHERE o.status = \'PAID\'\n  AND o.created_at BETWEEN \'02:10\' AND \'02:14\'\n  AND NOT EXISTS (포인트 내역)\n→ 312</pre>누락된 주문은 <b>모두 새벽 02:10~02:14</b>에 몰려 있어요. 주문 자체는 정상으로 저장됐어요.' },
+    { q: '주문 서비스 로그', key: true, a: '<pre>02:10:12 WARN  order-completed 발행 실패\n  orderId=88123 TimeoutException (60000ms)\n02:10:13 WARN  order-completed 발행 실패\n  orderId=88124 …\n(02:14:05까지 312줄)</pre>주문 커밋 뒤 이벤트 발행이 <b>시간 초과로 실패</b>했고, 경고만 남기고 넘어갔어요.' },
+    { q: '이벤트 발행 코드', key: true, a: '<pre>@TransactionalEventListener(\n    phase = AFTER_COMMIT)\nvoid publish(OrderPaid e) {\n  try {\n    kafka.send("order-completed", e)\n         .get();\n  } catch (Exception ex) {\n    log.warn("발행 실패", ex);\n  }\n}</pre>커밋이 끝난 뒤 따로 보내고, 실패하면 <b>로그만 남겨요</b>. 보내야 했던 이벤트는 어디에도 기록되지 않아요.' },
+    { q: 'Kafka 상태', key: true, a: '02:10~02:14 브로커 롤링 재시작으로 <b>리더 선출 중</b>이었어요. 그 사이 쓰기 요청이 시간 초과됐고, 02:14 이후 정상이에요.' },
+    { q: '포인트 서비스 로그', a: '그 시간에 받은 이벤트 0건, 처리 오류도 0건이에요. 받은 이벤트는 모두 정상 처리했어요.' }
+  ],
+  causes: [
+    { t: '주문 저장과 이벤트 발행이 따로라서(이중 쓰기), 큐가 멈춘 동안 발행에 실패한 이벤트가 그대로 사라졌다', ok: true, why: '맞아요. 커밋은 성공했는데 발행만 실패하는 틈이 있었고, 실패한 이벤트를 다시 보낼 근거가 남아 있지 않았어요.' },
+    { t: '포인트 서비스가 이벤트를 받았지만 처리하다 실패했다', why: '그 시간 포인트 서비스의 수신은 0건이에요. 이벤트가 큐에 도착하지 않았어요.' },
+    { t: '주문 트랜잭션이 롤백됐다', why: '주문 312건은 모두 PAID로 저장돼 있어요. 롤백됐다면 주문도 없어야 해요.' },
+    { t: '소비자가 밀려서(컨슈머 랙) 아직 처리하지 못했다', why: '하루가 지나도 안 쌓였고, 큐에 해당 메시지가 아예 없어요. 늦은 게 아니라 사라진 거예요.' }
+  ],
+  fixes: [
+    { t: '아웃박스 패턴: 이벤트를 주문과 같은 트랜잭션으로 outbox 테이블에 저장하고 발행기가 보내게 하며, 포인트 서비스는 이벤트 id로 멱등 처리. 누락 312건은 주문 기준으로 다시 발행', v: 'best', why: '큐가 멈춰도 이벤트가 DB에 남아 다시 보내져요. 다시 보낼 때 생길 수 있는 중복은 멱등 처리로 걸러요.' },
+    { t: '발행에 실패하면 메모리에서 3번 재시도한다', v: 'part', why: '짧은 장애는 넘길 수 있지만, 재시도 중에 서버가 재시작되거나 장애가 길면 여전히 사라져요.' },
+    { t: 'kafka.send를 트랜잭션 안, 저장보다 먼저 실행한다', v: 'bad', why: '이번엔 반대로 커밋이 실패했는데 적립만 되는 유령 이벤트가 생겨요. 순서를 바꿔도 틈은 그대로예요.' },
+    { t: 'Kafka 브로커를 늘려 장애를 줄인다', v: 'bad', why: '장애를 줄여도 0은 아니에요. 발행이 실패하는 순간 이벤트가 사라지는 구조는 그대로예요.' }
+  ],
+  wrap: '서로 다른 두 곳(DB와 큐)에 쓰면 한쪽만 성공하는 틈이 생겨요. "보낼 이벤트"를 데이터와 같은 트랜잭션에 기록해 두면 틈이 없어지고, 대신 생기는 중복은 받는 쪽에서 걸러요.',
+  prevent: ['주문 수와 적립 수를 매일 맞춰 보는 대사 작업', 'outbox 미발행 건수와 가장 오래된 행의 나이를 지표로', '소비자는 이벤트 id 유니크 키로 멱등 처리'],
+  lessons: ['outbox', 'mq', 'saga']
+},
+{
+  id: 'thread-starve', title: '이벤트 때 서버가 멈춘 것처럼 느려요', sec: 'java', level: '중급', min: 6,
+  card: '타임 세일이 시작되자 주문 응답이 10초. 그런데 서버 CPU는 12%로 한가해요. 무엇이 막고 있을까요?',
+  when: '금요일 20:00', alert: '[알림] POST /orders p95 9.8초 (기준 2초) · 시간 초과 23%',
+  metrics: [['p95 응답', '9.8초', '1.3초'], ['시간 초과', '23%', '0.2%'], ['서버 CPU', '12%', '38%']],
+  N: {
+    user: { x: 100, y: 365, label: '사용자', k: 'crowd' },
+    app: { x: 300, y: 250, label: '주문 서버', sub: 'Tomcat 스레드 200', k: 'server', tone: 'blue', icon: 'server' },
+    pay: { x: 500, y: 135, label: '결제사 API', sub: '외부', k: 'server', tone: 'cream', icon: 'globe' },
+    db: { x: 500, y: 365, label: '주문 DB', k: 'db' }
+  },
+  LINKS: [['user', 'app'], ['app', 'pay'], ['app', 'db']],
+  bad: ['app', 'pay'], noteBad: { app: '스레드 200/200 · 대기 1,400', pay: '응답 1.2초 → 3초' }, noteOk: { app: '가상 스레드 · 동시 호출 300', pay: '시간 초과 3초' },
+  checks: [
+    { q: '서버 지표', key: true, a: '<pre>CPU                 12%\n힙 메모리           41%\ntomcat.threads.busy 200 / 200\n요청 대기열          1,400</pre>CPU와 메모리는 여유로운데 <b>요청 스레드가 전부 사용 중</b>이고 줄이 길어요.' },
+    { q: '스레드 덤프', key: true, a: '<pre>"http-nio-8080-exec-17" WAITING\n  at java.net.SocketInputStream.read\n  at PayClient.pay(PayClient.java:42)\n… 같은 모양 196개</pre>스레드 대부분이 <b>결제사 응답을 기다리며 멈춰</b> 있어요.' },
+    { q: '결제사 응답 시간과 클라이언트 설정', key: true, a: '평소 1.2초이던 결제사 응답이 세일 시작 후 <b>3초</b>로 늘었어요. 결제 클라이언트에는 <b>읽기 시간 초과 설정이 없어서</b> 느린 응답을 끝까지 기다려요.' },
+    { q: 'DB 지표', a: '커넥션 6 / 10 사용, 느린 쿼리 0건. DB는 여유가 있어요.' }
+  ],
+  causes: [
+    { t: '결제사 응답이 느려지자 요청 스레드 200개가 모두 기다림에 묶였고, 나머지 요청은 스레드가 빌 때까지 줄을 섰다', ok: true, why: '맞아요. 블로킹 호출이 스레드를 쥐고 있어서, 처리량이 "스레드 200 ÷ 한 건 3초 ≈ 초당 67건"으로 떨어졌어요.' },
+    { t: 'CPU가 부족하다', why: 'CPU는 12%예요. 일을 하는 게 아니라 기다리느라 바빠요.' },
+    { t: 'DB 커넥션 풀이 모자란다', why: '커넥션은 6 / 10으로 여유가 있어요. 스레드는 DB가 아니라 결제사를 기다리고 있어요.' },
+    { t: '메모리 누수로 GC가 오래 걸린다', why: '힙은 41%이고 스레드 덤프에 GC 대기가 없어요.' }
+  ],
+  fixes: [
+    { t: '결제 클라이언트에 시간 초과(예: 3초)를 걸고, 가상 스레드를 켜서 기다림을 싸게 만들고, 결제사 동시 호출 수는 세마포어로 결제사 한도에 맞춰 제한한다', v: 'best', why: '기다림이 OS 스레드를 쥐지 않아 줄이 사라지고, 시간 초과로 무한 대기를 막고, 결제사에 한꺼번에 몰리지 않게 지켜요.' },
+    { t: '가상 스레드만 켠다', v: 'part', why: '줄은 사라지지만 결제사에 수천 건이 한꺼번에 가서 거절당할 수 있고, 시간 초과가 없으면 느린 응답이 계속 쌓여요.' },
+    { t: '톰캣 최대 스레드를 200에서 2,000으로 늘린다', v: 'part', why: '당장 줄은 줄지만 스레드마다 메모리와 전환 비용이 들고, 결제사가 더 느려지면 다시 막혀요.' },
+    { t: '서버 CPU를 두 배로 늘린다', v: 'bad', why: 'CPU는 이미 한가해요. 막힌 곳은 기다리는 스레드의 수예요.' }
+  ],
+  wrap: 'CPU는 한가한데 느리다면 "무엇을 기다리고 있나"를 스레드 덤프로 보세요. 외부 호출에는 항상 시간 초과를 걸고, 가상 스레드로 기다림을 싸게 만들되 뒤쪽 자원의 한계는 따로 지켜요.',
+  prevent: ['모든 외부 호출에 연결·읽기 시간 초과 설정', 'tomcat.threads.busy와 요청 대기열을 대시보드에', '외부 API 동시 호출 수 제한과 서킷 브레이커'],
+  lessons: ['virtual-thread', 'resilience', 'conn-pool']
+},
+{
+  id: 'deep-page', title: '게시판 뒤 페이지만 느려요', sec: 'data', level: '입문~중급', min: 5,
+  card: '1페이지는 8ms인데 2만 페이지 근처는 3초. 밤마다 DB CPU가 85%까지 올라가요. 쿼리는 하나뿐인데요.',
+  when: '월요일 03:30', alert: '[알림] board-db CPU 85% (기준 70%) · 느린 쿼리 분당 340건',
+  metrics: [['깊은 페이지 응답', '3.2초', '25ms'], ['DB CPU', '85%', '20%'], ['요청당 읽은 행', '평균 40만', '20']],
+  N: {
+    bot: { x: 100, y: 365, label: '사용자·검색 봇', k: 'crowd' },
+    app: { x: 300, y: 250, label: '게시판 API', sub: 'GET /posts', k: 'server', tone: 'blue', icon: 'server' },
+    db: { x: 500, y: 365, label: '게시판 DB', sub: 'posts 50만 행', k: 'db' }
+  },
+  LINKS: [['bot', 'app'], ['app', 'db']],
+  bad: ['db'], noteBad: { db: 'OFFSET 419980 · 42만 행 읽음', app: '3.2초' }, noteOk: { db: 'WHERE id < ? · 20행', app: '25ms' },
+  checks: [
+    { q: '접근 로그', key: true, a: '<pre>03:30:01 GET /posts?page=21000  bot\n03:30:01 GET /posts?page=21001  bot\n03:30:02 GET /posts?page=21002  bot\n…</pre>검색 봇이 <b>아주 깊은 페이지</b>를 차례로 긁고 있어요.' },
+    { q: '느린 쿼리 로그', key: true, a: '<pre>Query_time: 3.1  Rows_examined: 420000\nSELECT * FROM posts\nORDER BY id DESC\nLIMIT 20 OFFSET 419980;</pre>돌려준 건 20행인데 <b>42만 행을 읽었어요</b>.' },
+    { q: '실행 계획', key: true, a: '<pre>type: index   key: PRIMARY\nrows: 420000  Extra: Backward index scan</pre>기본 키 인덱스는 쓰고 있어요. 다만 OFFSET만큼 <b>인덱스를 따라 하나씩 세며</b> 지나가요.' },
+    { q: '1페이지 응답', a: '<code>page=1</code>은 8ms, 읽은 행 20개예요. 같은 쿼리가 앞쪽에서는 빨라요.' }
+  ],
+  causes: [
+    { t: 'OFFSET 방식이라 깊은 페이지일수록 앞의 행을 전부 읽고 버린다', ok: true, why: '맞아요. 2만 페이지면 42만 행을 읽어 마지막 20행만 써요. 봇이 깊은 페이지를 연달아 열어 DB CPU가 올라갔어요.' },
+    { t: 'id에 인덱스가 없다', why: '실행 계획에서 PRIMARY 인덱스를 쓰고 있어요. 인덱스가 있어도 OFFSET은 앞의 행을 세며 지나가요.' },
+    { t: '커넥션 풀이 작다', why: '느린 건 쿼리 하나하나의 실행 시간이에요. 커넥션 대기는 없어요.' },
+    { t: '게시글 본문이 커서 전송이 느리다', why: '20행만 돌려줘요. 시간은 읽고 버리는 42만 행에서 나와요.' }
+  ],
+  fixes: [
+    { t: '목록 API를 커서 방식(WHERE id < 마지막 id)으로 바꾸고, 페이지 번호 화면은 깊이를 제한하며, 봇에는 사이트맵으로 글 주소를 알려 준다', v: 'best', why: '깊이와 상관없이 20행만 읽어요. 봇도 깊은 목록을 긁지 않고 사이트맵으로 글을 찾아요.' },
+    { t: 'id만 먼저 뽑는 하위 쿼리로 조인해 버리는 양을 줄인다', v: 'part', why: '인덱스만 훑어서 꽤 빨라지지만, 여전히 OFFSET만큼 세며 지나가서 더 깊어지면 다시 느려져요.' },
+    { t: '목록 응답을 캐시한다', v: 'part', why: '같은 페이지를 다시 열 때만 빨라요. 봇은 매번 다른 깊은 페이지를 열어서 효과가 적어요.' },
+    { t: 'DB 사양을 올린다', v: 'bad', why: '읽고 버리는 일을 더 빨리 할 뿐이에요. 데이터가 늘면 다시 느려져요.' }
+  ],
+  wrap: '첫 페이지는 빠른데 뒤 페이지만 느리면 OFFSET을 의심하세요. "어디까지 봤는지"를 값(커서)으로 기억하면 깊이와 상관없이 일정해요.',
+  prevent: ['목록 API는 기본으로 커서 방식', '페이지 번호는 최대 깊이를 정해 두기', '느린 쿼리 로그에서 Rows_examined를 함께 보기'],
+  lessons: ['pagination', 'join-plan', 'index']
+},
+{
+  id: 'unknown-column', title: '배포하자마자 Unknown column', sec: 'ops', level: '입문~중급', min: 5,
+  card: '스테이징에서 다 확인하고 운영에 배포했는데, 회원·주문 API가 전부 500이에요. 테스트도 다 통과했는데요.',
+  when: '화요일 11:05', alert: '[알림] shop-api 5xx 비율 31% (기준 1%) · 11:04 v2.5 배포 직후부터',
+  metrics: [['5xx 비율', '31%', '0%'], ['영향받은 API', '회원·주문', '없음'], ['환경 간 스키마 차이', '열 1개', '0']],
+  N: {
+    user: { x: 100, y: 365, label: '사용자', k: 'crowd' },
+    app: { x: 300, y: 250, label: 'API 서버', sub: 'v2.5', k: 'server', tone: 'blue', icon: 'server' },
+    ci: { x: 500, y: 135, label: 'CI/CD', sub: '빌드·테스트·배포', k: 'server', tone: 'orange', icon: 'gear' },
+    db: { x: 500, y: 365, label: '운영 DB', sub: 'MySQL', k: 'db' }
+  },
+  LINKS: [['user', 'app'], ['ci', 'app'], ['app', 'db']],
+  bad: ['app', 'db'], noteBad: { app: 'SQLSyntaxErrorException', db: 'nickname 열 없음' }, noteOk: { app: 'v2.5 정상', db: 'flyway V7 적용' },
+  checks: [
+    { q: '애플리케이션 로그', key: true, a: '<pre>11:04:31 ERROR SQLSyntaxErrorException:\n  Unknown column \'m.nickname\' in \'field list\'\n  at MemberRepository.findById\n(회원을 읽는 모든 API에서 반복)</pre>새 버전 코드가 <b>nickname 열</b>을 찾는데 없어요.' },
+    { q: '운영 DB와 스테이징 DB', key: true, a: '<pre>-- 스테이징\nSHOW COLUMNS FROM member;  … nickname ✓\n-- 운영\nSHOW COLUMNS FROM member;  … nickname 없음</pre>두 환경의 <b>스키마가 달라요</b>.' },
+    { q: '변경 이력', key: true, a: 'PR에는 엔티티 코드 변경만 있고 SQL 파일이 없어요. 팀 채팅에 "스테이징 DB에 nickname 추가해 둠"이라는 메시지가 있어요. <b>손으로 ALTER</b>했고, 운영에는 아무도 실행하지 않았어요.' },
+    { q: 'CI 테스트 설정', key: true, a: '<pre>spring.jpa.hibernate.ddl-auto: create\nspring.datasource.url: jdbc:h2:mem:test</pre>테스트는 매번 <b>엔티티로부터 테이블을 새로 만들어서</b> 열이 빠진 걸 알 수 없었어요.' }
+  ],
+  causes: [
+    { t: '스키마 변경이 코드와 함께 관리되지 않아, 손으로 바꾼 스테이징과 달리 운영 DB에만 열이 빠졌다', ok: true, why: '맞아요. 코드는 버전 관리되는데 스키마는 사람의 기억에 맡겨져 있었고, 테스트도 엔티티로 테이블을 만들어 차이를 숨겼어요.' },
+    { t: '엔티티의 열 이름에 오타가 있다', why: '같은 코드가 스테이징에서는 잘 돌아요. 코드가 아니라 DB가 달라요.' },
+    { t: '운영 DB 계정에 권한이 없다', why: '권한 문제라면 Access denied가 나요. 로그는 열이 없다고 말해요.' },
+    { t: '배포 중 커넥션이 끊겼다', why: '배포가 끝난 뒤에도 같은 오류가 계속돼요. 연결 문제가 아니에요.' }
+  ],
+  fixes: [
+    { t: '이전 버전으로 되돌려 장애를 멈춘 뒤, Flyway로 V7__add_nickname.sql을 추가하고, CI에서 실제 MySQL(Testcontainers)에 마이그레이션을 실행해 검증한다', v: 'best', why: '스키마 변경이 코드와 같은 PR에 들어가 모든 환경에 같은 순서로 적용되고, 빠진 변경은 배포 전에 잡혀요.' },
+    { t: '운영 DB에 지금 손으로 ALTER를 실행한다', v: 'part', why: '이번 장애는 멈추지만, 다음 변경에서 똑같이 반복될 수 있어요. 기록도 남지 않아요.' },
+    { t: '운영에서 ddl-auto: update를 켠다', v: 'bad', why: '엔티티를 보고 알아서 바꾸는 건 예측하기 어렵고, 열 이름 변경·삭제는 제대로 처리하지 못해요. 운영 스키마를 자동으로 바꾸는 건 위험해요.' },
+    { t: '서버를 다시 시작한다', v: 'bad', why: '스키마가 그대로라 같은 오류가 다시 나요.' }
+  ],
+  wrap: '"운영에서만 터진다"면 환경 간 차이(스키마·설정·비밀값)를 먼저 의심하세요. 스키마 변경을 버전 파일로 코드와 함께 두면 모든 환경이 같은 상태가 돼요. 무중단 배포라면 열을 먼저 추가하고 코드를 나중에 배포하는 순서도 지켜요.',
+  prevent: ['스키마 변경은 마이그레이션 파일로만 (PR 리뷰에서 확인)', 'CI에서 실제 DB 엔진으로 마이그레이션 실행', '앱 시작 시 스키마 검증(ddl-auto: validate)'],
+  lessons: ['db-migration', 'cicd', 'zero-downtime']
 }
 ];

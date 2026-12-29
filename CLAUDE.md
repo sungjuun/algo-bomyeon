@@ -35,7 +35,7 @@ site/                    배포되는 정적 사이트 (이 폴더만 올리면 
                          "면접에서는 이렇게 물어요"로 접혀서 보인다(curriculum.js가 불러옴). 새 레슨에는 1개 이상 추가
   vercel.json            예전 주소 넘기기: /interview.html(없앤 면접 탭) → /
   glossary.js            용어 풀이: GLOSS 데이터 + 레슨·실험실 본문(#sBody, #sIns, #pWhen)에 밑줄과 풀이 상자. AB.mount가 불러옴
-  lab.html, lab-data.js  실험실: 장애 해결 시나리오 23개 (목록 + #id로 풀이 화면)
+  lab.html, lab-data.js  실험실: 장애 해결 시나리오 27개 (목록 + #id로 풀이 화면)
   lab-rush.html          실험실: 선착순 직접 해 보기 (브라우저 안 시뮬레이션 + 실제 k6 측정값)
   practice.html, practice-data.js  실험실 연습: 약점 찾기 WEAK(#weak-*, 그림의 블록을 눌러 확인, 병목 찾기 포함),
                          계산하기 CALC(#calc-*, 문제는 함수라 풀 때마다 숫자가 새로), 빠른 점검(#check-<섹션>, quiz-data.js에서 10문제).
